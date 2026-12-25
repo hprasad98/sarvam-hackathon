@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Call, isEcho, type Services, type ToBrowser } from "../src/call.ts";
-import type { Action } from "../src/decide.ts";
+import { withCutoff, type Action } from "../src/decide.ts";
 
 function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, checkInMs?: number) {
   const sent: ToBrowser[] = [];
@@ -50,6 +50,51 @@ test("always answers to its name", async () => {
   await call.heard("Tara, how long has it been?");
   assert.equal(said().length, 1);
   await call.end();
+});
+
+test("answers a hello, but not a sentence that starts with one", async () => {
+  for (const [text, replies] of [["Hello.", 1], ["Hello? Are you there?", 1], ["Hey, that's a nice pen", 0]] as const) {
+    const { call, said } = setup("quiet");
+    await call.heard(text);
+    assert.equal(said().length, replies, text);
+    await call.end();
+  }
+});
+
+test("treats words soon after its answer as part of the conversation, but not later ones", async () => {
+  let time = 0;
+  const asked: (string | undefined)[] = [];
+  const call = new Call(
+    "clean my desk",
+    {
+      decide: async (moment) => {
+        asked.push(moment.asked);
+        const speak = moment.heard === "I'm stuck";
+        return { choice: speak ? "speak" : "quiet", probabilities: { quiet: speak ? 0 : 1, speak: speak ? 1 : 0, finish: 0 } };
+      },
+      confirmsDone: async () => false,
+      chat: async () => "Start with the cups.",
+      speak: async () => Buffer.from("sound"),
+    },
+    { send: () => {}, audio: () => {} },
+    { now: () => time },
+  );
+  time = 100_000;
+  await call.heard("I'm stuck");
+  call.played();
+  time += 10_000;
+  await call.heard("there are cables everywhere");
+  time += 60_000;
+  await call.heard("la la la");
+  assert.deepEqual(asked, [undefined, "I'm stuck", undefined]);
+  await call.end();
+});
+
+test("answers someone who is answering it, and stays quiet for a plain okay", () => {
+  const quiet = { choice: "quiet" as const, probabilities: { quiet: 0.5, speak: 0.45, finish: 0.05 } };
+  assert.equal(withCutoff({ ...quiet, reply: 0.79 }), "speak");
+  assert.equal(withCutoff({ ...quiet, reply: 0.16 }), "quiet");
+  assert.equal(withCutoff(quiet), "quiet");
 });
 
 test("asks before ending, then ends", async () => {

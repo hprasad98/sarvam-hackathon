@@ -2,6 +2,8 @@
 import { ask } from "./sarvam.ts";
 
 export const CUTOFF = 0.7;
+/** For the follow-up question, only asked while the person and the companion are mid-conversation. */
+export const REPLY_CUTOFF = 0.5;
 
 export type Action = "quiet" | "speak" | "finish";
 export interface Moment {
@@ -9,10 +11,14 @@ export interface Moment {
   minute: number;
   before: string;
   heard: string;
+  /** What the person said before the companion answered, while that exchange is still fresh. */
+  asked?: string | undefined;
 }
 export interface Decision {
   choice: Action;
   probabilities: Record<Action, number>;
+  /** How likely it is that the person is answering the companion and needs a reply. */
+  reply?: number;
 }
 
 const action = {
@@ -28,14 +34,32 @@ const action = {
   },
 };
 
-export async function decide({ task, minute, before, heard }: Moment, key: string): Promise<Decision> {
+const reply = {
+  type: "choice",
+  instructions: "The person asked the companion for help and it answered. What are the latest words?",
+  criteria: {
+    describing: "Telling the companion about their situation, a detail, or a problem with its suggestion",
+    agreeing: "Agreeing, or saying they will do it",
+    muttering: "Talking to themselves while working, such as wondering about an object, looking for something, or counting",
+    text: "Reading or dictating text",
+    other_person: "Talking to somebody else",
+  },
+};
+
+export async function decide({ task, minute, before, heard, asked }: Moment, key: string): Promise<Decision> {
   const state = `Task: ${task}\nMinutes into the call: ${minute}\nCompanion last said: "${before}"\nLatest words heard by the microphone: "${heard}"`;
-  const answers = await ask<{ action: Decision }>(state, { action }, key);
-  return answers.action;
+  const exchange = `Task: ${task}\nPerson said: "${asked}"\nCompanion answered: "${before}"\nLatest words heard by the microphone: "${heard}"`;
+  const [{ action: decision }, followUp] = await Promise.all([
+    ask<{ action: Decision }>(state, { action }, key),
+    asked ? ask<{ reply: { probabilities: { describing: number } } }>(exchange, { reply }, key) : undefined,
+  ]);
+  return followUp ? { ...decision, reply: followUp.reply.probabilities.describing } : decision;
 }
 
-export const withCutoff = ({ choice, probabilities }: Decision, cutoff = CUTOFF): Action =>
-  choice !== "quiet" && probabilities[choice] < cutoff ? "quiet" : choice;
+export function withCutoff({ choice, probabilities, reply = 0 }: Decision, cutoff = CUTOFF): Action {
+  if (choice !== "quiet" && probabilities[choice] >= cutoff) return choice;
+  return reply >= REPLY_CUTOFF ? "speak" : "quiet";
+}
 
 /** After "are we done?", did the person say yes? */
 export async function confirmsDone(heard: string, key: string): Promise<boolean> {

@@ -4,8 +4,12 @@ import type { Line } from "./sarvam.ts";
 
 export const NAME = "Tara";
 const NAME_HEARD = /\b(tara|thara|taara)\b/i;
+/** The whole utterance is a greeting or a check that somebody is there. */
+const CALLING = /^(?:(?:hello|hey|hi|are you (?:still )?there|can you hear me|you there)[\s,.!?]*)+$/i;
 const ARE_WE_DONE = "Nice work. Are we done, or is there more?";
 const CHECK_IN = "Still here. How is it going?";
+/** How long after the companion speaks the person may still be answering it. */
+const REPLY_WINDOW_MS = 45_000;
 const GOODBYE = "Good work today. Bye.";
 
 export interface Services {
@@ -45,6 +49,8 @@ export function isEcho(heard: string, saying: string): boolean {
 export class Call {
   #lines: Line[] = [];
   #lastSaid = "";
+  #asked = "";
+  #spokeAt = 0;
   #saying = "";
   #turn = 0;
   #askedDone = false;
@@ -81,7 +87,8 @@ export class Call {
 
   /** Opens the call with one small first step. */
   async begin(): Promise<void> {
-    this.#lines.push({ role: "user", content: `I'm about to start: ${this.#task}. Give me one tiny first step.` });
+    this.#asked = `I'm about to start: ${this.#task}. Give me one tiny first step.`;
+    this.#lines.push({ role: "user", content: this.#asked });
     await this.#answer();
   }
 
@@ -111,19 +118,23 @@ export class Call {
         minute: this.minutes,
         before: this.#lastSaid,
         heard: text,
+        asked: this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
       });
       if (this.#ended || this.#paused) return;
-      const named = NAME_HEARD.test(text);
+      const named = NAME_HEARD.test(text) || CALLING.test(text.trim());
       let action = withCutoff(decision);
       if (action === "quiet" && named) action = "speak";
       const why = {
         quiet: "Didn't sound meant for me",
-        speak: named ? "You said my name" : "Sounded like you needed me",
+        speak: named ? "You called me" : decision.choice === "speak" ? "Sounded like you needed me" : "You were answering me",
         finish: "Sounded like you're finishing",
       }[action];
       this.#browser.send({ type: "heard", text, action, why });
       this.#remember({ role: "user", content: text });
-      if (action === "speak") await this.#answer();
+      if (action === "speak") {
+        this.#asked = text;
+        await this.#answer();
+      }
       if (action === "finish") {
         this.#askedDone = true; // never hang up without asking
         await this.#say(ARE_WE_DONE);
@@ -136,6 +147,7 @@ export class Call {
   /** The browser finished playing the last sentence. */
   played(): void {
     this.#saying = "";
+    this.#spokeAt = this.#now();
     this.#resetTimer();
   }
 
@@ -168,6 +180,7 @@ export class Call {
     if (turn !== this.#turn || this.#ended || this.#paused) return;
     this.#saying = text;
     this.#lastSaid = text;
+    this.#spokeAt = this.#now();
     this.#remember({ role: "assistant", content: text });
     this.#browser.send({ type: "say", text });
     this.#browser.audio(sound);

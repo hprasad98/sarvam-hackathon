@@ -1,4 +1,4 @@
-// Usage: node --env-file=.env quiet-test/run.mjs [practice|real]
+// Usage: node --env-file=.env quiet-test/run.mjs [practice|real|replyPractice|replyReal]
 import { writeFile } from "node:fs/promises";
 import { decide, withCutoff } from "../src/decide.ts";
 import * as sets from "./moments.mjs";
@@ -6,7 +6,7 @@ import * as sets from "./moments.mjs";
 const name = process.argv[2] ?? "practice";
 const moments = sets[name];
 const key = process.env.SARVAM_API_KEY;
-if (!moments) throw new Error("Choose practice or real");
+if (!moments) throw new Error("Choose practice, real, replyPractice or replyReal");
 if (!key) throw new Error("SARVAM_API_KEY is missing from .env");
 
 const rows = [];
@@ -20,7 +20,7 @@ for (let i = 0; i < moments.length; i += 5) {
 }
 
 for (const r of rows) {
-  const p = Object.entries(r.probabilities).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ");
+  const p = Object.entries(r.probabilities).map(([k, v]) => `${k} ${v.toFixed(2)}`).join(", ") + (r.reply === undefined ? "" : `, reply ${r.reply.toFixed(2)}`);
   console.log(`${r.got === r.want ? "ok  " : "MISS"} want ${r.want.padEnd(6)} got ${r.got.padEnd(6)} (${p}) ${r.heard}`);
 }
 const right = rows.filter((r) => r.got === r.want).length;
@@ -30,4 +30,5 @@ const ms = rows.map((r) => r.ms).sort((a, b) => a - b);
 console.log(`\n${name}: ${right}/${rows.length} right, ${needless} needless interruptions, ${missed} missed`);
 console.log(`Time per decision: typical ${ms[ms.length >> 1]} ms, slowest ${ms.at(-1)} ms.`);
 if (name === "real") console.log(right >= 25 && needless <= 2 ? "PASS" : "FAIL", "(needs 25 right and at most 2 needless)");
+if (name === "replyReal") console.log(right >= 23 && needless <= 2 ? "PASS" : "FAIL", "(needs 23 right and at most 2 needless)");
 await writeFile("results.json", JSON.stringify({ name, rows }, null, 2));

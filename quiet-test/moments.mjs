@@ -58,3 +58,56 @@ export const real = [
   m("pack for a trip", 24, "Clothes first.", "the bag is zipped, that's everything", "finish"),
   m("do my tax papers", 38, "Find the salary slip.", "I'm going to do the rest tomorrow, bye", "finish"),
 ];
+
+// Just after the companion helped. `asked` is what the person said before it answered.
+const r = (task, asked, before, heard, want) => ({ task, minute: 4, asked, before, heard, want });
+
+// Used for tuning the follow-up question.
+export const replyPractice = [
+  r("clean my desk", "I'm stuck, can you help me?", "Put the loose papers in one pile.", "okay, so I can see my desk is messy, there's a laptop and cables and everything is scattered", "speak"),
+  r("clean my desk", "I'm stuck, can you help me?", "Put the loose papers in one pile.", "okay", "quiet"),
+  r("clean my desk", "I'm stuck, can you help me?", "Put the loose papers in one pile.", "paper, paper, receipt, paper", "quiet"),
+  r("write an essay", "I don't know how to start.", "Write one messy sentence about the topic.", "the topic is climate change but I haven't picked an angle yet", "speak"),
+  r("write an essay", "I don't know how to start.", "Write one messy sentence about the topic.", "climate change is the biggest challenge of our time", "quiet"),
+  r("fold laundry", "This is too much.", "Fold just three shirts.", "I don't have any shirts, it's all bedsheets", "speak"),
+  r("fold laundry", "This is too much.", "Fold just three shirts.", "one, two", "quiet"),
+  r("fold laundry", "This is too much.", "Fold just three shirts.", "Mum, have you seen the basket?", "quiet"),
+  r("pay a bill", "I keep putting it off.", "Open the bill and find the amount.", "it's asking me for a customer number", "speak"),
+  r("pay a bill", "I keep putting it off.", "Open the bill and find the amount.", "alright, let me do that", "quiet"),
+  r("clean my desk", "I'm a little stuck, can you help me?", "Put everything that belongs in a drawer away first.", "so there's a lot of stuff here, books, chargers, a plate from yesterday", "speak"),
+  r("clean my desk", "I'm a little stuck, can you help me?", "Put everything that belongs in a drawer away first.", "yeah but um I have like two monitors and they take up all the space", "speak"),
+  r("clean my desk", "I'm a little stuck, can you help me?", "Put everything that belongs in a drawer away first.", "where did this even come from?", "quiet"),
+  r("clean my desk", "I'm a little stuck, can you help me?", "Put everything that belongs in a drawer away first.", "hmm, where did I put that", "quiet"),
+  r("clean my desk", "I'm a little stuck, can you help me?", "Put everything that belongs in a drawer away first.", "yes I'm on a call, close the door please", "quiet"),
+];
+
+// The real follow-up test. Not looked at while tuning.
+export const replyReal = [
+  r("clean my kitchen", "I don't know where to begin.", "Clear one small counter first.", "well, the counter is full of dishes and the sink is full too", "speak"),
+  r("clean my kitchen", "I don't know where to begin.", "Clear one small counter first.", "I already did that one", "speak"),
+  r("clean my kitchen", "I don't know where to begin.", "Clear one small counter first.", "sure, sounds good", "quiet"),
+  r("clean my kitchen", "I don't know where to begin.", "Clear one small counter first.", "ew, what is this", "quiet"),
+  r("do my tax papers", "I'm lost here.", "Find your salary slip.", "I think it's in my email but there are hundreds of them", "speak"),
+  r("do my tax papers", "I'm lost here.", "Find your salary slip.", "I have two of them, from two companies", "speak"),
+  r("do my tax papers", "I'm lost here.", "Find your salary slip.", "salary, salary, come on, where are you", "quiet"),
+  r("do my tax papers", "I'm lost here.", "Find your salary slip.", "hello? no, wrong number", "quiet"),
+  r("study history", "I can't focus.", "Put your phone in another room.", "I need the phone, my notes are on it", "speak"),
+  r("study history", "I can't focus.", "Put your phone in another room.", "okay, doing it now", "quiet"),
+  r("study history", "I can't focus.", "Read one paragraph out loud.", "the war began in the spring of that year", "quiet"),
+  r("pack for a trip", "I'm overwhelmed.", "Pick out two shirts.", "it's a work trip, and it's going to be cold there", "speak"),
+  r("pack for a trip", "I'm overwhelmed.", "Pick out two shirts.", "blue one, white one", "quiet"),
+  r("pack for a trip", "I'm overwhelmed.", "Pick out two shirts.", "honey, where's my suitcase?", "quiet"),
+  r("fix a bug in my code", "I'm going in circles.", "Make it fail once on purpose.", "it only fails sometimes, maybe one time in ten", "speak"),
+  r("fix a bug in my code", "I'm going in circles.", "Make it fail once on purpose.", "okay run, run, come on", "quiet"),
+  // Rambling answers and tricky muttering
+  r("sort old photos", "I'm stuck, help me out.", "Pick one box to start.", "okay so um I'm looking at it and there's like six boxes and an album and some loose ones", "speak"),
+  r("sort old photos", "I'm stuck, help me out.", "Pick one box to start.", "right, so most of these are from my school days and uh some are my parents'", "speak"),
+  r("sort old photos", "I'm stuck, help me out.", "Pick one box to start.", "haha, look at my hair", "quiet"),
+  r("sort old photos", "I'm stuck, help me out.", "Pick one box to start.", "who is this guy?", "quiet"),
+  r("write a report", "I'm stuck on this part.", "Write the one point you want to make.", "um the thing is my manager wants numbers and I only have half of them", "speak"),
+  r("write a report", "I'm stuck on this part.", "Write the one point you want to make.", "sales grew by ten percent in the second quarter", "quiet"),
+  r("write a report", "I'm stuck on this part.", "Write the one point you want to make.", "is that how you spell it", "quiet"),
+  r("fix the shelf", "Can you help me?", "Lay out the parts first.", "so I've got the parts here and there's eight screws and two of them look different", "speak"),
+  r("fix the shelf", "Can you help me?", "Lay out the parts first.", "eight, nine, ten, where's the last one", "quiet"),
+  r("fix the shelf", "Can you help me?", "Lay out the parts first.", "Dad, is this your screwdriver?", "quiet"),
+];

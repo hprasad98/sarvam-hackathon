@@ -21,7 +21,7 @@ You need Node.js 22.18 or newer, a microphone and a
 3. Run `npm start` and open http://localhost:3000.
 4. Type a task, press **Call** and allow the microphone.
 
-Say "Tara" and it always answers. It never hangs up without asking first.
+Say "Tara" or "hello" and it always answers. It never hangs up without asking first.
 
 ## How a call works
 
@@ -53,13 +53,24 @@ Result on 30 made-up moments, such as muttering, phone calls, being stuck and fi
 The 70% bar was chosen on 12 separate practice moments. The test uses short, typed English
 sentences, so real speech in a noisy room will be harder.
 
+### Staying in the conversation
+
+In the first real call, it helped and then ignored the person's answer. So for 45 seconds after it
+speaks, Prism gets a second question: is the person describing their situation, or just agreeing,
+muttering or talking to someone else?
+
+On 26 more made-up moments it got 25 right, with 1 needless interruption. Without the second
+question it gets 24 right, so on these the gain is small. The sentence it ignored in the real call
+now gets an answer.
+
 ## Tests
 
 | Command | What it does | Uses credits |
 |---|---|---|
 | `npm test` | Checks the call rules with stand-ins | No |
 | `npm run check` | Checks the TypeScript types | No |
-| `npm run test:quiet` | Runs the 30 moments above | Yes |
+| `npm run test:quiet` | Runs the 30 moments | Yes |
+| `npm run test:replies` | Runs the 26 follow-up moments | Yes |
 | `npm run test:live` | Makes one full call to Sarvam | Yes |
 
 ## Sarvam products

@@ -11,7 +11,8 @@
     "check": "tsc",
     "test": "node --test test/*.test.ts",
     "test:live": "node --env-file=.env test/live-call.ts",
-    "test:quiet": "node --env-file=.env quiet-test/run.mjs real"
+    "test:quiet": "node --env-file=.env quiet-test/run.mjs real",
+    "test:replies": "node --env-file=.env quiet-test/run.mjs replyReal"
   },
   "dependencies": {
     "ws": "^8.23.4"
