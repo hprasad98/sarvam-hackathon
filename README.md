@@ -1,22 +1,46 @@
-# Sarvam Hackathon
+# Stay on the line
 
-My personal project for the Sarvam Year-End Hackathon.
+A voice companion that stays on a call while you work, and mostly keeps quiet.
 
-First step: check whether Sarvam Document AI can read Indian street signs from photos. The app comes after that.
+You name a task you keep avoiding. It helps you start, then stays with you. It speaks when you are
+stuck, when you ask it something, or when you are done. It never does the task for you.
 
-## Run the sign test
+Being built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon),
+Stop Procrastinating track.
 
-Needs Node 20.6 or newer. There is nothing to install.
+**Status, 25 December 2026:** the part that decides when to talk works on typed text. There is no
+voice call yet.
 
-1. Copy `.env.example` to `.env` and add your Sarvam API key.
-2. Create a `signs/` folder if it is missing, and put JPG or PNG photos in it.
-3. Start each file name with its language code: `kn-1.jpg`, `hi-2.jpg`, `ta-3.png`.
-4. Run:
+## Knowing when not to talk
 
-```
-node --env-file=.env sign-test.mjs signs
-```
+Most voice assistants answer whatever they hear. This one first asks Sarvam Prism whether the words
+were meant for it. If Prism is less than 70% sure, it stays quiet.
 
-The text it finds is printed for each photo. The full output is saved to `results.json`.
+Result on 30 made-up moments, such as muttering, phone calls, being stuck and finishing:
 
-`.env`, `signs/` and `results.json` stay on your computer and are not committed.
+| Measure | Result |
+|---|---|
+| Right decision | 27 of 30 |
+| Spoke when it should have stayed quiet | 2 |
+| Stayed quiet when it should have spoken | 1 |
+| Typical time per decision | 62 ms |
+
+The 70% bar was chosen on 12 separate practice moments. The test uses short, typed English
+sentences, so real speech in a noisy room will be harder.
+
+## Run the test
+
+You need Node.js 20.6 or newer and a [Sarvam API key](https://indus.sarvam.ai/key-management).
+
+1. Copy `.env.example` to `.env` and add your key.
+2. Run the practice set: `node --env-file=.env quiet-test/run.mjs practice`
+3. Run the real set: `node --env-file=.env quiet-test/run.mjs real`
+
+## Sarvam products
+
+| Product | Used for | Status |
+|---|---|---|
+| Sarvam Prism | Deciding whether to speak | Working |
+| Saaras | Hearing you | Planned |
+| Sarvam 105B | Choosing what to say | Planned |
+| Bulbul | Speaking | Planned |
