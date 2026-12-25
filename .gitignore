@@ -1,0 +1,4 @@
+.env
+signs/
+results.json
+node_modules/
