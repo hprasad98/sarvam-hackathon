@@ -8,8 +8,33 @@ stuck, when you ask it something, or when you are done. It never does the task f
 Being built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon),
 Stop Procrastinating track.
 
-**Status, 25 December 2026:** the part that decides when to talk works on typed text. There is no
-voice call yet.
+**Status, 25 December 2026:** the first full voice call works in English, on your own computer. There
+is no public link yet, and it does not learn between calls yet.
+
+## Start a call
+
+You need Node.js 22.18 or newer, a microphone and a
+[Sarvam API key](https://indus.sarvam.ai/key-management). Headphones work best.
+
+1. Run `npm install`.
+2. Copy `.env.example` to `.env` and add your key.
+3. Run `npm start` and open http://localhost:3000.
+4. Type a task, press **Call** and allow the microphone.
+
+Say "Tara" and it always answers. It never hangs up without asking first.
+
+## How a call works
+
+1. The browser sends audio only while someone is speaking.
+2. Saaras turns the speech into text.
+3. Prism decides: stay quiet, speak or finish.
+4. If it should speak, Sarvam 105B writes one or two short sentences and Bulbul says them.
+5. The screen lists what it heard and why it spoke or stayed quiet.
+
+In one scripted call with computer-made speech, replies began 1.0 to 1.4 seconds after the speaker
+stopped.
+
+Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 
 ## Knowing when not to talk
 
@@ -28,19 +53,20 @@ Result on 30 made-up moments, such as muttering, phone calls, being stuck and fi
 The 70% bar was chosen on 12 separate practice moments. The test uses short, typed English
 sentences, so real speech in a noisy room will be harder.
 
-## Run the test
+## Tests
 
-You need Node.js 20.6 or newer and a [Sarvam API key](https://indus.sarvam.ai/key-management).
-
-1. Copy `.env.example` to `.env` and add your key.
-2. Run the practice set: `node --env-file=.env quiet-test/run.mjs practice`
-3. Run the real set: `node --env-file=.env quiet-test/run.mjs real`
+| Command | What it does | Uses credits |
+|---|---|---|
+| `npm test` | Checks the call rules with stand-ins | No |
+| `npm run check` | Checks the TypeScript types | No |
+| `npm run test:quiet` | Runs the 30 moments above | Yes |
+| `npm run test:live` | Makes one full call to Sarvam | Yes |
 
 ## Sarvam products
 
-| Product | Used for | Status |
+| Product | Used for | Code |
 |---|---|---|
-| Sarvam Prism | Deciding whether to speak | Working |
-| Saaras | Hearing you | Planned |
-| Sarvam 105B | Choosing what to say | Planned |
-| Bulbul | Speaking | Planned |
+| Sarvam Prism | Deciding whether to speak | `src/decide.ts` |
+| Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
+| Sarvam 105B | Choosing what to say | `chat` in `src/sarvam.ts` |
+| Bulbul v4 Flash | Speaking | `speak` in `src/sarvam.ts` |

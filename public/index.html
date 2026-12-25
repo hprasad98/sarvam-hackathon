@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stay on the line</title>
+<style>
+:root { --red: #ff4a1c; --black: #111; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: var(--black); background: var(--red); }
+main { min-height: 100dvh; display: grid; }
+section { width: min(100%, 720px); margin: auto; padding: 32px 20px; }
+h1, #word { font-weight: 800; line-height: 1; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(40px, 9vw, 68px); }
+p { max-width: 52ch; }
+label { display: block; font-weight: 600; margin: 32px 0 8px; }
+input { width: 100%; font: inherit; font-size: 20px; padding: 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); }
+button { font: inherit; font-weight: 700; min-height: 48px; padding: 12px 22px; border: 3px solid var(--black); border-radius: 12px; background: var(--black); color: #fff; cursor: pointer; }
+button.plain { background: transparent; color: inherit; border-color: currentColor; }
+button:disabled { opacity: .6; cursor: wait; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--black); }
+form button { margin-top: 16px; }
+small { display: block; margin-top: 20px; font-size: 15px; max-width: 56ch; }
+main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
+main:has(#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]):not([hidden])) { background: var(--red); color: var(--black); }
+.top { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+#word { font-size: clamp(64px, 17vw, 136px); margin-top: 48px; }
+#detail { min-height: 3em; font-size: 20px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+h2 { font-size: 17px; margin: 40px 0 8px; }
+#log { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
+#log li { padding: 10px 0; border-top: 1px solid currentColor; }
+#log span { display: block; font-size: 15px; }
+#log .speak span, #log .finish span { font-weight: 700; }
+#problem { position: fixed; inset: auto 0 0; margin: 0; max-width: none; padding: 16px 20px; background: #fff; color: var(--black); border-top: 3px solid var(--black); font-weight: 600; }
+</style>
+</head>
+<body>
+<main>
+  <section id="start">
+    <h1>What do you keep putting off?</h1>
+    <p>Tell me, and I'll stay on the line while you do it. I'll mostly keep quiet.</p>
+    <form id="form">
+      <label for="task">The task</label>
+      <input id="task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
+      <button id="go">Call</button>
+    </form>
+    <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. Headphones work best.</small>
+  </section>
+  <section id="call" hidden>
+    <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
+    <div role="status"><p id="word">Calling</p><p id="detail"></p></div>
+    <div class="buttons">
+      <button id="pause" class="plain" type="button">Pause listening</button>
+      <button id="hang-up" class="plain" type="button">Hang up</button>
+    </div>
+    <h2>Why I spoke or stayed quiet</h2>
+    <ul id="log"></ul>
+  </section>
+  <section id="end" hidden>
+    <h1 id="result-title">Good work.</h1>
+    <p id="result"></p>
+    <button id="again" type="button">Start another</button>
+  </section>
+  <p id="problem" role="alert" hidden></p>
+</main>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
