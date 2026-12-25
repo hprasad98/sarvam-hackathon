@@ -8,8 +8,11 @@ stuck, when you ask it something, or when you are done. It never does the task f
 Being built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon),
 Stop Procrastinating track.
 
-**Status, 25 December 2026:** the first full voice call works in English, on your own computer. There
-is no public link yet, and it does not learn between calls yet.
+The goal is a companion that learns how you procrastinate and gets better at getting you unstuck.
+See [decisions and plan](docs/decisions.md) and the [diagrams](docs/architecture.md).
+
+**Status, 26 December 2026:** the first full voice call works in English, on your own computer. There
+is no public link yet. It remembers where you stopped, but does not adjust how it helps yet.
 
 ## Start a call
 
@@ -35,6 +38,15 @@ In one scripted call with computer-made speech, replies began 1.0 to 1.4 seconds
 stopped.
 
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
+
+## Picking up where you stopped
+
+When a call ends, Sarvam 105B writes a short note: what you finished and what is left. The next call
+about the same task starts from there. Prism first checks that you really said you finished it, and
+drops the claim if not.
+
+Notes stay in your browser, where you can edit or delete them. The server keeps none. The note is sent
+to Sarvam again when you pick a task up. What is left is sometimes guessed wrongly, so check it.
 
 ## Knowing when not to talk
 
@@ -71,13 +83,13 @@ now gets an answer.
 | `npm run check` | Checks the TypeScript types | No |
 | `npm run test:quiet` | Runs the 30 moments | Yes |
 | `npm run test:replies` | Runs the 26 follow-up moments | Yes |
-| `npm run test:live` | Makes one full call to Sarvam | Yes |
+| `npm run test:live` | Makes two calls to Sarvam, the second from a note | Yes |
 
 ## Sarvam products
 
 | Product | Used for | Code |
 |---|---|---|
-| Sarvam Prism | Deciding whether to speak | `src/decide.ts` |
+| Sarvam Prism | Deciding whether to speak, checking notes | `src/decide.ts`, `src/memory.ts` |
 | Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
-| Sarvam 105B | Choosing what to say | `chat` in `src/sarvam.ts` |
+| Sarvam 105B | Choosing what to say, writing notes | `chat` in `src/sarvam.ts` |
 | Bulbul v4 Flash | Speaking | `speak` in `src/sarvam.ts` |

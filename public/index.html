@@ -33,6 +33,13 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
 #log li { padding: 10px 0; border-top: 1px solid currentColor; }
 #log span { display: block; font-size: 15px; }
 #log .speak span, #log .finish span { font-weight: 700; }
+#notes { list-style: none; margin: 0 0 16px; padding: 0; }
+#notes li { padding: 14px 0; border-top: 2px solid var(--black); overflow-wrap: anywhere; }
+#notes strong { display: block; font-size: 20px; }
+#notes p { margin: 2px 0; }
+#notes .buttons { margin-top: 10px; }
+#notes label { margin: 10px 0 4px; }
+#notes input { font-size: 17px; padding: 10px; }
 #problem { position: fixed; inset: auto 0 0; margin: 0; max-width: none; padding: 16px 20px; background: #fff; color: var(--black); border-top: 3px solid var(--black); font-weight: 600; }
 </style>
 </head>
@@ -46,7 +53,12 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <input id="task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
       <button id="go">Call</button>
     </form>
-    <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. Headphones work best.</small>
+    <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note in this browser, so you can pick up where you stopped. Headphones work best.</small>
+    <div id="memory" hidden>
+      <h2>What I remember</h2>
+      <ul id="notes"></ul>
+      <button id="forget" class="plain" type="button">Forget everything</button>
+    </div>
   </section>
   <section id="call" hidden>
     <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
@@ -61,6 +73,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
   <section id="end" hidden>
     <h1 id="result-title">Good work.</h1>
     <p id="result"></p>
+    <p id="saved" hidden></p>
     <button id="again" type="button">Start another</button>
   </section>
   <p id="problem" role="alert" hidden></p>

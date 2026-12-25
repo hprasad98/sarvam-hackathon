@@ -1,0 +1,37 @@
+// What the companion remembers. Lives only in this browser.
+const KEY = "stay-on-the-line.notes";
+const MAX_NOTES = 20;
+
+// "Clean my desk" and "clean the desk" are the same task.
+const same = (task) =>
+  (task.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).filter((word) => !["a", "an", "the", "my"].includes(word)).join(" ");
+
+export function notes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
+
+function save(list) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX_NOTES)));
+  } catch {
+    // Storage is full or turned off. The call still works, it just won't be remembered.
+  }
+}
+
+/** Keeps the newest note for each task, at the top. */
+export function remember(note) {
+  const others = notes().filter((old) => same(old.task) !== same(note.task));
+  save([{ id: `${Date.now()}`, ...note }, ...others]);
+}
+
+/** The note to pick up from, if this task was left unfinished. */
+export const forTask = (task) => notes().find((note) => !note.finished && same(note.task) === same(task));
+
+export const update = (id, change) => save(notes().map((note) => (note.id === id ? { ...note, ...change } : note)));
+export const forget = (id) => save(notes().filter((note) => note.id !== id));
+export const forgetAll = () => save([]);

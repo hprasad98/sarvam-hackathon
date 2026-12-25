@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { Call, instructions, type Services, type ToBrowser } from "../src/call.ts";
+import { parseNote, toNote, writeNote } from "../src/memory.ts";
+
+function setup(overrides: Partial<Services> = {}, note?: { done: string; next: string }) {
+  const sent: ToBrowser[] = [];
+  const asked: { system: string; first: string }[] = [];
+  const call = new Call(
+    "clean my desk",
+    {
+      decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
+      confirmsDone: async () => false,
+      chat: async (system, lines) => {
+        asked.push({ system, first: lines[0]?.content ?? "" });
+        return "Start with the cups.";
+      },
+      speak: async () => Buffer.from("sound"),
+      writeNote: async () => ({ done: "the drawer", next: "the cables" }),
+      ...overrides,
+    },
+    { send: (m) => sent.push(m), audio: () => {} },
+    { note },
+  );
+  return { call, sent, asked };
+}
+
+test("reads a note, however the model dresses it up", () => {
+  const want = { done: "the drawer", next: "the cables" };
+  assert.deepEqual(parseNote("Done: the drawer\nNext: the cables"), want);
+  assert.deepEqual(parseNote("**Done:** the drawer\n- **Next:** the cables"), want);
+  assert.deepEqual(parseNote("Done: nothing\nNext: the cables"), { done: "", next: "the cables" });
+  assert.equal(parseNote("Done: nothing\nNext: Nothing."), undefined);
+  assert.equal(parseNote("I cannot do that"), undefined);
+});
+
+test("does not trust what the browser sends", () => {
+  assert.equal(toNote("text"), undefined);
+  assert.equal(toNote({ done: 5, next: null }), undefined);
+  assert.equal(toNote({ done: "x".repeat(5000) })?.done.length, 160);
+  assert.equal(toNote({ next: "one\ntwo" })?.next, "one two");
+});
+
+test("writes no note when nobody spoke", async () => {
+  const chat = async () => assert.fail("should not ask");
+  assert.equal(await writeNote("clean my desk", [{ role: "assistant", content: "Start." }], chat, async () => true), undefined);
+});
+
+test("leaves out anything the person did not say they finished", async () => {
+  const lines = [{ role: "user" as const, content: "okay" }];
+  const chat = async () => "Done: wrote a sentence\nNext: the heading";
+  assert.deepEqual(await writeNote("report", lines, chat, async () => false), { done: "", next: "the heading" });
+  assert.deepEqual(await writeNote("report", lines, chat, async () => true), { done: "wrote a sentence", next: "the heading" });
+  assert.equal(await writeNote("report", lines, async () => "Done: it\nNext: nothing", async () => false), undefined);
+});
+
+test("sends the note before the call ends", async () => {
+  const { call, sent } = setup();
+  await call.end();
+  assert.deepEqual(sent.map((m) => m.type), ["note", "ended"]);
+});
+
+test("still ends when the note fails", async () => {
+  const { call, sent } = setup({ writeNote: async () => Promise.reject(new Error("down")) });
+  await call.end();
+  assert.deepEqual(sent.map((m) => m.type), ["ended"]);
+});
+
+test("ends only once, and writes nothing when the browser has gone", async () => {
+  let notes = 0;
+  const { call, sent } = setup({ writeNote: async () => void notes++ as undefined });
+  call.drop();
+  await call.end();
+  assert.equal(notes, 0);
+  assert.deepEqual(sent, []);
+});
+
+test("picks up from the last note", async () => {
+  const { call, asked } = setup({}, { done: "the drawer", next: "the cables" });
+  await call.begin();
+  assert.match(asked[0]?.system ?? "", /the drawer.*the cables/s);
+  assert.match(asked[0]?.first ?? "", /where I stopped/);
+  call.drop();
+  assert.doesNotMatch(instructions("clean my desk", 1), /Last time/);
+});

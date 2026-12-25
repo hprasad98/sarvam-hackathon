@@ -14,7 +14,8 @@ const script: [string, string][] = [
   ["Yes, we are done.", "finish"],
 ];
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const voices = await Promise.all(script.map(([line]) => speak(line, key, "linear16")));
+const LEFT = "The big cables are sorted. Only the books are left.";
+const [again, ...voices] = await Promise.all([LEFT, ...script.map(([line]) => line)].map((line) => speak(line, key, "linear16")));
 
 const server = spawn(process.execPath, ["src/server.ts"], { env: { ...process.env, PORT }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve) => server.stdout.once("data", resolve));
@@ -32,6 +33,36 @@ async function waitFor(type: string, from: number, ms = 12_000) {
     await sleep(20);
   }
   return undefined;
+}
+
+/** Picks up from a note, says what is left, hangs up, and expects a new note. */
+async function secondCall(): Promise<boolean> {
+  const line = new WebSocket(`ws://localhost:${PORT}/call`, { origin: `http://localhost:${PORT}` });
+  const got: ToBrowser[] = [];
+  line.on("message", (data, isBinary) => void (isBinary || got.push(JSON.parse(data.toString()) as ToBrowser)));
+  const until = async (type: ToBrowser["type"]) => {
+    for (let n = 0; n < 500 && !got.some((m) => m.type === type); n++) await sleep(20);
+    return got.find((m) => m.type === type);
+  };
+  await new Promise((resolve, reject) => line.once("open", resolve).once("error", reject));
+  line.send(JSON.stringify({ type: "start", task: "clean my desk", note: { done: "the drawer", next: "the cables" } }));
+  const hello = await until("say");
+  line.send(JSON.stringify({ type: "played" }));
+  const sound = Buffer.concat([again!, Buffer.alloc(13 * 3200)]);
+  for (let at = 0; at < sound.length; at += 3200) {
+    line.send(sound.subarray(at, at + 3200));
+    await sleep(100);
+  }
+  for (let n = 0; n < 250 && !got.some((m) => m.type === "heard" && /book/i.test(m.text)); n++) await sleep(20);
+  console.log("     second call heard:", got.flatMap((m) => (m.type === "heard" ? [m.text] : [])).join(" / "));
+  line.send(JSON.stringify({ type: "end" }));
+  const note = await until("note");
+  await until("ended");
+  const opened = hello?.type === "say" && /cable/i.test(hello.text);
+  const kept = note?.type === "note" && /cable/i.test(note.done) && /book/i.test(note.next);
+  console.log(`${opened ? "ok  " : "MISS"} next call opened with: ${hello?.type === "say" ? hello.text : "nothing"}`);
+  console.log(`${kept ? "ok  " : "MISS"} new note: ${JSON.stringify(note)}`);
+  return opened && kept;
 }
 
 let failures = 0;
@@ -71,6 +102,7 @@ try {
   const ended = await waitFor("ended", 0, 5000);
   console.log(ended ? "ok   call ended after confirming" : "MISS call did not end");
   if (!ended) failures++;
+  if (!(await secondCall())) failures++;
   for (const { message } of seen) if (message.type === "error") console.log("error shown:", message.message);
 } finally {
   socket.close();

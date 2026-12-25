@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Call } from "./call.ts";
 import { confirmsDone, decide } from "./decide.ts";
+import { saidDone, toNote, writeNote, type Note } from "./memory.ts";
 import { chat, listen, speak } from "./sarvam.ts";
 
 const key = process.env.SARVAM_API_KEY ?? "";
@@ -21,6 +22,7 @@ const MAX_CALLS = Number(process.env.MAX_CALLS ?? 3);
 const files: Record<string, [string, string]> = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/notes.js": ["notes.js", "text/javascript; charset=utf-8"],
   "/mic.js": ["mic.js", "text/javascript; charset=utf-8"],
 };
 const server = createServer(async (request, response) => {
@@ -64,7 +66,7 @@ sockets.on("connection", (socket) => {
       socket.send(JSON.stringify({ type: "error", message: "The line is busy right now. Please try later." }));
       return socket.close();
     }
-    run(socket, task);
+    run(socket, task, toNote(message.note));
   });
   socket.on("close", () => clearTimeout(giveUp));
 });
@@ -78,7 +80,7 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function run(socket: WebSocket, task: string): void {
+function run(socket: WebSocket, task: string, note: Note | undefined): void {
   active++;
   const startedAt = Date.now();
   let paused = false;
@@ -89,6 +91,8 @@ function run(socket: WebSocket, task: string): void {
       confirmsDone: (heard) => confirmsDone(heard, key),
       chat: (system, lines) => chat(system, lines, key),
       speak: (text) => speak(text, key),
+      writeNote: (about, lines) =>
+        writeNote(about, lines, (system, asked) => chat(system, asked, key), (said, done) => saidDone(said, done, key)),
     },
     {
       send: (message) => {
@@ -99,6 +103,7 @@ function run(socket: WebSocket, task: string): void {
         if (socket.readyState === socket.OPEN) socket.send(sound);
       },
     },
+    { note },
   );
   const ears = listen(
     {
@@ -131,7 +136,7 @@ function run(socket: WebSocket, task: string): void {
     usedMs += Date.now() - startedAt;
     clearTimeout(limit);
     ears.close();
-    void call.end();
+    call.drop();
   });
   call.begin().catch((error: unknown) => {
     console.error("Could not start:", error instanceof Error ? error.message : error);

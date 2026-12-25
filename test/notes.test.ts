@@ -1,0 +1,49 @@
+import assert from "node:assert/strict";
+import { beforeEach, test } from "node:test";
+
+interface Saved { id: string; task: string; done: string; next: string; finished: boolean }
+interface Notes {
+  notes(): Saved[];
+  remember(note: Omit<Saved, "id">): void;
+  forTask(task: string): Saved | undefined;
+  update(id: string, change: Partial<Saved>): void;
+  forget(id: string): void;
+}
+
+const store = new Map<string, string>();
+Object.defineProperty(globalThis, "localStorage", {
+  value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) },
+});
+const path = "../public/notes.js";
+const memory = (await import(path)) as Notes;
+const note = { task: "Clean my desk", done: "the drawer", next: "the cables", finished: false };
+beforeEach(() => store.clear());
+
+test("finds the note for the same task said slightly differently", () => {
+  memory.remember(note);
+  assert.equal(memory.forTask("clean the desk")?.next, "the cables");
+  assert.equal(memory.forTask("clean my car"), undefined);
+});
+
+test("keeps one note per task, and starts fresh once finished", () => {
+  memory.remember(note);
+  memory.remember({ ...note, next: "the shelf" });
+  assert.equal(memory.notes().length, 1);
+  assert.equal(memory.forTask("clean my desk")?.next, "the shelf");
+  memory.remember({ ...note, finished: true });
+  assert.equal(memory.forTask("clean my desk"), undefined);
+});
+
+test("notes can be edited and deleted", () => {
+  memory.remember(note);
+  const id = memory.notes()[0]?.id ?? "";
+  memory.update(id, { next: "the lamp" });
+  assert.equal(memory.notes()[0]?.next, "the lamp");
+  memory.forget(id);
+  assert.deepEqual(memory.notes(), []);
+});
+
+test("survives damaged storage", () => {
+  store.set("stay-on-the-line.notes", "{broken");
+  assert.deepEqual(memory.notes(), []);
+});

@@ -1,3 +1,5 @@
+import { forTask, forget, forgetAll, notes, remember, update } from "./notes.js";
+
 const $ = (id) => document.getElementById(id);
 const player = new Audio();
 let call; // { socket, stream, context, paused, startedAt, clock, lock }
@@ -8,6 +10,7 @@ const status = (word, detail = "") => {
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
+  if (id === "call") $("saved").hidden = true;
   for (const view of ["start", "call", "end"]) $(view).hidden = view !== id;
 };
 const problem = (text) => {
@@ -33,10 +36,77 @@ function silence() {
   player.removeAttribute("src");
 }
 
-async function start(task) {
+function button(text, action, look = "plain") {
+  const element = document.createElement("button");
+  element.type = "button";
+  element.className = look;
+  element.textContent = text;
+  element.addEventListener("click", action);
+  return element;
+}
+
+function field(name, value) {
+  const label = document.createElement("label");
+  const input = document.createElement("input");
+  input.maxLength = 160;
+  input.value = value;
+  label.append(name, input);
+  return { label, input };
+}
+
+function editNote(row, note) {
+  const done = field("Finished", note.done);
+  const next = field("Where you stopped", note.next);
+  const buttons = document.createElement("div");
+  buttons.className = "buttons";
+  const save = () => {
+    update(note.id, { done: done.input.value.trim(), next: next.input.value.trim() });
+    showNotes();
+  };
+  buttons.append(button("Save", save, ""), button("Cancel", showNotes));
+  row.replaceChildren(done.label, next.label, buttons);
+  done.input.focus();
+}
+
+function showNotes() {
+  const saved = notes();
+  $("memory").hidden = saved.length === 0;
+  $("notes").replaceChildren(
+    ...saved.map((note) => {
+      const row = document.createElement("li");
+      const title = document.createElement("strong");
+      title.textContent = note.task;
+      const lines = [
+        note.finished ? "All done." : "",
+        note.done && `Finished: ${note.done}`,
+        !note.finished && note.next && `Stopped at: ${note.next}`,
+      ].filter(Boolean);
+      const text = lines.map((line) => {
+        const p = document.createElement("p");
+        p.textContent = line;
+        return p;
+      });
+      const buttons = document.createElement("div");
+      buttons.className = "buttons";
+      if (!note.finished) buttons.append(button("Pick up here", () => start(note.task, note), ""));
+      buttons.append(
+        button("Edit", () => editNote(row, note)),
+        button("Delete", () => {
+          forget(note.id);
+          showNotes();
+        }),
+      );
+      row.append(title, ...text, buttons);
+      return row;
+    }),
+  );
+}
+
+async function start(task, note = forTask(task)) {
+  if (call || $("go").disabled) return;
   problem("");
   $("go").disabled = true;
-  const mine = {};
+  const mine = { task };
   try {
     mine.stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
@@ -65,7 +135,7 @@ async function start(task) {
   };
   mine.context.createMediaStreamSource(mine.stream).connect(mic);
 
-  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task }));
+  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next } }));
   mine.socket.onmessage = ({ data }) => receive(data);
   mine.socket.onclose = () => finish("Start another when you're ready.", "The call dropped.");
   mine.clock = setInterval(() => {
@@ -101,17 +171,29 @@ function receive(data) {
     if (message.action === "quiet") resting();
     else status("Thinking");
   }
+  if (message.type === "note") call.note = { done: message.done, next: message.next };
   if (message.type === "error") {
     problem(message.message);
     setTimeout(() => problem(""), 6000);
   }
   if (message.type === "ended") {
+    keepNote(message.finished);
     const goodbye = !player.paused && player.src;
     const text = message.minutes < 1 ? "You showed up. That counts." : `You stayed with it for ${message.minutes} minute${message.minutes === 1 ? "" : "s"}.`;
     if (goodbye) player.onended = () => finish(text);
     else finish(text);
     if (goodbye && call) call.socket.onclose = null;
   }
+}
+
+function keepNote(finished) {
+  const { task, note } = call;
+  $("saved").hidden = !note && !finished;
+  if (!note && !finished) return;
+  remember({ task, done: note?.done ?? "", next: note?.next ?? "", finished });
+  $("saved").textContent = finished
+    ? "I'll remember that you finished this."
+    : `Next time we'll start from here: ${note.next || note.done}`;
 }
 
 function played() {
@@ -130,6 +212,7 @@ function finish(text, title = "Good work.") {
   old.context.close();
   old.lock?.release();
   silence();
+  showNotes();
   player.onended = played;
   $("result-title").textContent = title;
   $("result").textContent = text;
@@ -153,9 +236,19 @@ $("pause").addEventListener("click", () => {
   for (const track of call.stream.getTracks()) track.enabled = !call.paused;
 });
 $("hang-up").addEventListener("click", () => {
-  if (call.socket.readyState === WebSocket.OPEN) call.socket.send(JSON.stringify({ type: "end" }));
-  else finish("Start another when you're ready.", "The call ended.");
+  if (call.socket.readyState === WebSocket.OPEN) {
+    call.socket.send(JSON.stringify({ type: "end" }));
+    call.paused = true;
+    silence();
+    status("Saving", "Writing down where you stopped.");
+  } else finish("Start another when you're ready.", "The call ended.");
 });
+$("forget").addEventListener("click", () => {
+  if (!confirm("Forget every note? This can't be undone.")) return;
+  forgetAll();
+  showNotes();
+});
+showNotes();
 $("again").addEventListener("click", () => {
   show("start");
   $("task").select();

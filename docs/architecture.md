@@ -1,0 +1,16 @@
+# How it works
+
+These pictures are drawn from [architecture.drawio](architecture.drawio), which opens in draw.io. After
+changing that file, run `node docs/render-diagrams.mjs` to redraw them.
+
+## What runs where
+
+![The browser sends speech to our server, which asks four Sarvam products](diagrams/1-architecture.png)
+
+## When it speaks
+
+![Each sentence goes through a few checks, and staying quiet is the default](diagrams/2-when-it-speaks.png)
+
+## Memory
+
+![When a call ends a checked note is saved in the browser, and the next call starts from it](diagrams/3-memory.png)
