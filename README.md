@@ -113,14 +113,26 @@ Days change at midnight in India. On your own computer, at `localhost`, calls ca
 not counted. The counts are kept in memory, so restarting the app clears them. People who share an
 internet connection share the calls too.
 
+## Run it with Docker
+
+```sh
+docker build -t stay-on-the-line .
+docker run --rm --env-file .env -p 127.0.0.1:3000:3000 -v stay-on-the-line:/data stay-on-the-line
+```
+
+Then open http://localhost:3000. The volume keeps booked rings and the ring keys. Your key is passed in when it runs and is never in
+the image. Inside Docker the app can't tell that you are the owner, so the daily limits count for you too.
+
 ## Put it online with Railway
 
-`railway.json` holds the settings: one copy of the app, in Singapore. Keep it at one, because the limits are
+Railway builds the `Dockerfile`. `railway.json` holds the settings: one copy of the app, in Singapore. Keep it at one, because the limits are
 counted inside the app.
 
 1. In Railway, create a project from this GitHub repo.
 2. Add the variable `SARVAM_API_KEY` there. Never put the key in the repo.
-3. Under **Settings > Networking**, generate a domain.
+3. Add a volume at `/data`, and the variables `DATA_DIR=/data` and `RAILWAY_RUN_UID=0`, so the app may write to it.
+   Without the volume, every update forgets the booked rings.
+4. Under **Settings > Networking**, generate a domain.
 
 ## Knowing when not to talk
 

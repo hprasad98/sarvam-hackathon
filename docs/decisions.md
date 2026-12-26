@@ -55,6 +55,8 @@ getting you unstuck.
   says so before the call. Calls at `localhost` are not counted.
 - **Hosted on Railway,** on the free trial: no card needed, it stays awake, and it runs in Singapore. Render is the
   fallback, but it sleeps after 15 quiet minutes and takes about a minute to wake.
+- **Packed with Docker (26 December),** so it runs the same on Railway, on another host or on a laptop. Booked rings and
+  ring keys live on a small Railway volume, so an update doesn't lose them.
 - **It will ring people (26 December, being built).** You say when to start, and it calls through a phone
   notification. A real phone call needs a paid service. First we test whether rings reach a locked phone.
 - **The squirrel prepares the task before the ring (built 26 December):** a draft, an outline or a short plan, plus

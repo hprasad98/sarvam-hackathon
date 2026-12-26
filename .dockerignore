@@ -1,0 +1,6 @@
+# Only what the app needs. Keys and bookings never go into the image.
+*
+!package.json
+!package-lock.json
+!public
+!src

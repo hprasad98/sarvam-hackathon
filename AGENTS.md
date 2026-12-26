@@ -34,6 +34,7 @@ After changing `src/prepare.ts` or its instructions in `src/language.ts`, also r
 - `src/prepare.ts`: the squirrel. Gets a draft, outline or plan and two small steps ready before the ring.
 - `src/ring.ts`, `public/push.js`, `public/sw.js`: rings a phone. `/ring` is the ringing test page. `.data/` holds the ring keys and
   bookings: never read, print or commit them.
+- `Dockerfile`, `.dockerignore`: how it is packed. Only listed files go in, so a new folder the app needs must be added to both.
 - `railway.json`: how it runs online. Keep one replica, because limits are counted in memory.
 - `src/sarvam.ts`: every request to Sarvam.
 - `src/server.ts`: serves the page and connects each browser to one call.
