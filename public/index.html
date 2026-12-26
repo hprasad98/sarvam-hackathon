@@ -21,6 +21,7 @@ button.plain { background: transparent; color: inherit; border-color: currentCol
 button:disabled { opacity: .6; cursor: wait; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--black); }
 form button { margin-top: 16px; }
+#limits { margin: 16px 0 0; font-weight: 600; }
 small { display: block; margin-top: 20px; font-size: 15px; max-width: 56ch; }
 main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 main:has(#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]):not([hidden])) { background: var(--red); color: var(--black); }
@@ -72,6 +73,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       </select>
       <button id="go">Call</button>
     </form>
+    <p id="limits" hidden></p>
     <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note and what it learned about you in this browser. You can change or delete both. Headphones work best.</small>
     </div>
     <aside aria-label="What I know about you">

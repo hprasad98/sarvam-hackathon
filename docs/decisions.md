@@ -51,6 +51,8 @@ getting you unstuck.
   behind it. So replies are shorter and fixed lines are reused, instead of summarising the conversation.
 - **"Too much" and "not enough" always get an answer,** even when the main question would stay quiet. In
   Kannada the main question often missed them.
+- **A shared link has limits:** 10 minutes a call, 3 calls a person and ₹20 of credits a day in total. The page
+  says so before the call. Calls at `localhost` are not counted.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 
 ## What we borrowed

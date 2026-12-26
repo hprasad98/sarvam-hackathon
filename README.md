@@ -77,6 +77,21 @@ most of it; the language model is a tiny part. So the app saves by:
 
 Prices are in `src/cost.ts`, checked on 26 December 2026.
 
+## Limits on a shared link
+
+A shared link spends the owner's credits, so visitors have limits. When one is reached, the page says so.
+
+| Setting | Usual | What it limits |
+|---|---|---|
+| `CALL_MINUTES` | 10 | How long one call can last |
+| `CALLS_PER_PERSON` | 3 | Calls a day from one internet address |
+| `RUPEES_PER_DAY` | 20 | Sarvam credits a day, for everybody together |
+| `CALLS_AT_ONCE` | 3 | Calls at the same time |
+
+Days change at midnight in India. On your own computer, at `localhost`, calls can last 45 minutes and are
+not counted. The counts are kept in memory, so restarting the app clears them. People who share an
+internet connection share the calls too.
+
 ## Knowing when not to talk
 
 Most voice assistants answer whatever they hear. This one first asks Sarvam Prism whether the words

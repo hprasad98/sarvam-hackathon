@@ -27,6 +27,7 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 - `src/habits.ts`, `public/habits.js`: what it learns. Keep the check-in list the same in both.
 - `src/language.ts`: voice, instructions and fixed lines for each language, written in that language.
 - `src/cost.ts`: Sarvam prices and the cost of a call.
+- `src/limits.ts`: who is calling, and the limits on a shared link.
 - `src/sarvam.ts`: every request to Sarvam.
 - `src/server.ts`: serves the page and connects each browser to one call.
 - `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.

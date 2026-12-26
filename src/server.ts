@@ -8,6 +8,7 @@ import { Meter, type Account } from "./cost.ts";
 import { confirmsDone, decide } from "./decide.ts";
 import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
+import { caller, Limits, readRules, type Refusal } from "./limits.ts";
 import { saidDone, toNote, writeNote, type Note } from "./memory.ts";
 import { chat, listen, speak } from "./sarvam.ts";
 
@@ -18,9 +19,17 @@ if (!key) {
 }
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? "127.0.0.1";
-const MAX_CALL_MINUTES = Number(process.env.MAX_CALL_MINUTES ?? 45);
-const MAX_DAILY_MINUTES = Number(process.env.MAX_DAILY_MINUTES ?? 180);
-const MAX_CALLS = Number(process.env.MAX_CALLS ?? 3);
+const limits = new Limits(readRules(process.env));
+/** On the owner's own computer a call can be longer, and nothing is counted. */
+const OWNER_CALL_MINUTES = 45;
+const AUDIO_BYTES_PER_MS = 32;
+
+const { callMinutes, callsPerPerson } = limits.rules;
+const REFUSED: Record<Refusal, string> = {
+  busy: "All the lines are busy right now. Please try again in a few minutes.",
+  person: `You've had your ${callsPerPerson === 1 ? "call" : `${callsPerPerson} calls`} for today. Please come back tomorrow.`,
+  day: "Today's free calls are used up. Please come back tomorrow.",
+};
 
 const files: Record<string, [string, string]> = {
   "/": ["index.html", "text/html; charset=utf-8"],
@@ -30,7 +39,12 @@ const files: Record<string, [string, string]> = {
   "/mic.js": ["mic.js", "text/javascript; charset=utf-8"],
 };
 const server = createServer(async (request, response) => {
-  const file = files[new URL(request.url ?? "/", "http://localhost").pathname];
+  const { pathname } = new URL(request.url ?? "/", "http://localhost");
+  if (pathname === "/limits") {
+    const shown = caller(request) === undefined ? {} : { callMinutes, callsPerPerson };
+    return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(shown));
+  }
+  const file = files[pathname];
   if (!file) return void response.writeHead(404).end("Not found");
   const body = await readFile(fileURLToPath(new URL(`../public/${file[0]}`, import.meta.url)));
   response.writeHead(200, { "Content-Type": file[1], "Cache-Control": "no-cache" }).end(body);
@@ -49,15 +63,6 @@ function say(text: string, language: Language, account: Account): Promise<Buffer
   return sound;
 }
 
-let active = 0;
-let day = "";
-let usedMs = 0;
-const usedToday = (): number => {
-  const today = new Date().toDateString();
-  if (today !== day) [day, usedMs] = [today, 0];
-  return usedMs / 60_000;
-};
-
 const sockets = new WebSocketServer({
   server,
   path: "/call",
@@ -67,7 +72,7 @@ const sockets = new WebSocketServer({
     URL.canParse(origin) && new URL(origin).host === req.headers.host,
 });
 
-sockets.on("connection", (socket) => {
+sockets.on("connection", (socket, request) => {
   let started = false;
   const giveUp = setTimeout(() => socket.close(), 10_000);
   socket.on("error", (error) => console.error("Browser connection:", error.message));
@@ -79,11 +84,14 @@ sockets.on("connection", (socket) => {
     started = true;
     clearTimeout(giveUp);
     socket.off("message", first);
-    if (active >= MAX_CALLS || usedToday() >= MAX_DAILY_MINUTES) {
-      socket.send(JSON.stringify({ type: "error", message: "The line is busy right now. Please try later." }));
+    const meter = new Meter();
+    const person = caller(request);
+    const refusal = person === undefined ? undefined : limits.start(person, meter);
+    if (refusal) {
+      socket.send(JSON.stringify({ type: "refused", message: REFUSED[refusal] }));
       return socket.close();
     }
-    run(socket, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language));
+    run(socket, meter, person !== undefined, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language));
   });
   socket.on("close", () => clearTimeout(giveUp));
 });
@@ -97,10 +105,9 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function run(socket: WebSocket, task: string, note: Note | undefined, habits: Habits, language: Language): void {
-  active++;
+function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, note: Note | undefined, habits: Habits, language: Language): void {
   const startedAt = Date.now();
-  const account = { key, meter: new Meter() };
+  const account = { key, meter };
   let paused = false;
   const call = new Call(
     task,
@@ -141,11 +148,17 @@ function run(socket: WebSocket, task: string, note: Note | undefined, habits: Ha
     language.code,
     account,
   );
-  const limit = setTimeout(() => void call.end(language.timeUp), MAX_CALL_MINUTES * 60_000);
+  const limit = setTimeout(() => void call.end(language.timeUp), (limited ? callMinutes : OWNER_CALL_MINUTES) * 60_000);
+  let received = 0;
 
   socket.on("message", (data, isBinary) => {
     if (isBinary) {
-      if (!paused) ears.hear(data as Buffer);
+      const sound = data as Buffer;
+      // Nobody can talk faster than time passes, so anything beyond that is not a real microphone.
+      if (paused || received + sound.length > (Date.now() - startedAt + 10_000) * AUDIO_BYTES_PER_MS) return;
+      received += sound.length;
+      if (limited && limits.spentUp) return void call.end(language.timeUp);
+      ears.hear(sound);
       return;
     }
     const message = parse(data.toString());
@@ -154,9 +167,7 @@ function run(socket: WebSocket, task: string, note: Note | undefined, habits: Ha
     if (message?.type === "end") void call.end();
   });
   socket.on("close", () => {
-    active--;
-    usedToday();
-    usedMs += Date.now() - startedAt;
+    limits.stop(meter);
     clearTimeout(limit);
     ears.close();
     call.drop();

@@ -236,6 +236,7 @@ function receive(data) {
     problem(message.message);
     setTimeout(() => problem(""), 6000);
   }
+  if (message.type === "refused") return finish(message.message, "Not right now.");
   if (message.type === "ended") {
     keepNote(message.finished);
     if (call.report) {
@@ -345,3 +346,14 @@ $("again").addEventListener("click", () => {
   show("start");
   $("task").select();
 });
+
+// A shared link runs on the owner's credits, so say what a visitor can expect.
+fetch("/limits")
+  .then((response) => response.json())
+  .then(({ callMinutes, callsPerPerson }) => {
+    if (!callMinutes) return;
+    const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+    $("limits").textContent = `This is a free demo. You get ${count(callsPerPerson, "call")} a day, up to ${count(callMinutes, "minute")} each.`;
+    $("limits").hidden = false;
+  })
+  .catch(() => {});
