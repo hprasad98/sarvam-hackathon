@@ -106,6 +106,13 @@ test("just after he spoke, only a clear grumble counts as one", () => {
   assert.equal(onlyGrumbles({ ...heard, reply: 0.9, grumbling: 0.95 }), true);
 });
 
+test("answers a clear request, even when the main question took it for dictated text", () => {
+  const heard: Decision = { choice: "quiet", probabilities: { quiet: 0.7, speak: 0.2, finish: 0.1 } };
+  assert.equal(withCutoff({ ...heard, request: 0.9 }), "speak");
+  assert.equal(withCutoff({ ...heard, request: 0.55 }), "quiet");
+  assert.equal(withCutoff({ choice: "finish", probabilities: { quiet: 0, speak: 0.1, finish: 0.9 }, request: 0.9 }), "finish");
+});
+
 test("stays quiet when unsure", async () => {
   const { call, said } = setup("speak", 0.6);
   await call.heard("not this one either");

@@ -124,6 +124,9 @@ getting you unstuck.
   The code, not the model, drops other people's jobs and any date or amount that isn't on the page. If the list comes back
   empty, without a first step or in the wrong language, it asks again, up to three times.
   Left for later: photos during a call, several pages at once, and booking a call from the due date.
+- **He works out who the words are for (26 December).** While somebody writes, "can you give me the first line?" sounds like a line of
+  the letter. One more question in the same request asks whether it is for him, somebody nearby or the reader. Only a clear request
+  makes him speak. Agreeing with him does not count as one.
 - **He asks before giving advice (26 December).** "This is so annoying" used to get advice, mostly just after he had spoken. Now one more
   question, in the same request, asks whether the person wants help or only grumbles. A grumble gets "want one small step?" or
   silence. Saying you're stuck, asking or using his name still gets an answer. Just after he spoke he has to be surer, because "there's

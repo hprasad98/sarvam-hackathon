@@ -222,6 +222,18 @@ are not translated English.
 - **Prepared drafts are the weakest part** in the new languages. Some lines are stiff or odd.
 - The tests of when to speak were done in English and Kannada only.
 
+### Asking without his name
+
+"Can you give me the first line?" used to sound like part of the letter being written, so he stayed quiet. Results on made-up
+lines not used for tuning, in English and Kannada:
+
+| Lines | Before | Now |
+|---|---|---|
+| Asking for help while writing, the hardest kind | 4 of 13 | 9 of 13 |
+| Everyday requests and other talk | 26 of 28 | 26 of 28 |
+
+Still wrong: a question written to somebody else, such as "can you send me a photo of the box?", can get an answer. It did before too.
+
 ### Grumbling
 
 On 24 made-up lines he had not seen, 16 in English and 8 in Kannada, he was right on 23 and never gave advice nobody asked for.
@@ -267,6 +279,7 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | `npm run test:stopping`, `npm run test:stopping:kannada` | Checks that he can tell "done" from "stopping for now" | Yes |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
 | `npm run test:plan`, `npm run test:plan:kannada` | Turns made-up voice notes into task lists and prints them to read | Yes |
+| `npm run test:requests` | Checks that he answers a request made without his name. Add `-- writing` for the hardest kind | Yes |
 | `npm run test:grumble` | Checks that he asks before giving advice when someone only grumbles | Yes |
 | `npm run test:paper` | Turns made-up letters and notes into task lists and prints them to read. Add `-- practice` for the pages it was tuned on | Yes |
 | `npm run test:live` | Makes four calls to Sarvam, including one where he offers help unasked | Yes |

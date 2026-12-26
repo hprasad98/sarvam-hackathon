@@ -22,6 +22,8 @@ export interface Decision {
   reply?: number;
   /** How likely it is that they are only grumbling, and want no advice yet. */
   grumbling?: number;
+  /** How likely it is that they are asking the companion for something. */
+  request?: number;
 }
 
 const action = {
@@ -47,6 +49,20 @@ const wants = {
   },
 };
 
+const meantFor = {
+  type: "choice",
+  instructions:
+    "A person works on a task alone with a voice helper on the line. The helper can only talk: it gives ideas, words, steps and explanations. Who are the latest words for?",
+  criteria: {
+    helper: "The voice helper: asking it for words, a line, an idea, a next step, an explanation or a change to what it said",
+    no_request: "The voice helper, but only to agree, thank it, or say what they are doing now or have finished",
+    person_nearby: "Somebody in the room or on the phone: asking them to pass, bring, fix or do something, or using their name",
+    letter: "The reader of what is being written: a sentence that belongs word for word in the letter, message or form",
+    page: "Nobody: reading out a question or text from a page",
+    self: "Nobody: thinking aloud or muttering",
+  },
+};
+
 const reply = {
   type: "choice",
   instructions: "The person asked the companion for help and it answered. What are the latest words?",
@@ -62,14 +78,15 @@ const reply = {
 export async function decide({ task, minute, before, heard, asked }: Moment, account: Account): Promise<Decision> {
   const state = `Task: ${task}\nMinutes into the call: ${minute}\nCompanion last said: "${before}"\nLatest words heard by the microphone: "${heard}"`;
   const exchange = `Task: ${task}\nPerson said: "${asked}"\nCompanion answered: "${before}"\nLatest words heard by the microphone: "${heard}"`;
-  const [{ action: decision, wants: wanted }, followUp] = await Promise.all([
-    ask<{ action: Decision; wants: { probabilities: { grumble: number } } }>(state, { action, wants }, account),
+  const [{ action: decision, wants: wanted, meantFor: listener }, followUp] = await Promise.all([
+    ask<{ action: Decision; wants: { probabilities: { grumble: number } }; meantFor: { probabilities: { helper: number } } }>(state, { action, wants, meantFor }, account),
     asked ? ask<{ reply: { probabilities: { describing: number } } }>(exchange, { reply }, account) : undefined,
   ]);
   return {
     ...decision,
     ...(followUp && { reply: followUp.reply.probabilities.describing }),
     grumbling: wanted.probabilities.grumble,
+    request: listener.probabilities.helper,
   };
 }
 
@@ -79,8 +96,9 @@ const GRUMBLE_CUTOFF_REPLYING = 0.9;
 /** Somebody who only grumbles gets an offer of help, not advice they didn't ask for. */
 export const onlyGrumbles = ({ grumbling = 0, reply }: Decision): boolean => grumbling >= (reply === undefined ? CUTOFF : GRUMBLE_CUTOFF_REPLYING);
 
-export function withCutoff({ choice, probabilities, reply = 0 }: Decision, cutoff = CUTOFF): Action {
+export function withCutoff({ choice, probabilities, reply = 0, request = 0 }: Decision, cutoff = CUTOFF): Action {
   if (choice !== "quiet" && probabilities[choice] >= cutoff) return choice;
+  if (request >= CUTOFF) return "speak"; // the main question can take "can you give me the first line?" for dictated text
   if (reply < REPLY_CUTOFF) return "quiet";
   return choice === "finish" ? "finish" : "speak"; // it is going to talk anyway, so ask if they are done
 }
