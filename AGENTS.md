@@ -83,4 +83,4 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
 - Commit or push only when the owner asks.
 - When a change alters what a diagram shows, update `docs/architecture.drawio` in the same change and run
   `node docs/render-diagrams.mjs`. Keep any layout edits the owner made.
-- Record a new product decision in `docs/decisions.md`, and keep the README true to what works.
+- Record a new product decision in `docs/decisions.md`, and keep `docs/details.md` and the README true to what works. The README stays short: test results and details go in `docs/details.md`.
