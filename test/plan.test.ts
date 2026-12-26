@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { test } from "node:test";
-import { toTasks } from "../src/plan.ts";
+import WebSocket from "ws";
+import { rules, toTasks } from "../src/plan.ts";
 
 test("reads the model's list, also inside code fences", () => {
   const list = { tasks: [{ task: " clean the kitchen ", steps: ["Clear one corner of the counter"] }, { task: "call the bank" }] };
@@ -42,7 +43,12 @@ test("gives an empty list for anything odd", () => {
   for (const odd of [undefined, null, "", "sorry, I can't", "[1,2]", { tasks: "clean" }, { tasks: [null, 4, "clean", { steps: ["x"] }, { task: "  " }, { task: 7 }] }]) assert.deepEqual(toTasks(odd), []);
 });
 
-test("takes a voice note only from this site, in a sound type and size it expects, within the day's limits", async () => {
+test("keeps every part the person named, even with several tasks", () => {
+  const tasks = toTasks({ tasks: [{ task: "science fair", parts: ["finish the poster", "borrow a table"], steps: ["open the file"] }, { task: "buy milk", parts: [], steps: ["take a bag", "go out"] }] });
+  assert.deepEqual(tasks, [{ task: "science fair", steps: ["finish the poster", "borrow a table"] }, { task: "buy milk", steps: ["take a bag"] }]);
+});
+
+test("takes a voice note only from this site, within the day's limits", async () => {
   const PORT = "3996";
   const server = spawn(process.execPath, ["src/server.ts"], {
     env: { ...process.env, PORT, SARVAM_API_KEY: "not-a-real-key", RUPEES_PER_DAY: "0" },
@@ -50,16 +56,16 @@ test("takes a voice note only from this site, in a sound type and size it expect
   });
   try {
     await new Promise((resolve) => server.stdout.once("data", resolve));
-    const url = `http://localhost:${PORT}/plan?language=kn`;
-    const good = { origin: `http://localhost:${PORT}`, "content-type": "audio/webm;codecs=opus", "x-forwarded-for": "203.0.113.5" };
-    const status = async (headers: Record<string, string>, size = 10, method = "POST") =>
-      (await fetch(url, { method, headers, ...(method === "POST" && { body: new Uint8Array(size) }) })).status;
-    assert.equal(await status(good, 10, "GET"), 403);
-    assert.equal(await status({ ...good, origin: "https://elsewhere.example" }), 403);
-    assert.equal(await status({ ...good, "content-type": "text/plain" }), 415);
-    assert.equal(await status(good, 0), 400);
-    assert.equal(await status(good, 1024 * 1024 + 1), 413);
-    assert.equal(await status(good), 429);
+    const first = (path: string, origin: string): Promise<string> =>
+      new Promise((resolve) => {
+        const socket = new WebSocket(`ws://localhost:${PORT}${path}`, { origin, headers: { "x-forwarded-for": "203.0.113.5" } });
+        socket.on("message", (data) => resolve(data.toString()));
+        socket.on("error", (error) => resolve(error.message));
+      });
+    const here = `http://localhost:${PORT}`;
+    assert.match(await first("/note?language=kn", "https://elsewhere.example"), /403/);
+    assert.match(await first("/elsewhere", here), /403/);
+    assert.equal(await first("/note?language=kn", here), '{"type":"refused"}');
   } finally {
     server.kill();
   }
@@ -69,4 +75,15 @@ test("keeps one first step each when there are several tasks", () => {
   const several = toTasks({ tasks: [{ task: "book a ticket", steps: ["open the app", "pick a train"] }, { task: "water the plants", steps: ["fill the can"] }] });
   assert.deepEqual(several.map(({ steps }) => steps), [["open the app"], ["fill the can"]]);
   assert.equal(toTasks({ tasks: [{ task: "book a ticket", steps: ["open the app", "pick a train"] }] })[0]?.steps.length, 2);
+});
+
+test("keeps English steps away from a task in another script, but not the person's own words", () => {
+  assert.deepEqual(toTasks({ tasks: [{ task: "ಗಿಡಗಳಿಗೆ ನೀರು", steps: ["take a can", "ನೀರು ತಗೋ"] }] }), [{ task: "ಗಿಡಗಳಿಗೆ ನೀರು", steps: ["ನೀರು ತಗೋ"] }]);
+  assert.deepEqual(toTasks({ tasks: [{ task: "ಸ್ಪರ್ಧೆ", parts: ["checkpoint 2"] }] })[0]?.steps, ["checkpoint 2"]);
+});
+
+test("names the language in the rules", () => {
+  assert.match(rules("kn-IN"), /speaks Kannada.*never in English/);
+  assert.match(rules("or-IN"), /speaks Odia/);
+  assert.doesNotMatch(rules("en-IN"), /never in English/);
 });

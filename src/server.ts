@@ -1,6 +1,6 @@
 // Serves the page and connects each browser to one call. The Sarvam key never leaves this process.
 import { readFile } from "node:fs/promises";
-import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Bookings, openFile } from "./booked.ts";
@@ -13,7 +13,7 @@ import { fixedLines, languages, toLanguage, type Language } from "./language.ts"
 import { toBooked, whenToCall, type Booked } from "./later.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
 import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
-import { RULES, toTasks } from "./plan.ts";
+import { rules, toTasks } from "./plan.ts";
 import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
 import { loadKeys, readJson, RingTest, sender, toAddress } from "./ring.ts";
 import { chat, dictate, listen, speak } from "./sarvam.ts";
@@ -92,42 +92,6 @@ function book(path: string, asked: Record<string, unknown>, person: string | und
   return shown ? [200, shown] : [404, {}];
 }
 
-const SOUNDS = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav"];
-/** Half a minute of speech is far smaller than this. */
-const MOST_SOUND = 1024 * 1024;
-
-/** The whole recording, or undefined as soon as it is too big. Reading stops there. */
-function readSound(request: IncomingMessage): Promise<Buffer | undefined> {
-  return new Promise((resolve, reject) => {
-    const parts: Buffer[] = [];
-    let size = 0;
-    const read = (part: Buffer): void => {
-      size += part.length;
-      if (size <= MOST_SOUND) return void parts.push(part);
-      request.off("data", read).pause();
-      resolve(undefined);
-    };
-    request.on("data", read).once("end", () => resolve(Buffer.concat(parts))).once("error", reject);
-  });
-}
-
-/** A voice note in, a list of tasks out. The recording and the list are never saved or logged. */
-async function plan(request: IncomingMessage, response: ServerResponse, code: string | null): Promise<void> {
-  const answer = (status: number, body: object = {}): void =>
-    void response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...(status === 413 && { Connection: "close" }) }).end(JSON.stringify(body));
-  const type = (request.headers["content-type"] ?? "").split(";")[0]!.trim().toLowerCase();
-  if (!SOUNDS.includes(type)) return answer(415);
-  const sound = await readSound(request);
-  if (!sound) return answer(413);
-  if (!sound.length) return answer(400);
-  const language = toLanguage(code);
-  const meter = new Meter();
-  const person = caller(request, onRailway);
-  if (person !== undefined && !limits.plan(person, meter)) return answer(429);
-  const text = await dictate(sound, type, language.hears ?? language.code, RULES, { key, meter });
-  answer(200, { tasks: toTasks(text) });
-}
-
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost");
   if (pathname === "/limits") {
@@ -136,13 +100,6 @@ const server = createServer(async (request, response) => {
   }
   if (pathname === "/ring/key") {
     return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ publicKey: ringKeys.publicKey }));
-  }
-  if (pathname === "/plan") {
-    if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
-    return void plan(request, response, new URL(request.url ?? "/", "http://localhost").searchParams.get("language")).catch((error: unknown) => {
-      console.error("Could not plan:", error instanceof Error ? error.message.slice(0, 80) : "unknown");
-      if (!response.headersSent) response.writeHead(502).end();
-    });
   }
   if (pathname === "/ring/test" || pathname.startsWith("/bookings/")) {
     if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
@@ -176,11 +133,57 @@ function say(text: string, language: Language, account: Account): Promise<Buffer
   return sound;
 }
 
-const sockets = new WebSocketServer({
-  server,
-  path: "/call",
-  maxPayload: 32 * 1024,
-  verifyClient: ({ origin, req }: { origin: string; req: { headers: { host?: string } } }) => fromThisSite(origin, req.headers.host),
+const options = { noServer: true, maxPayload: 32 * 1024 };
+const sockets = new WebSocketServer(options);
+const notes = new WebSocketServer(options);
+server.on("upgrade", (request, socket, head) => {
+  const { pathname } = new URL(request.url ?? "/", "http://localhost");
+  const to = pathname === "/call" ? sockets : pathname === "/note" ? notes : undefined;
+  if (!to || !fromThisSite(request.headers.origin, request.headers.host)) return void socket.end("HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n");
+  to.handleUpgrade(request, socket, head, (open) => to.emit("connection", open, request));
+});
+
+/** A voice note: sound in, the words as they are heard, then a list. Nothing is saved or logged. */
+const NOTE_SECONDS = 60;
+notes.on("connection", (socket, request) => {
+  const send = (message: object): void => {
+    if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
+  };
+  socket.on("error", (error) => console.error("Browser connection:", error.message));
+  const meter = new Meter();
+  const person = caller(request, onRailway);
+  if (person !== undefined && !limits.plan(person, meter)) {
+    send({ type: "refused" });
+    return socket.close();
+  }
+  const language = toLanguage(new URL(request.url ?? "/", "http://localhost").searchParams.get("language"));
+  const note = dictate((text) => send({ type: "words", text }), language.hears ?? language.code, rules(language.hears ?? language.code), { key, meter });
+  const limit = setTimeout(() => socket.close(), (NOTE_SECONDS + 30) * 1000);
+  let left = (NOTE_SECONDS + 2) * 1000 * AUDIO_BYTES_PER_MS;
+  let done = false;
+  socket.on("message", (data, isBinary) => {
+    if (done) return;
+    if (isBinary) {
+      const sound = data as Buffer;
+      left -= sound.length;
+      if (left >= 0) note.hear(sound);
+      return;
+    }
+    if (parse(data.toString())?.type !== "end") return;
+    done = true;
+    note
+      .finish()
+      .then((text) => send({ type: "tasks", tasks: toTasks(text) }))
+      .catch((error: unknown) => {
+        console.error("Could not plan:", error instanceof Error ? error.message.slice(0, 80) : "unknown");
+        send({ type: "failed" });
+      })
+      .finally(() => socket.close());
+  });
+  socket.on("close", () => {
+    clearTimeout(limit);
+    note.drop();
+  });
 });
 
 sockets.on("connection", (socket, request) => {

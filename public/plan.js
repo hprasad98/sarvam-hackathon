@@ -3,12 +3,10 @@ import { addWaiting } from "./notes.js";
 import { language, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
-const SECONDS = 29; // Dictate takes at most 30.
-const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+const SECONDS = 60;
 let page; // what app.js lends us: { start, showNotes, busy }
 let turn = 0; // goes up to drop whatever is still on its way
-let recording; // { recorder, stream, clock }
-let sorting; // AbortController
+let recording; // { stream, context, socket, clock }: from the tap until the list is back
 
 const say = (text = "") => ($("said").textContent = text);
 
@@ -22,6 +20,7 @@ function state(name) {
   const listening = name === "listening";
   $("form").classList.toggle("listening", name !== "idle");
   $("task").hidden = name !== "idle";
+  if (name === "idle") $("live").textContent = "";
   $("counting").hidden = name === "idle";
   $("mic").disabled = name === "sorting";
   $("mic").querySelector("use").setAttribute("href", listening ? "#i-stop" : "#i-mic");
@@ -29,20 +28,19 @@ function state(name) {
   $("mic").title = listening ? t("Stop") : t("Say it instead");
 }
 
-function release() {
-  if (!recording) return;
-  clearInterval(recording.clock);
-  recording.stream.getTracks().forEach((track) => track.stop());
-  recording = undefined;
+/** Lets go of the microphone. */
+function release(mine) {
+  clearInterval(mine?.clock);
+  mine?.stream?.getTracks().forEach((track) => track.stop());
+  if (mine?.context?.state !== "closed") void mine?.context?.close();
 }
 
 /** A call or a ring comes first. */
 export function cancelRecording() {
   turn++;
-  sorting?.abort();
-  if (recording) recording.recorder.onstop = null;
-  if (recording?.recorder.state === "recording") recording.recorder.stop();
-  release();
+  release(recording);
+  recording?.socket?.close();
+  recording = undefined;
   if (!$("counting").hidden) say();
   if (!$("pick").hidden) view("form"); // its tasks are already saved
   state("idle");
@@ -51,69 +49,81 @@ export function cancelRecording() {
 async function record() {
   if (page.busy()) return;
   cancelRecording();
-  const mine = turn;
+  const now = turn;
+  const mine = {};
   view("form");
   say();
   $("mic").disabled = true;
-  let stream;
   try {
-    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
-    if (mine !== turn) return stream.getTracks().forEach((track) => track.stop());
-    const type = TYPES.find((one) => MediaRecorder.isTypeSupported(one));
-    const recorder = new MediaRecorder(stream, type && { mimeType: type });
-    const parts = [];
-    recorder.ondataavailable = ({ data }) => parts.push(data);
-    recorder.onstop = () => {
-      release();
-      void sort(new Blob(parts, { type: recorder.mimeType }), mine);
-    };
-    recorder.start();
-    const until = Date.now() + SECONDS * 1000;
-    const count = () => {
-      const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
-      $("counting").textContent = t("Listening. {n} seconds left.", { n: left });
-      if (!left && recorder.state === "recording") recorder.stop();
-    };
-    recording = { recorder, stream, clock: setInterval(count, 250) };
-    state("listening");
-    count();
-    $("mic").focus();
+    mine.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    mine.context = new AudioContext({ sampleRate: 16000 });
+    await mine.context.audioWorklet.addModule("/mic.js");
   } catch (error) {
-    stream?.getTracks().forEach((track) => track.stop());
-    if (mine !== turn) return;
+    release(mine);
+    if (now !== turn) return;
     state("idle");
-    say(
+    return say(
       error.name === "NotAllowedError"
         ? t("I need the microphone to hear you. Allow it in your browser and try again.")
         : t("I couldn't open the microphone. Check that one is connected and try again."),
     );
   }
+  if (now !== turn) return release(mine);
+  recording = mine;
+  listen(mine, now);
 }
 
-async function sort(sound, mine) {
-  state("sorting");
-  $("counting").textContent = t("Sorting it into tasks…");
-  sorting = new AbortController();
-  let status;
-  let tasks;
-  try {
-    const answer = await fetch(`/plan?language=${language}`, {
-      method: "POST",
-      headers: { "Content-Type": sound.type },
-      body: sound,
-      signal: AbortSignal.any([sorting.signal, AbortSignal.timeout(40_000)]),
-    });
-    status = answer.status;
-    if (answer.ok) ({ tasks } = await answer.json());
-  } catch {
-    // Said below.
-  }
-  if (mine !== turn) return;
-  state("idle");
-  if (status === 429) return say(t("That's enough voice notes for today. You can still type your task."));
-  if (!tasks) return say(t("I couldn't sort that out. Please try again."));
-  if (!tasks.length) return say(t("I didn't hear anything to do. Try again?"));
-  approve(tasks);
+/** Sends the sound as it is spoken, and shows the words that come back. */
+function listen(mine, now) {
+  const waiting = [];
+  mine.socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/note?language=${language}`);
+  const send = (data) => {
+    if (mine.socket.readyState === WebSocket.OPEN) mine.socket.send(data);
+    else if (mine.socket.readyState === WebSocket.CONNECTING) waiting.push(data);
+  };
+  const mic = new AudioWorkletNode(mine.context, "mic");
+  mic.port.onmessage = ({ data }) => send(data);
+  mine.context.createMediaStreamSource(mine.stream).connect(mic);
+  mine.stop = () => {
+    mine.stop = undefined;
+    release(mine);
+    send(JSON.stringify({ type: "end" }));
+    state("sorting");
+    $("counting").textContent = t("Sorting it into tasks…");
+  };
+
+  const finish = (text, tasks) => {
+    if (now !== turn) return;
+    release(mine);
+    recording = undefined;
+    state("idle");
+    say(text);
+    if (tasks) approve(tasks);
+  };
+  mine.socket.onopen = () => waiting.splice(0).forEach((data) => mine.socket.send(data));
+  mine.socket.onmessage = ({ data }) => {
+    if (now !== turn) return;
+    const message = JSON.parse(data);
+    if (message.type === "words") {
+      $("live").textContent = message.text;
+      $("live").scrollTop = $("live").scrollHeight;
+    }
+    if (message.type === "refused") finish(t("That's enough voice notes for today. You can still type your task."));
+    if (message.type === "tasks") message.tasks.length ? finish("", message.tasks) : finish(t("I didn't hear anything to do. Try again?"));
+  };
+  // Also when it failed: by now a list would have come.
+  mine.socket.onclose = () => recording === mine && finish(t("I couldn't sort that out. Please try again."));
+
+  const until = Date.now() + SECONDS * 1000;
+  const count = () => {
+    const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+    $("counting").textContent = t("Listening. {n} seconds left.", { n: left });
+    if (!left) mine.stop?.();
+  };
+  state("listening");
+  mine.clock = setInterval(count, 250);
+  count();
+  $("mic").focus();
 }
 
 function remove(label, action) {
@@ -198,9 +208,9 @@ function keep() {
 
 export function setUpPlan(lent) {
   page = lent;
-  if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return;
+  if (!window.AudioWorkletNode || !navigator.mediaDevices?.getUserMedia) return;
   $("mic").hidden = false;
-  $("mic").addEventListener("click", () => (recording ? recording.recorder.stop() : void record()));
+  $("mic").addEventListener("click", () => (recording ? recording.stop?.() : void record()));
   $("approve").addEventListener("submit", (event) => {
     event.preventDefault();
     keep();

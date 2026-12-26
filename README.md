@@ -32,7 +32,7 @@ Say "Jambavan" or "hello" and he always answers. He never hangs up without askin
 
 ## Say it instead
 
-Tap the mic beside the task box and say what is on your mind, for up to 30 seconds. Sarvam Dictate turns it into a short
+Tap the mic beside the task box and say what is on your mind, for up to a minute. Your words show as you speak. Sarvam Dictate turns it into a short
 list: up to 6 tasks, each with a small first step, or one task split into a few steps. You can untick, edit or remove
 anything. Nothing is saved or started until you press **Looks good**, and then you pick which one he calls about first.
 The others wait under **What I remember**.
@@ -40,10 +40,10 @@ The others wait under **What I remember**.
 The recording goes to Sarvam AI. This app does not save or log the recording, the words or the list, and the approved list
 stays in your browser.
 
-On 3 made-up notes each in English and Kannada, spoken by Bulbul, the number of tasks was right every time and things
-already done or left to somebody else were left out. A list took 0.6 to 6 seconds. Real speech and the other nine languages
-are not tried. Steps are still weak at times: a step can repeat the task in other
-words, and one Kannada step said to "open the kitchen".
+Things you say belong together stay together: "I have the coding contest, and I also need to finish checkpoint two" is one task.
+On 5 made-up notes in English and 4 in Kannada, spoken by Bulbul, all 9 lists were right on the last run. Twice before,
+"water the plants" was heard as "what are the plans", which you can see on screen and correct. The rules were tuned on these same notes. A list takes
+about a second. The other nine languages are not tried, and steps are still odd at times.
 
 ## How a call works
 

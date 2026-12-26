@@ -42,7 +42,9 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #said { margin: 0; font-weight: 600; }
 #said:empty { display: none; }
 /* While listening there is only the recording. */
-#form.listening > :not(#say, #said) { display: none; }
+#form.listening > :not(#say, #said, #live) { display: none; }
+#live { margin: 4px 0 0; font-size: 24px; font-weight: 700; line-height: 1.35; max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
+#live:empty { display: none; }
 #approve, #pick { display: block; margin-top: 28px; }
 #approve h2, #pick h2 { margin-top: 0; font-size: 24px; }
 #heard { list-style: none; margin: 0 0 16px; padding: 0; }
@@ -66,8 +68,8 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 /* Jambavan is the screen: the text sits on his chest. He is black on red when he talks, and on black you see only what is awake. */
 #call { width: 100%; min-width: 0; margin: 0; padding: 0; }
-#stage { --cut: #6a6a6a; position: relative; height: clamp(250px, 44dvh, 420px); overflow: hidden; }
-#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]) #stage { --cut: var(--red); background: linear-gradient(var(--red) calc(100% - 3px), var(--black) 0); color: var(--black); }
+#stage { position: relative; height: clamp(250px, 44dvh, 420px); overflow: hidden; }
+#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]) #stage { background: linear-gradient(var(--red) calc(100% - 3px), var(--black) 0); color: var(--black); }
 #chest { width: min(100%, 720px); margin: auto; padding: 8px 20px 32px; }
 .top { position: relative; z-index: 1; width: min(100%, 720px); margin: auto; padding: 16px 20px; display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
 #task-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -75,16 +77,19 @@ main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 #bear { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 1; translate: -50% 0; overflow: visible; fill: var(--black); }
 #bear .line { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
 #bear .beard, #bear .brows, #bear .eyes-open { fill: #fff; }
-#bear .hair { stroke: var(--black); stroke-width: 3.5; }
-#bear .nose, #bear .talk { fill: var(--cut); }
-#bear .shut { stroke: var(--cut); stroke-width: 5; }
+#bear .face .line { stroke-width: 12; stroke-linejoin: round; }
+#bear .face .hair { stroke: #a9a29e; stroke-width: 7; }
+#bear .face .wrinkles { stroke: #a9a29e; stroke-width: 6; }
+#bear .snout { fill: #ffb089; }
+#bear .nose, #bear .talk { fill: var(--black); }
+#bear .face .shut { stroke: var(--black); }
 #bear .rings { stroke: var(--black); }
 #bear .rim { fill: var(--red); stroke: var(--red); stroke-width: 11; }
-#bear .ear { fill: var(--red); }
+#call[data-state=hearing] .ear { fill: var(--red); }
 #bear .head { transform-origin: 160px 200px; rotate: 5deg; translate: 0 10px; }
-#bear :is(.rings, .rim, .ear, .talk, .eyes-open, .eyes-smile) { visibility: hidden; }
+#bear :is(.rings, .rim, .talk, .eyes-open, .eyes-smile) { visibility: hidden; }
 #call:is([data-state=calling], [data-state=thinking], [data-state=hearing], [data-state=saving]) .eyes-open,
-#call[data-state=speaking] :is(.eyes-smile, .talk), #call[data-state=calling] .rings, #call[data-state=hearing] :is(.rim, .ear) { visibility: visible; }
+#call[data-state=speaking] :is(.eyes-smile, .talk), #call[data-state=calling] .rings, #call[data-state=hearing] .rim { visibility: visible; }
 #call:is([data-state=calling], [data-state=thinking], [data-state=hearing], [data-state=saving], [data-state=speaking]) .eyes-closed, #call[data-state=speaking] .shut { visibility: hidden; }
 #call:is([data-state=calling], [data-state=thinking], [data-state=speaking]) .head { rotate: 0deg; translate: 0 -4px; }
 #call:is([data-state=calling], [data-state=thinking]) .brows { translate: 0 -9px; }
@@ -122,7 +127,7 @@ main:has(#ringing:not([hidden])) { background: var(--black); color: #fff; }
   #bear .brows, #bear .beard { transition: translate .25s; }
   #call[data-state=calling] .head { animation: ring 1.6s infinite; }
   #call:is([data-state=quiet], [data-state=paused]) .head { animation: breathe 6s ease-in-out infinite; }
-  #call[data-state=speaking] .talk { transform-origin: 160px 204px; animation: talk .42s ease-in-out infinite alternate; }
+  #call[data-state=speaking] .talk { transform-origin: 256px 308px; animation: talk .42s ease-in-out infinite alternate; }
   #call[data-state=speaking] .beard { animation: chin .42s ease-in-out infinite alternate; }
   @keyframes breathe { 50% { translate: 0 15px; } }
   @keyframes talk { from { scale: 1 .35; } }
@@ -205,6 +210,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
         <div id="counting" role="timer" hidden></div>
         <button id="mic" class="plain" type="button" aria-label="Say it instead" title="Say it instead" hidden><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
       </div>
+      <p id="live" lang=""></p>
       <p id="said" role="status"></p>
       <button id="go"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call me now</button>
       <details id="book">
@@ -272,24 +278,29 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div id="stage">
       <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
       <svg id="bear" viewBox="0 0 320 320" aria-hidden="true">
-        <defs><g id="bear-head"><circle cx="82" cy="82" r="33"/><circle cx="238" cy="82" r="33"/><path d="M160 54C222 54 254 96 256 148C258 204 218 246 160 246C102 246 62 204 64 148C66 96 98 54 160 54Z"/></g></defs>
+        <defs><g id="bear-head" transform="translate(16.6 21.5) scale(.56)"><circle cx="122" cy="118" r="58"/><circle cx="390" cy="118" r="58"/><path id="bear-fur" d="M256 58C300 58 340 70 370 94C404 122 424 168 430 214L450 240L432 252L446 286L424 292L430 326L404 328C378 384 324 414 256 414C188 414 134 384 108 328L82 326L88 292L66 286L80 252L62 240L82 214C88 168 108 122 142 94C172 70 212 58 256 58Z"/></g></defs>
         <path class="rings line" d="M30 62Q18 88 26 116M290 62Q302 88 294 116"/>
         <path class="shoulders" d="M-70 324C-40 250 50 222 160 222C270 222 360 250 390 324"/>
         <g class="head">
           <use class="rim" href="#bear-head"/>
           <use href="#bear-head"/>
-          <circle class="ear" cx="82" cy="82" r="14"/>
-          <g class="beard">
-            <path d="M108 200C112 222 122 230 136 226C140 222 180 222 184 226C198 230 208 222 212 200C222 226 214 246 200 254C202 262 194 272 184 272C182 284 170 294 160 302C150 294 138 284 136 272C126 272 118 262 120 254C106 246 98 226 108 200Z"/>
-            <path class="hair line" d="M140 244Q142 258 150 268M160 246V280M180 244Q178 258 170 268"/>
+          <g class="face" transform="translate(16.6 21.5) scale(.56)">
+            <g class="snout"><circle class="ear" cx="118" cy="116" r="29"/><circle cx="394" cy="116" r="29"/></g>
+            <use href="#bear-fur"/>
+            <path class="wrinkles line" d="M140 220L124 212M140 234L122 236M372 220L388 212M372 234L390 236"/>
+            <g class="beard">
+              <path d="M150 306C140 340 146 366 164 378C160 402 174 420 194 424C200 452 226 474 256 500C286 474 312 452 318 424C338 420 352 402 348 378C366 366 372 340 362 306C340 350 300 350 256 350C212 350 172 350 150 306Z"/>
+              <path class="hair line" d="M206 392Q210 420 226 440M256 396V462M306 392Q302 420 286 440"/>
+            </g>
+            <path class="snout" d="M256 222C300 222 344 258 344 304C344 344 306 362 256 362C206 362 168 344 168 304C168 258 212 222 256 222Z"/>
+            <path class="nose" d="M210 256C210 233 302 233 302 256C302 279 278 296 256 296C234 296 210 279 210 256Z"/>
+            <path class="shut line" d="M256 294V312M204 312Q226 340 256 314Q286 340 308 312"/>
+            <path class="talk" d="M204 308C230 316 282 316 308 308C304 344 284 354 256 354C228 354 208 344 204 308Z"/>
+            <g class="eyes-open"><circle cx="182" cy="222" r="16"/><circle cx="330" cy="222" r="16"/></g>
+            <path class="eyes-smile line" d="M160 228Q182 206 204 228M308 228Q330 206 352 228"/>
+            <path class="eyes-closed line" d="M160 218Q182 236 204 218M308 218Q330 236 352 218"/>
+            <g class="brows"><g><path class="brow" d="M118 208C116 184 126 168 142 164C146 154 164 146 180 150C198 146 218 156 226 178C214 174 206 176 200 180C190 174 180 176 172 182C160 178 150 184 144 192C134 192 124 198 118 208Z"/></g><g transform="matrix(-1 0 0 1 512 0)"><path class="brow" d="M118 208C116 184 126 168 142 164C146 154 164 146 180 150C198 146 218 156 226 178C214 174 206 176 200 180C190 174 180 176 172 182C160 178 150 184 144 192C134 192 124 198 118 208Z"/></g></g>
           </g>
-          <path class="nose" d="M138 170C138 160 182 160 182 170C182 182 170 190 160 190C150 190 138 182 138 170Z"/>
-          <path class="shut line" d="M160 190V200M136 202Q148 212 160 201Q172 212 184 202"/>
-          <path class="talk" d="M130 203C146 207 174 207 190 203C188 232 174 240 160 240C146 240 132 232 130 203Z"/>
-          <g class="eyes-open"><circle cx="121" cy="141" r="10"/><circle cx="199" cy="141" r="10"/></g>
-          <path class="eyes-smile line" d="M108 146Q121 131 134 146M186 146Q199 131 212 146"/>
-          <path class="eyes-closed line" d="M107 142Q121 153 135 142M185 142Q199 153 213 142"/>
-          <path class="brows" d="M97 124C102 109 120 103 141 112C130 113 122 117 116 124C112 119 104 119 97 124ZM223 124C218 109 200 103 179 112C190 113 198 117 204 124C208 119 216 119 223 124Z"/>
         </g>
       </svg>
     </div>

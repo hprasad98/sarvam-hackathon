@@ -105,6 +105,8 @@ getting you unstuck.
   Approval by tapping, and nothing is saved or started before it. The list holds only what the person said.
 - **Icons where they are clear, words where they aren't.** Each icon button keeps a spoken label.
 - **Spend little.** The cheaper voice model everywhere, and the paid live tests once before a commit, not after each edit.
+- **Voice notes go to Dictate live (26 December),** so the words show while the person speaks, for up to a minute. It costs the
+  same as sending a clip. Speech recognition in the browser was left out: running it on the device works in few browsers.
 - **App icon (26 December):** Jambavan's face, black on orange, the same bear as on the call. The owner chose it from three.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 

@@ -23,25 +23,67 @@ export async function ask<T>(state: string, questions: Record<string, unknown>, 
   return answers;
 }
 
-/** Dictate: a recording of up to 30 seconds in, and what `rules` asked for out. */
-export async function dictate(sound: Buffer, type: string, code: string, rules: string, { key, meter }: Account): Promise<string> {
-  const form = new FormData();
-  form.set("file", new Blob([new Uint8Array(sound)], { type }), `note.${type.split("/")[1]}`);
-  form.set("language_code", code);
-  form.set("output_rules", rules);
-  const response = await fetch(`${API}/v2/dictate`, { method: "POST", headers: { "api-subscription-key": key }, body: form, signal: AbortSignal.timeout(30_000) });
-  // Only the status, because the body could repeat what was said.
-  if (!response.ok) throw new Error(`Sarvam /v2/dictate returned ${response.status}`);
-  const data = (await response.json()) as {
-    transcript?: string;
-    output?: { text?: string | null; degraded?: string | null };
-    usage?: { audio_duration_s?: number };
+export interface Note {
+  hear(pcm: Buffer): void;
+  /** They stopped talking. Gives what `rules` asked for, or an empty text when nothing was said. */
+  finish(): Promise<string>;
+  drop(): void;
+}
+
+/** Dictate, live: words come back while the person speaks, and what `rules` asked for at the end. */
+export function dictate(onWords: (text: string) => void, code: string, rules: string, { key, meter }: Account): Note {
+  const query = new URLSearchParams({ language_code: code, encoding: "linear16", sample_rate: "16000" });
+  const socket = new WebSocket(`wss://api.sarvam.ai/v2/dictate/ws?${query}`, { headers: { "api-subscription-key": key } });
+  const waiting: string[] = [];
+  const turns: string[] = [];
+  let heard = false;
+  let output = "";
+  let problem = "";
+  const send = (message: object): void => {
+    const text = JSON.stringify(message);
+    if (socket.readyState === WebSocket.OPEN) socket.send(text);
+    else if (socket.readyState === WebSocket.CONNECTING) waiting.push(text);
   };
-  meter?.dictated(data.usage?.audio_duration_s ?? 0);
-  const text = data.output?.text ?? "";
-  // Silence is an empty answer. Words with no finished answer is a failure.
-  if (data.output?.degraded || (!text && data.transcript?.trim())) throw new Error("Sarvam /v2/dictate did not finish");
-  return text;
+  const closed = new Promise<void>((resolve) => socket.on("close", () => resolve()));
+  socket.on("open", () => {
+    for (const text of waiting.splice(0)) socket.send(text);
+  });
+  socket.on("message", (data) => {
+    const message = JSON.parse(data.toString()) as { event: string; text?: string | null; utterance_idx?: number; code?: string };
+    const text = message.text?.trim() ?? "";
+    if (message.event === "transcript.partial" && text) onWords([...turns, text].filter(Boolean).join(" "));
+    if (message.event === "dictation.final") {
+      turns[message.utterance_idx ?? turns.length] = text;
+      onWords(turns.filter(Boolean).join(" "));
+    }
+    if (message.event === "output.final") output = text;
+    if (message.event === "error") problem = message.code ?? "error"; // never the message, which could repeat what was said
+    if (message.event === "session.end") socket.close();
+  });
+  socket.on("error", () => (problem ||= "no connection"));
+  send({ event: "config.update", output_rules: rules });
+
+  return {
+    hear(pcm) {
+      heard = true;
+      send({ event: "audio_input", audio: pcm.toString("base64") });
+      meter?.dictated(pcm.length / 32_000);
+    },
+    async finish() {
+      if (!heard) {
+        socket.terminate();
+        return "";
+      }
+      send({ event: "end" });
+      const limit = setTimeout(() => socket.terminate(), 20_000);
+      await closed;
+      clearTimeout(limit);
+      // Silence is an empty answer. Words with no finished answer is a failure.
+      if (!output && (problem || turns.some(Boolean))) throw new Error(`Sarvam Dictate did not finish: ${problem || "no answer"}`);
+      return output;
+    },
+    drop: () => socket.terminate(),
+  };
 }
 
 export interface Line {
