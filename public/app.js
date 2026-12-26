@@ -11,7 +11,7 @@ const status = (word, detail = "") => {
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
-  if (id === "call") for (const part of ["saved", "lesson", "ask"]) $(part).hidden = true;
+  if (id === "call") for (const part of ["saved", "cost", "lesson", "ask"]) $(part).hidden = true;
   for (const view of ["start", "call", "end"]) $(view).hidden = view !== id;
 };
 const problem = (text) => {
@@ -190,7 +190,7 @@ async function start(task, note = forTask(task)) {
   };
   mine.context.createMediaStreamSource(mine.stream).connect(mic);
 
-  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) } }));
+  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value }));
   mine.socket.onmessage = ({ data }) => receive(data);
   mine.socket.onclose = () => finish("Start another when you're ready.", "The call dropped.");
   mine.clock = setInterval(() => {
@@ -226,6 +226,10 @@ function receive(data) {
     if (message.action === "quiet") resting();
     else status("Thinking");
   }
+  if (message.type === "task") {
+    call.task = message.task;
+    $("task-name").textContent = message.task;
+  }
   if (message.type === "note") call.note = { done: message.done, next: message.next };
   if (message.type === "report") call.report = message;
   if (message.type === "error") {
@@ -239,6 +243,8 @@ function receive(data) {
       applyLesson();
     }
     $("ask").hidden = !call.report;
+    $("cost").hidden = !message.cost;
+    $("cost").textContent = `This call used about ₹${Math.max(message.cost, 0.01).toFixed(2)} of Sarvam credits.`;
     const goodbye = !player.paused && player.src;
     const text = message.minutes < 1 ? "You showed up. That counts." : `You stayed with it for ${message.minutes} minute${message.minutes === 1 ? "" : "s"}.`;
     if (goodbye) player.onended = () => finish(text);
@@ -308,6 +314,18 @@ $("forget").addEventListener("click", () => {
   if (!confirm("Forget every note? This can't be undone.")) return;
   forgetAll();
   showNotes();
+});
+try {
+  $("language").value = localStorage.getItem("stay-on-the-line.language") === "kn" ? "kn" : "en";
+} catch {
+  // Storage is turned off. English it is.
+}
+$("language").addEventListener("change", (event) => {
+  try {
+    localStorage.setItem("stay-on-the-line.language", event.target.value);
+  } catch {
+    // It still works for this visit.
+  }
 });
 showNotes();
 showHabits();

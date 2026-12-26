@@ -11,7 +11,7 @@ Stop Procrastinating track.
 The goal is a companion that learns how you procrastinate and gets better at getting you unstuck.
 See [decisions and plan](docs/decisions.md) and the [diagrams](docs/architecture.md).
 
-**Status, 26 December 2026:** the first full voice call works in English, on your own computer. There
+**Status, 26 December 2026:** the first full voice call works in English and Kannada, on your own computer. There
 is no public link yet. It remembers where you stopped and adjusts how it helps you.
 
 ## Start a call
@@ -22,7 +22,7 @@ You need Node.js 22.18 or newer, a microphone and a
 1. Run `npm install`.
 2. Copy `.env.example` to `.env` and add your key.
 3. Run `npm start` and open http://localhost:3000.
-4. Type a task, press **Call** and allow the microphone.
+4. Type a task, choose English or Kannada, press **Call** and allow the microphone.
 
 Say "Tara" or "hello" and it always answers. It never hangs up without asking first.
 
@@ -34,7 +34,7 @@ Say "Tara" or "hello" and it always answers. It never hangs up without asking fi
 4. If it should speak, Sarvam 105B writes one or two short sentences and Bulbul says them.
 5. The screen lists what it heard and why it spoke or stayed quiet.
 
-In one scripted call with computer-made speech, replies began 1.0 to 1.4 seconds after the speaker
+In scripted calls with computer-made speech, replies mostly began 1 to 2 seconds after the speaker
 stopped.
 
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
@@ -48,6 +48,11 @@ drops the claim if not.
 Notes stay in your browser, where you can edit or delete them. The server keeps none. The note is sent
 to Sarvam again when you pick a task up.
 
+## Changing task
+
+If you say you are doing something else now, the call follows you: the title, the help and the note all
+move to the new task.
+
 ## Learning what works for you
 
 It makes small changes and tells you why, out loud when you ask for more or less company. You can undo or change them.
@@ -60,6 +65,17 @@ It makes small changes and tells you why, out loud when you ask for more or less
 | What you say helped most | Tiny steps, talking it through, or quiet company |
 
 This is kept in your browser. It changes settings and instructions, not the AI model.
+
+## What a call costs
+
+The end screen shows roughly how many rupees of Sarvam credits the call used. Listening and speaking are
+most of it; the language model is a tiny part. So the app saves by:
+
+- sending audio only while somebody is speaking
+- staying quiet unless it is needed, and keeping replies under 18 words
+- paying once for the sound of lines that never change, such as "Are we done?"
+
+Prices are in `src/cost.ts`, checked on 26 December 2026.
 
 ## Knowing when not to talk
 
@@ -78,21 +94,27 @@ Result on 30 made-up moments, such as muttering, phone calls, being stuck and fi
 The 70% bar was chosen on 12 separate practice moments. The test uses short, typed English
 sentences, so real speech in a noisy room will be harder.
 
+### In Kannada
+
+The same questions got 19 of 20 made-up Kannada moments right, with no needless interruptions and 1
+missed. The sentences and the companion's fixed Kannada lines have not been reviewed by a Kannada
+speaker yet.
+
 ### Staying in the conversation
 
 In the first real call, it helped and then ignored the person's answer. So for 45 seconds after it
 speaks, Prism gets a second question: is the person describing their situation, or just agreeing,
 muttering or talking to someone else?
 
-On 26 more made-up moments it got 25 right, with 1 needless interruption. Without the second
-question it gets 24 right, so on these the gain is small. The sentence it ignored in the real call
-now gets an answer.
+On 26 more made-up moments it got 24 right, with 2 needless interruptions. The sentence it ignored in
+the real call now gets an answer.
 
 ## Tests
 
 | Command | What it does | Uses credits |
 |---|---|---|
 | `npm test` | Checks the call rules with stand-ins | No |
+| `npm run test:kannada`, `npm run test:live:kannada` | The Kannada moments, and two calls in Kannada | Yes |
 | `npm run check` | Checks the TypeScript types | No |
 | `npm run test:quiet` | Runs the 30 moments | Yes |
 | `npm run test:replies` | Runs the 26 follow-up moments | Yes |

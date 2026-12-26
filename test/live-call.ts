@@ -1,12 +1,25 @@
+// Usage: node --env-file=.env test/live-call.ts [en|kn]
 // A full call against the real Sarvam, using a made-up speaker. Spends a few rupees of credits.
 import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import WebSocket from "ws";
 import { speak } from "../src/sarvam.ts";
+import { languages } from "../src/language.ts";
 import type { ToBrowser } from "../src/call.ts";
 
 const key = process.env.SARVAM_API_KEY ?? "";
-const PORT = "3999";
-const script: [string, string][] = [
+const kannada = process.argv[2] === "kn";
+const language = kannada ? languages.kn : languages.en;
+const PORT = kannada ? "3998" : "3999";
+const script: [string, string][] = kannada ? [
+  ["ಇದು ಎಲ್ಲಿಂದ ಬಂತು?", "quiet"],
+  ["ತುಂಬಾ ಪೇಪರ್ ಇದೆ, ಏನು ಮಾಡ್ಬೇಕು ಗೊತ್ತಾಗ್ತಿಲ್ಲ.", "speak"],
+  ["ತಾರಾ, ಎಷ್ಟು ಹೊತ್ತಾಯ್ತು?", "speak"],
+  ["ನೀನು ತುಂಬಾ ಸಲ ಚೆಕ್ ಮಾಡ್ತಿದ್ದೀಯಾ.", "speak"],
+  ["ಡೆಸ್ಕ್ ಪೂರ್ತಿ ಕ್ಲೀನ್ ಆಯ್ತು, ಮುಗೀತು.", "finish"],
+  ["ಹೌದು, ಮುಗೀತು.", "finish"],
+] : [
   ["Where did this even come from?", "quiet"],
   ["I'm stuck. There is just too much paper.", "speak"],
   ["Tara, how long have I been doing this?", "speak"],
@@ -14,10 +27,23 @@ const script: [string, string][] = [
   ["That's it, the whole desk is clean.", "finish"],
   ["Yes, we are done.", "finish"],
 ];
+/** Keeps the made-up speaker's lines on disk, so repeat runs don't pay for them again. */
+async function voiceOf(line: string): Promise<Buffer> {
+  const file = `.cache/${createHash("sha256").update(language.voice + line).digest("hex").slice(0, 16)}.pcm`;
+  const kept = await readFile(file).catch(() => undefined);
+  if (kept) return kept;
+  const sound = await speak(line, language, { key }, "linear16");
+  await mkdir(".cache", { recursive: true });
+  await writeFile(file, sound);
+  return sound;
+}
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-const LEFT = "The big cables are sorted. Only the books are left.";
-const [again, ...voices] = await Promise.all([LEFT, ...script.map(([line]) => line)].map((line) => speak(line, key, "linear16")));
+const LEFT = kannada ? "ದೊಡ್ಡ ಕೇಬಲ್ ಎಲ್ಲಾ ಜೋಡಿಸಿದೆ. ಇನ್ನು ಬುಕ್ಸ್ ಮಾತ್ರ ಉಳಿದಿದೆ." : "The big cables are sorted. Only the books are left.";
+const CABLE = /cable|ಕೇಬಲ್/i;
+const BOOK = /book|ಬುಕ್|ಪುಸ್ತಕ/i;
+const [again, ...voices] = await Promise.all([LEFT, ...script.map(([line]) => line)].map(voiceOf));
 
+const spent: number[] = [];
 const server = spawn(process.execPath, ["src/server.ts"], { env: { ...process.env, PORT }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve) => server.stdout.once("data", resolve));
 const socket = new WebSocket(`ws://localhost:${PORT}/call`, { origin: `http://localhost:${PORT}` });
@@ -46,7 +72,7 @@ async function secondCall(): Promise<boolean> {
     return got.find((m) => m.type === type);
   };
   await new Promise((resolve, reject) => line.once("open", resolve).once("error", reject));
-  line.send(JSON.stringify({ type: "start", task: "clean my desk", note: { done: "the drawer", next: "the cables" } }));
+  line.send(JSON.stringify({ type: "start", task: "clean my desk", note: { done: "the drawer", next: "the cables" }, language: kannada ? "kn" : "en" }));
   const hello = await until("say");
   line.send(JSON.stringify({ type: "played" }));
   const sound = Buffer.concat([again!, Buffer.alloc(13 * 3200)]);
@@ -54,13 +80,14 @@ async function secondCall(): Promise<boolean> {
     line.send(sound.subarray(at, at + 3200));
     await sleep(100);
   }
-  for (let n = 0; n < 250 && !got.some((m) => m.type === "heard" && /book/i.test(m.text)); n++) await sleep(20);
+  for (let n = 0; n < 250 && !got.some((m) => m.type === "heard" && BOOK.test(m.text)); n++) await sleep(20);
   console.log("     second call heard:", got.flatMap((m) => (m.type === "heard" ? [m.text] : [])).join(" / "));
   line.send(JSON.stringify({ type: "end" }));
   const note = await until("note");
-  await until("ended");
-  const opened = hello?.type === "say" && /cable/i.test(hello.text);
-  const kept = note?.type === "note" && /cable/i.test(note.done) && /book/i.test(note.next);
+  const over = await until("ended");
+  if (over?.type === "ended") spent.push(over.cost ?? 0);
+  const opened = hello?.type === "say" && CABLE.test(hello.text);
+  const kept = note?.type === "note" && CABLE.test(note.done) && BOOK.test(note.next);
   console.log(`${opened ? "ok  " : "MISS"} next call opened with: ${hello?.type === "say" ? hello.text : "nothing"}`);
   console.log(`${kept ? "ok  " : "MISS"} new note: ${JSON.stringify(note)}`);
   return opened && kept;
@@ -70,7 +97,7 @@ let failures = 0;
 try {
   const dialled = performance.now();
   await new Promise((resolve, reject) => socket.once("open", resolve).once("error", reject));
-  socket.send(JSON.stringify({ type: "start", task: "clean my desk" }));
+  socket.send(JSON.stringify({ type: "start", task: "clean my desk", language: kannada ? "kn" : "en" }));
   const hello = await waitFor("audio", 0);
   const first = seen.find(({ message }) => message.type === "say")?.message;
   console.log(`Opening after ${hello ? Math.round(hello.at - dialled) : "never"} ms: ${first?.type === "say" ? first.text : "nothing"}`);
@@ -103,11 +130,12 @@ try {
   const ended = await waitFor("ended", 0, 5000);
   console.log(ended ? "ok   call ended after confirming" : "MISS call did not end");
   if (!ended) failures++;
+  if (ended?.message.type === "ended") spent.push(ended.message.cost ?? 0);
   const report = seen.find(({ message }) => message.type === "report")?.message;
   const learned = report?.type === "report" && report.feedback === "less";
   console.log(`${learned ? "ok  " : "MISS"} learned: ${JSON.stringify(report)}`);
   if (!learned) failures++;
-  const told = seen.some(({ message }) => message.type === "say" && message.text.includes("12 quiet minutes"));
+  const told = seen.some(({ message }) => message.type === "say" && message.text === language.promise(8, 12, "less"));
   console.log(`${told ? "ok  " : "MISS"} said the new check-in time out loud`);
   if (!told) failures++;
   if (!(await secondCall())) failures++;
@@ -116,5 +144,6 @@ try {
   socket.close();
   server.kill();
 }
+console.log(`Cost: ${spent.map((rupees) => `₹${rupees.toFixed(2)}`).join(" + ")}`);
 console.log(failures ? `${failures} problem(s)` : "ALL GOOD");
 process.exit(failures ? 1 : 0);

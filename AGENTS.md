@@ -11,11 +11,13 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run check` | Check types |
 | `npm test` | Check the call rules, free |
 | `npm run test:quiet`, `npm run test:replies` | Test decisions against Sarvam, uses credits |
+| `npm run test:kannada` | The same decisions in Kannada, uses credits |
+| `npm run test:live:kannada` | The two calls in Kannada, uses credits |
 | `npm run test:live` | Two calls against Sarvam, the second from a note, uses credits |
 
 Before calling a change done, run `check` and `test`. After changing `src/decide.ts`, also run
-`test:quiet` and `test:replies`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
-`src/sarvam.ts`, also run `test:live`.
+`test:quiet`, `test:replies` and `test:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
+`src/sarvam.ts`, also run `test:live` and `test:live:kannada`.
 
 ## Where things are
 
@@ -23,6 +25,8 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 - `src/decide.ts`: the questions Prism answers, and the cutoffs.
 - `src/memory.ts`: writes and checks the note for the next call.
 - `src/habits.ts`, `public/habits.js`: what it learns. Keep the check-in list the same in both.
+- `src/language.ts`: voice, instructions and fixed lines for each language, written in that language.
+- `src/cost.ts`: Sarvam prices and the cost of a call.
 - `src/sarvam.ts`: every request to Sarvam.
 - `src/server.ts`: serves the page and connects each browser to one call.
 - `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.
@@ -38,6 +42,9 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 - Write the expected answer for a test moment before running it. Tune only on the practice sets, and
   report misses honestly.
 - Use made-up examples only. No real conversations or personal details in tests or docs.
+- Tests spend real credits. `.cache/` keeps the made-up speaker's voice, so don't delete it needlessly.
+- Kannada lines and test sentences need a Kannada speaker's check. `\w`, `\W` and `\b` do not work on
+  Kannada text; use `\p{L}` and `\p{M}` with the `u` flag.
 - Make no medical claims.
 - TypeScript is strict: no `any`, and only syntax Node can run directly.
 - Commit or push only when the owner asks.

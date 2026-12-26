@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Call, instructions, type Services, type ToBrowser } from "../src/call.ts";
+import { Call, type Services, type ToBrowser } from "../src/call.ts";
+import { languages } from "../src/language.ts";
 import { parseNote, toNote, writeNote } from "../src/memory.ts";
 
 function setup(overrides: Partial<Services> = {}, note?: { done: string; next: string }) {
@@ -17,7 +18,8 @@ function setup(overrides: Partial<Services> = {}, note?: { done: string; next: s
       },
       speak: async () => Buffer.from("sound"),
       writeNote: async () => ({ done: "the drawer", next: "the cables" }),
-      whatAbout: async () => "other",
+      whatAbout: async () => ({ about: "other", switched: false }),
+      nameTask: async () => "",
       ...overrides,
     },
     { send: (m) => sent.push(m), audio: () => {} },
@@ -95,5 +97,11 @@ test("picks up from the last note", async () => {
   assert.match(asked[0]?.system ?? "", /the drawer.*the cables/s);
   assert.match(asked[0]?.first ?? "", /where I stopped/);
   call.drop();
-  assert.doesNotMatch(instructions("clean my desk", 1), /Last time/);
+  assert.doesNotMatch(languages.en.brief({ task: "clean my desk", minutes: 1 }), /Last time/);
+});
+
+test("reads a note written in Kannada", () => {
+  assert.deepEqual(parseNote("Done: ಕೇಬಲ್ ಜೋಡಿಸಿದೆ\nNext: ಬುಕ್ಸ್"), { done: "ಕೇಬಲ್ ಜೋಡಿಸಿದೆ", next: "ಬುಕ್ಸ್" });
+  assert.equal(parseNote("Done: ಏನೂ ಇಲ್ಲ\nNext: ಏನೂ ಉಳಿದಿಲ್ಲ."), undefined);
+  assert.deepEqual(parseNote("Done:\nNext: ಬುಕ್ಸ್"), { done: "", next: "ಬುಕ್ಸ್" });
 });

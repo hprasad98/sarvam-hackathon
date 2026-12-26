@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Call, instructions, type Services, type ToBrowser } from "../src/call.ts";
-import { CHECK_IN_MINUTES, promise, shift, toHabits, type About, type Habits } from "../src/habits.ts";
+import { Call, type Services, type ToBrowser } from "../src/call.ts";
+import { languages } from "../src/language.ts";
+import { CHECK_IN_MINUTES, shift, toHabits, type About, type Habits } from "../src/habits.ts";
 
 interface Saved { checkIn: number; helps: string; stuck: number[] }
 interface Report { stuckAt?: number; checkIns?: number; useful?: number; feedback?: string }
@@ -24,7 +25,8 @@ function setup(about: About, habits: Habits = { checkIn: 8 }, minuteMs = 60_000)
     chat: async () => "Start with the cups.",
     speak: async () => Buffer.from("sound"),
     writeNote: async () => undefined,
-    whatAbout: async () => about,
+    whatAbout: async () => ({ about, switched: false }),
+      nameTask: async () => "",
   };
   const call = new Call("clean my desk", services, { send: (m) => sent.push(m), audio: () => {} }, { habits, minuteMs, now: () => time });
   const report = () => sent.find((m) => m.type === "report");
@@ -94,9 +96,13 @@ test("reports what the person asked for", async () => {
 
 test("says the same number the end screen will show", () => {
   for (const checkIn of CHECK_IN_MINUTES)
-    for (const feedback of ["less", "more"] as const)
-      assert.match(promise(checkIn, feedback), new RegExp(`\\b${page.learn({ ...start, checkIn }, { feedback }).next.checkIn} quiet minutes`));
-  assert.match(promise(20, "less"), /longest/);
+    for (const feedback of ["less", "more"] as const) {
+      const { checkIn: after } = page.learn({ ...start, checkIn }, { feedback }).next;
+      assert.equal(shift(checkIn, feedback), after);
+      assert.match(languages.en.promise(checkIn, after, feedback), new RegExp(`\\b${after} quiet minutes`));
+      assert.match(languages.kn.promise(checkIn, after, feedback), new RegExp(`\\b${after} ನಿಮಿಷ`));
+    }
+  assert.match(languages.en.promise(20, 20, "less"), /longest/);
 });
 
 test("checks in just before the usual hard moment", async () => {
@@ -113,6 +119,6 @@ test("checks in just before the usual hard moment", async () => {
 });
 
 test("changes how it helps", () => {
-  assert.match(instructions("x", 1, undefined, { checkIn: 8, helps: "talk" }), /talking it through/);
-  assert.doesNotMatch(instructions("x", 1), /helps them most/);
+  assert.match(languages.en.brief({ task: "x", minutes: 1, helps: "talk" }), /talking it through/);
+  assert.doesNotMatch(languages.en.brief({ task: "x", minutes: 1 }), /helps them most/);
 });

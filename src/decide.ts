@@ -1,4 +1,5 @@
 // Asks Sarvam Prism whether the companion should talk. When unsure, it stays quiet.
+import type { Account } from "./cost.ts";
 import { ask } from "./sarvam.ts";
 
 export const CUTOFF = 0.7;
@@ -27,7 +28,7 @@ const action = {
     "A voice companion is on a call with a person who is working. It should stay quiet unless it is needed. What should it do after the latest words?",
   criteria: {
     quiet:
-      "The person is muttering, humming, thinking aloud, reading or dictating text, noting progress, or talking to somebody else",
+      "The person is muttering, humming, thinking aloud, wondering about an object they found or lost, reading or dictating text, noting progress, or talking to somebody else",
     speak:
       "The person is asking the companion something, giving it feedback, or saying they are stuck, lost, distracted or giving up",
     finish: "The person says the whole task is complete, or that they want to stop for now",
@@ -46,12 +47,12 @@ const reply = {
   },
 };
 
-export async function decide({ task, minute, before, heard, asked }: Moment, key: string): Promise<Decision> {
+export async function decide({ task, minute, before, heard, asked }: Moment, account: Account): Promise<Decision> {
   const state = `Task: ${task}\nMinutes into the call: ${minute}\nCompanion last said: "${before}"\nLatest words heard by the microphone: "${heard}"`;
   const exchange = `Task: ${task}\nPerson said: "${asked}"\nCompanion answered: "${before}"\nLatest words heard by the microphone: "${heard}"`;
   const [{ action: decision }, followUp] = await Promise.all([
-    ask<{ action: Decision }>(state, { action }, key),
-    asked ? ask<{ reply: { probabilities: { describing: number } } }>(exchange, { reply }, key) : undefined,
+    ask<{ action: Decision }>(state, { action }, account),
+    asked ? ask<{ reply: { probabilities: { describing: number } } }>(exchange, { reply }, account) : undefined,
   ]);
   return followUp ? { ...decision, reply: followUp.reply.probabilities.describing } : decision;
 }
@@ -63,11 +64,11 @@ export function withCutoff({ choice, probabilities, reply = 0 }: Decision, cutof
 }
 
 /** After "are we done?", did the person say yes? */
-export async function confirmsDone(heard: string, key: string): Promise<boolean> {
+export async function confirmsDone(heard: string, account: Account): Promise<boolean> {
   const answers = await ask<{ done: { noul: number } }>(
     `Companion asked: "Are we done?"\nPerson answered: "${heard}"`,
     { done: { type: "noul", instructions: "Did the person confirm that they are done and want to end the call?" } },
-    key,
+    account,
   );
   return answers.done.noul >= CUTOFF;
 }

@@ -2,3 +2,4 @@
 signs/
 results.json
 node_modules/
+.cache/

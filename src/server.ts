@@ -4,8 +4,10 @@ import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Call } from "./call.ts";
+import { Meter, type Account } from "./cost.ts";
 import { confirmsDone, decide } from "./decide.ts";
-import { toHabits, whatAbout, type Habits } from "./habits.ts";
+import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
+import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
 import { saidDone, toNote, writeNote, type Note } from "./memory.ts";
 import { chat, listen, speak } from "./sarvam.ts";
 
@@ -33,6 +35,19 @@ const server = createServer(async (request, response) => {
   const body = await readFile(fileURLToPath(new URL(`../public/${file[0]}`, import.meta.url)));
   response.writeHead(200, { "Content-Type": file[1], "Cache-Control": "no-cache" }).end(body);
 });
+
+/** Sound for the lines that never change. Each is paid for once. */
+const sounds = new Map<string, Promise<Buffer>>();
+const reusable = new Map<Language, Set<string>>(Object.values(languages).map((language) => [language, fixedLines(language)]));
+
+function say(text: string, language: Language, account: Account): Promise<Buffer> {
+  if (!reusable.get(language)?.has(text)) return speak(text, language, account);
+  const id = `${language.voice} ${text}`;
+  const sound = sounds.get(id) ?? speak(text, language, account);
+  sounds.set(id, sound);
+  sound.catch(() => sounds.delete(id));
+  return sound;
+}
 
 let active = 0;
 let day = "";
@@ -68,7 +83,7 @@ sockets.on("connection", (socket) => {
       socket.send(JSON.stringify({ type: "error", message: "The line is busy right now. Please try later." }));
       return socket.close();
     }
-    run(socket, task, toNote(message.note), toHabits(message.habits));
+    run(socket, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language));
   });
   socket.on("close", () => clearTimeout(giveUp));
 });
@@ -82,31 +97,35 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function run(socket: WebSocket, task: string, note: Note | undefined, habits: Habits): void {
+function run(socket: WebSocket, task: string, note: Note | undefined, habits: Habits, language: Language): void {
   active++;
   const startedAt = Date.now();
+  const account = { key, meter: new Meter() };
   let paused = false;
   const call = new Call(
     task,
     {
-      decide: (moment) => decide(moment, key),
-      confirmsDone: (heard) => confirmsDone(heard, key),
-      chat: (system, lines) => chat(system, lines, key),
-      speak: (text) => speak(text, key),
-      whatAbout: (heard) => whatAbout(heard, key),
+      decide: (moment) => decide(moment, account),
+      confirmsDone: (heard) => confirmsDone(heard, account),
+      chat: (system, lines) => chat(system, lines, account),
+      speak: (text) => say(text, language, account),
+      whatAbout: (heard, about) => whatAbout(heard, about, account),
+      nameTask: (heard) => nameTask(heard, (system, lines) => chat(system, lines, account)),
       writeNote: (about, lines) =>
-        writeNote(about, lines, (system, asked) => chat(system, asked, key), (said, done) => saidDone(said, done, key)),
+        writeNote(about, lines, (system, asked) => chat(system, asked, account), (said, done) => saidDone(said, done, account), language.noteStyle),
     },
     {
       send: (message) => {
-        if (socket.readyState === socket.OPEN) socket.send(JSON.stringify(message));
+        if (socket.readyState === socket.OPEN) {
+          socket.send(JSON.stringify(message.type === "ended" ? { ...message, cost: account.meter.total } : message));
+        }
         if (message.type === "ended") socket.close();
       },
       audio: (sound) => {
         if (socket.readyState === socket.OPEN) socket.send(sound);
       },
     },
-    { note, habits },
+    { note, habits, language },
   );
   const ears = listen(
     {
@@ -119,9 +138,10 @@ function run(socket: WebSocket, task: string, note: Note | undefined, habits: Ha
         void call.end();
       },
     },
-    key,
+    language.code,
+    account,
   );
-  const limit = setTimeout(() => void call.end("That's all the time we have. Good work today."), MAX_CALL_MINUTES * 60_000);
+  const limit = setTimeout(() => void call.end(language.timeUp), MAX_CALL_MINUTES * 60_000);
 
   socket.on("message", (data, isBinary) => {
     if (isBinary) {

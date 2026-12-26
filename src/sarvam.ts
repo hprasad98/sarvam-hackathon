@@ -1,5 +1,6 @@
 // Every call to Sarvam goes through this file.
 import WebSocket from "ws";
+import type { Account } from "./cost.ts";
 
 const API = "https://api.sarvam.ai";
 
@@ -15,9 +16,11 @@ async function post(path: string, body: unknown, key: string): Promise<Response>
 }
 
 /** Sarvam Prism: typed questions in, probabilities out. */
-export async function ask<T>(state: string, questions: Record<string, unknown>, key: string): Promise<T> {
+export async function ask<T>(state: string, questions: Record<string, unknown>, { key, meter }: Account): Promise<T> {
   const response = await post("/v2/systemone", { model: "sarvam-prism", state, questions }, key);
-  return ((await response.json()) as { answers: T }).answers;
+  const { answers, usage } = (await response.json()) as { answers: T; usage?: { input_tokens: number } };
+  meter?.decided(usage?.input_tokens ?? 0);
+  return answers;
 }
 
 export interface Line {
@@ -26,32 +29,42 @@ export interface Line {
 }
 
 /** Sarvam 105B: the companion's next words. */
-export async function chat(system: string, lines: Line[], key: string): Promise<string> {
+export async function chat(system: string, lines: Line[], { key, meter }: Account): Promise<string> {
   const response = await post(
     "/v2/chat/completions",
-    { model: "sarvam-105b-conversations", messages: [{ role: "system", content: system }, ...lines], max_tokens: 90 },
+    { model: "sarvam-105b-conversations", messages: [{ role: "system", content: system }, ...lines], max_tokens: 200 },
     key,
   );
-  const data = (await response.json()) as { choices: { message: { content: string | null } }[] };
+  const data = (await response.json()) as {
+    choices: { message: { content: string | null } }[];
+    usage?: { prompt_tokens: number; completion_tokens: number; prompt_tokens_details?: { cached_tokens?: number } };
+  };
+  if (data.usage) meter?.wrote(data.usage.prompt_tokens, data.usage.prompt_tokens_details?.cached_tokens ?? 0, data.usage.completion_tokens);
   const text = data.choices[0]?.message.content?.trim();
   if (!text) throw new Error("Sarvam 105B returned no text");
   return text;
 }
 
+export interface Voice {
+  code: string;
+  voice: string;
+}
+
 /** Bulbul: text to audio. */
-export async function speak(text: string, key: string, codec: "mp3" | "linear16" = "mp3"): Promise<Buffer> {
+export async function speak(text: string, { code, voice }: Voice, { key, meter }: Account, codec: "mp3" | "linear16" = "mp3"): Promise<Buffer> {
   const response = await post(
     "/text-to-speech/stream",
     {
       text,
-      language_code: "en-IN",
+      language_code: code,
       model: "bulbul:v4-flash",
-      speaker: "simran_en_customer",
+      speaker: voice,
       output_audio_codec: codec,
       speech_sample_rate: codec === "linear16" ? 16000 : 24000,
     },
     key,
   );
+  meter?.spoke(text);
   return Buffer.from(await response.arrayBuffer());
 }
 
@@ -66,9 +79,9 @@ export interface Ears {
 }
 
 /** Saaras: live speech to text. Expects 16 kHz mono 16-bit audio. */
-export function listen(listener: Listener, key: string): Ears {
+export function listen(listener: Listener, code: string, { key, meter }: Account): Ears {
   const query = new URLSearchParams({
-    language_code: "en-IN",
+    language_code: code,
     model: "saaras:v4",
     stream_type: "fast",
     silence_duration_ms: "700",
@@ -80,8 +93,12 @@ export function listen(listener: Listener, key: string): Ears {
   let closing = false;
   let reason = "";
 
+  const send = (pcm: Buffer): void => {
+    socket.send(pcm);
+    meter?.heard(pcm.length);
+  };
   socket.on("open", () => {
-    for (const pcm of waiting.splice(0)) socket.send(pcm);
+    for (const pcm of waiting.splice(0)) send(pcm);
   });
   // Quiet stretches send no audio, so keep the line open.
   const keepAlive = setInterval(() => {
@@ -103,7 +120,7 @@ export function listen(listener: Listener, key: string): Ears {
 
   return {
     hear(pcm) {
-      if (socket.readyState === WebSocket.OPEN) socket.send(pcm);
+      if (socket.readyState === WebSocket.OPEN) send(pcm);
       else if (socket.readyState === WebSocket.CONNECTING && waiting.length < 100) waiting.push(pcm);
     },
     close() {

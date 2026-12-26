@@ -39,7 +39,18 @@ getting you unstuck.
 - **The screen shows why it spoke or stayed quiet.**
 - **The server saves no audio or transcripts.** What it learns will live in the person's browser,
   where they can see, edit and delete it.
-- **English first.** Other languages only when someone who speaks them can check the result.
+- **English first, then Kannada,** because the owner can check it. Other languages only when someone who
+  speaks them can check the result. Prism's questions stay in English for both.
+- **Kannada is casual, like a close friend,** not polite or textbook. Voice: chaitra. Chosen by the owner.
+- **It follows a change of task.** Someone who said they were making breakfast kept being sent back to the
+  desk. Prism now checks for a new task, and the call moves to it.
+- **No sample replies in the instructions.** Sarvam 105B copied them into unrelated answers.
+- **Each language has its own instructions, written in that language.** English instructions gave Kannada
+  that read like a word-for-word translation.
+- **Save on voice, not tokens.** Measured on 26 December: a spoken reply costs far more than the tokens
+  behind it. So replies are shorter and fixed lines are reused, instead of summarising the conversation.
+- **"Too much" and "not enough" always get an answer,** even when the main question would stay quiet. In
+  Kannada the main question often missed them.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 
 ## What we borrowed
@@ -65,4 +76,4 @@ getting you unstuck.
 
 - What is hardest for the first tester: starting, staying, finishing or coming back?
 - What does the final submission form ask for?
-- Which Indian languages can we check ourselves?
+- Are the Kannada lines natural?

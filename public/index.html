@@ -46,20 +46,40 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
 #notes .buttons { margin-top: 10px; }
 #notes label { margin: 10px 0 4px; }
 #notes input { font-size: 17px; padding: 10px; }
+@media (min-width: 900px) {
+  #start:has(aside > :not([hidden])) { width: min(100%, 1160px); display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; align-items: start; }
+  aside > :not([hidden]):first-child h2, aside > [hidden] + div h2 { margin-top: 0; }
+  #notes { max-height: 45dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--black) transparent; }
+  #notes .buttons { gap: 8px; }
+  #notes button { min-height: 44px; padding: 8px 14px; font-size: 16px; }
+}
 #problem { position: fixed; inset: auto 0 0; margin: 0; max-width: none; padding: 16px 20px; background: #fff; color: var(--black); border-top: 3px solid var(--black); font-weight: 600; }
 </style>
 </head>
 <body>
 <main>
   <section id="start">
+    <div>
     <h1>What do you keep putting off?</h1>
     <p>Tell me, and I'll stay on the line while you do it. I'll mostly keep quiet.</p>
     <form id="form">
       <label for="task">The task</label>
       <input id="task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
+      <label for="language">We'll talk in</label>
+      <select id="language">
+        <option value="en">English</option>
+        <option value="kn" lang="kn">ಕನ್ನಡ (Kannada)</option>
+      </select>
       <button id="go">Call</button>
     </form>
     <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note and what it learned about you in this browser. You can change or delete both. Headphones work best.</small>
+    </div>
+    <aside aria-label="What I know about you">
+    <div id="memory" hidden>
+      <h2>What I remember</h2>
+      <ul id="notes"></ul>
+      <button id="forget" class="plain" type="button">Forget everything</button>
+    </div>
     <div id="learned" hidden>
       <h2>What I've learned about you</h2>
       <p id="nothing-yet">Nothing yet. On a call, tell me if I check on you too much or not enough. You can also set it here.</p>
@@ -70,11 +90,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <p id="pattern" hidden></p>
       <button id="unlearn" class="plain" type="button">Start learning again</button>
     </div>
-    <div id="memory" hidden>
-      <h2>What I remember</h2>
-      <ul id="notes"></ul>
-      <button id="forget" class="plain" type="button">Forget everything</button>
-    </div>
+    </aside>
   </section>
   <section id="call" hidden>
     <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
@@ -90,6 +106,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <h1 id="result-title">Good work.</h1>
     <p id="result"></p>
     <p id="saved" hidden></p>
+    <p id="cost" hidden></p>
     <div id="lesson" role="status" hidden>
       <h2>What I learned</h2>
       <ul id="changes"></ul>
