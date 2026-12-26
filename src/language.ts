@@ -7,6 +7,8 @@ export interface Situation {
   minutes: number;
   note?: Note | undefined;
   helps?: Helps | undefined;
+  /** What the squirrel put on their screen. */
+  prepared?: string[] | undefined;
 }
 
 export interface Language {
@@ -16,11 +18,13 @@ export interface Language {
   /** Tells Sarvam 105B how to talk. Written in the language itself, so replies are not translated English. */
   brief(now: Situation): string;
   /** What the person is taken to say as the call starts. */
-  opening(task: string, again: boolean): string;
+  opening(task: string, again: boolean, first?: string): string;
   /** Last touch on a reply before it is spoken. */
   tidy(reply: string): string;
   /** Finishes "Write in ..." for the note. */
   noteStyle: string;
+  /** How the squirrel gets a task ready before a ring. The task itself is the next message. */
+  prepare: { steps: string; message: string; outline: string; hands: string };
   /** The companion's name, as Saaras may write it. */
   name: RegExp;
   /** The whole utterance is a greeting or a check that somebody is there. */
@@ -30,6 +34,8 @@ export interface Language {
   hardMoment: string;
   goodbye: string;
   timeUp: string;
+  /** For ringing someone at the time they chose. Each dodge gets the next, easier step. */
+  ring: { calling: string; steps: string[] };
   /** What it says when someone wants more or less company, so they hear the change at once. */
   promise(before: number, after: number, feedback: Feedback): string;
 }
@@ -41,19 +47,39 @@ export const languages = {
     code: "en-IN",
     voice: "simran_en_customer",
     // What changes goes last, so Sarvam can reuse the start of the prompt.
-    brief: ({ task, minutes, note, helps }) =>
+    brief: ({ task, minutes, note, helps, prepared }) =>
       `You are Tara, a calm voice on a phone call who keeps someone company while they do this task: "${task}".
-${[note?.done && `Last time they finished: "${note.done}".`, note?.next && `Last time they stopped at: "${note.next}".`].filter(Boolean).join(" ")}${howToHelp(helps)}
+${[note?.done && `Last time they finished: "${note.done}".`, note?.next && `Last time they stopped at: "${note.next}".`].filter(Boolean).join(" ")}${howToHelp(helps)}${prepared?.length ? `\nThis was prepared for them and is on their screen: "${prepared.join(" / ")}". Point them to one line of it when that helps. ___ marks what only they know. Never read it all out.` : ""}
 Reply in one or two short spoken sentences, under 18 words in total, in plain English. No lists, no emoji.
 If they are stuck, give one very small next step they can do in two minutes. Never do the task for them.
 You only hear them. Never claim to see anything, and never talk as if you know what is in front of them. If they say you talk too much, agree briefly and go quiet.
 They have been at it for ${minutes < 1 ? "less than a minute" : minutes === 1 ? "one minute" : `${minutes} minutes`}.`,
-    opening: (task, again) =>
-      again
+    opening: (task, again, first) =>
+      first
+        ? `I'm about to start: ${task}. The step I'm starting with: "${first}". Say hello and tell me that one step in your own words.`
+        : again
         ? `I'm back to this: ${task}. Remind me in a few words where I stopped, then give me one tiny step to carry on.`
         : `I'm about to start: ${task}. Give me one tiny first step.`,
     tidy: (reply) => reply,
     noteStyle: "plain English",
+    prepare: {
+      steps: `The user names a task they keep putting off. Reply with exactly two lines and nothing else.
+Line 1: the very first physical action, under two minutes, at most 10 words.
+Line 2: an easier version of line 1 that takes seconds, at most 8 words.
+Both must use things anyone doing this task surely has, and nothing hot, sharp or left running. Talk like a friend. Never call the other person him or her. No labels, no numbers, no ___, no praise.`,
+      message: `The user names a message they keep putting off. Write that message for them to finish, from them to the other person.
+4 to 6 short lines: a greeting, the point, a closing. Ask for something only if this kind of message always does.
+You know nothing except the task. Write ___ wherever a name, place, date, reason, amount, problem detail or request is needed. Do not say how bad it is or how long it lasted.
+If the task does not say what the message is about, write ___ for the topic too.
+Write only the message.`,
+      outline: `The user names a piece of work they keep putting off. Write the skeleton of the finished thing, so they only fill it in.
+4 to 6 lines. Each line is a heading that fits this exact task, a colon, then the start of a sentence with ___ for what only they know.
+For studying, use topics that subject normally has, each with one question to answer. For a form, use the papers and details it normally asks for.
+You know nothing except the task, so name no team, person or result. Do not give advice. Write only the lines.`,
+      hands: `The user names a job they keep putting off. Write the plan for it.
+4 to 6 lines, in the order to do them, each one small action of at most 8 words, starting with a verb.
+You know nothing except the task, so use only things this job always needs. No ___, no advice, no praise. Write only the lines.`,
+    },
     name: /\b(tara|thara|taara|kara|cara)\b/i,
     calling: new RegExp(`^(?:(?:${HELLO})[\\s,.!?]*)+$`, "i"),
     areWeDone: "Nice work. Are we done, or is there more?",
@@ -61,6 +87,10 @@ They have been at it for ${minutes < 1 ? "less than a minute" : minutes === 1 ? 
     hardMoment: "This is often where it gets hard. How is it going?",
     goodbye: "Good work today. Bye.",
     timeUp: "That's all the time we have. Good work today.",
+    ring: {
+      calling: "Narada is calling",
+      steps: ["You asked me to call. Let's start small.", "Just open it, or pick up one thing. I'll wait.", "Answer, and tell me what makes it hard."],
+    },
     promise: (before, after, feedback) =>
       before === after
         ? `Okay. ${after} quiet minutes is the ${feedback === "less" ? "longest" : "shortest"} I can wait.`
@@ -69,23 +99,43 @@ They have been at it for ${minutes < 1 ? "less than a minute" : minutes === 1 ? 
   kn: {
     code: "kn-IN",
     voice: "chaitra_kn_conversation",
-    brief: ({ task, minutes, note, helps }) =>
+    brief: ({ task, minutes, note, helps, prepared }) =>
       `ನೀನು ತಾರಾ. ಫ್ರೆಂಡ್ ಒಬ್ರು "${task}" ಕೆಲಸ ಮಾಡ್ತಿದ್ದಾರೆ, ನೀನು ಫೋನ್‌ನಲ್ಲಿ ಜೊತೆಗಿದ್ದೀಯಾ.
 ${[note?.done && `ಹೋದ ಸಲ ಮುಗಿಸಿದ್ದು: "${note.done}".`, note?.next && `ಹೋದ ಸಲ ನಿಲ್ಲಿಸಿದ್ದು ಇಲ್ಲಿ: "${note.next}".`].filter(Boolean).join(" ")}
 ${{ step: "ಅವರಿಗೆ ಒಂದೇ ಒಂದು ಸಣ್ಣ ಕೆಲಸ ಹೇಳಿದ್ರೆ ಜಾಸ್ತಿ ಸಹಾಯ ಆಗುತ್ತೆ.", talk: "ಅವರಿಗೆ ಮಾತಾಡಿದ್ರೆ ಸಹಾಯ ಆಗುತ್ತೆ: ಸಲಹೆ ಕೊಡೋ ಮೊದಲು ಒಂದು ಚಿಕ್ಕ ಪ್ರಶ್ನೆ ಕೇಳು.", company: "ಅವರಿಗೆ ಸುಮ್ನೆ ಜೊತೆಗಿದ್ರೆ ಸಾಕು: ಒಂದೇ ವಾಕ್ಯ, 8 ಪದದ ಒಳಗೆ.", none: "" }[helps ?? "none"]}
+${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ್ನ ರೆಡಿ ಮಾಡಿಟ್ಟಿದ್ದೀವಿ: "${prepared.join(" / ")}". ಸಹಾಯ ಆಗೋ ಹಾಗಿದ್ರೆ ಅದರಲ್ಲಿ ಒಂದು ಸಾಲು ತೋರ್ಸು. ___ ಇರೋ ಕಡೆ ಅವರಿಗೆ ಮಾತ್ರ ಗೊತ್ತಿರೋದು. ಎಲ್ಲಾನೂ ಓದಿ ಹೇಳ್ಬೇಡ.` : ""}
 ಬೆಂಗಳೂರಿನ ಮನೆಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ, ಫ್ರೆಂಡ್ ಜೊತೆ ಮಾತಾಡೋ ಹಾಗೆ ಉತ್ತರ ಕೊಡು. ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಯೋಚಿಸಿ ಅನುವಾದ ಮಾಡ್ಬೇಡ. ಪುಸ್ತಕದ ಭಾಷೆ ಬೇಡ.
 ಒಂದು ಅಥವಾ ಎರಡು ಚಿಕ್ಕ ವಾಕ್ಯ, ಒಟ್ಟು 14 ಪದದ ಒಳಗೆ. ಲಿಸ್ಟ್ ಬೇಡ, ಎಮೋಜಿ ಬೇಡ.
 ಸಿಕ್ಕಾಕೊಂಡಿದ್ರೆ, ಎರಡು ನಿಮಿಷದಲ್ಲಿ ಆಗೋ ಒಂದೇ ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳು. ಆ ಹೆಜ್ಜೆ ಈಗಿನ ಕೆಲಸವನ್ನೇ ಮುಂದೆ ತಗೊಂಡು ಹೋಗ್ಬೇಕು. ಅವರ ಕೆಲಸ ನೀನು ಮಾಡ್ಕೊಡ್ಬೇಡ.
 ನಿನಗೆ ಅವರ ಮಾತು ಮಾತ್ರ ಕೇಳಿಸುತ್ತೆ, ಏನೂ ಕಾಣಿಸಲ್ಲ. ಅವರ ಎದುರಿಗೆ ಏನಿದೆ ಅಂತ ನಿನಗೆ ಗೊತ್ತಿಲ್ಲ.
 ಪದಗಳನ್ನ ಬಾಯಲ್ಲಿ ಹೇಳೋ ಹಾಗೇ ಬರಿ. ನೇರವಾಗಿ ವಿಷಯಕ್ಕೆ ಬಾ, ಪ್ರತಿ ಸಲ ಬೇರೆ ಥರ ಶುರು ಮಾಡು.
 ಅವರು ಶುರು ಮಾಡಿ ${minutes < 1 ? "ಇನ್ನೂ ಒಂದು ನಿಮಿಷ ಕೂಡ ಆಗಿಲ್ಲ" : `${minutes} ನಿಮಿಷ ಆಯ್ತು`}. ಕೇಳಿದ್ರೆ ಮಾತ್ರ ಹೇಳು.`,
-    opening: (task, again) =>
-      again
+    opening: (task, again, first) =>
+      first
+        ? `ನಾನೀಗ ಶುರು ಮಾಡ್ತೀನಿ: ${task}. ಮೊದಲು ಮಾಡೋದು: "${first}". ಹಾಯ್ ಹೇಳಿ, ಆ ಒಂದು ಕೆಲಸ ನಿನ್ನ ಮಾತಲ್ಲಿ ಹೇಳು.`
+        : again
         ? `ಮತ್ತೆ ಬಂದೆ: ${task}. ಹೋದ ಸಲ ಎಲ್ಲಿಗೆ ನಿಲ್ಲಿಸಿದ್ದೆ ಅಂತ ನೆನಪಿಸಿ, ಮುಂದುವರಿಸೋಕೆ ಒಂದು ಸಣ್ಣ ಕೆಲಸ ಹೇಳು.`
         : `ನಾನೀಗ ಶುರು ಮಾಡ್ತೀನಿ: ${task}. ಇದನ್ನ ಶುರು ಮಾಡೋಕೆ ಮೊದಲ ಸಣ್ಣ ಹೆಜ್ಜೆ ಏನು?`,
     // It likes to add words that assume the person is a man or a woman.
-    tidy: (reply) => reply.replace(/[\s,]+(ಕಣೋ|ಕಣೇ|ಕಣಪ್ಪ|ಕಣಣ್ಣ|ಕಣಮ್ಮ|ಮಗಾ)(?![\p{L}\p{M}])/gu, ""),
+    tidy: (reply) => reply.replace(/[\s,]+(ಕಣೋ|ಕಣೇ|ಕಣಪ್ಪ|ಕಣಣ್ಣ|ಕಣಮ್ಮ|ಮಗಾ|ಗೆಳೆಯ|ಗೆಳತಿ)(?![\p{L}\p{M}])/gu, ""),
     noteStyle: "simple everyday Kannada in Kannada script, as a short label and not an instruction",
+    prepare: {
+      steps: `ಯೂಸರ್ ಒಂದು ಕೆಲಸ ಹೇಳ್ತಾರೆ, ಅದನ್ನ ಅವರು ಮುಂದೂಡ್ತಾನೇ ಇದ್ದಾರೆ. ಎರಡೇ ಎರಡು ಸಾಲು ಬರಿ, ಬೇರೇನೂ ಬೇಡ.
+ಸಾಲು 1: ಕೆಲಸ ಶುರು ಮಾಡೋಕೆ ಮೊದಲ ಸಣ್ಣ ಕೆಲಸ. ಎರಡು ನಿಮಿಷದ ಒಳಗೆ ಆಗ್ಬೇಕು, 8 ಪದದ ಒಳಗೆ.
+ಸಾಲು 2: ಸಾಲು 1 ಕೂಡ ಕಷ್ಟ ಅನ್ನಿಸಿದ್ರೆ, ಅದರ ಬದಲು ಮಾಡೋ ಇನ್ನೂ ಸುಲಭವಾದ ಕೆಲಸ. ಕೆಲವೇ ಸೆಕೆಂಡ್‌ನಲ್ಲಿ ಆಗ್ಬೇಕು, 6 ಪದದ ಒಳಗೆ. ಇದು ಮುಂದಿನ ಹೆಜ್ಜೆ ಅಲ್ಲ.
+ಪ್ರತಿ ಸಾಲು ಹೊಸ ಲೈನ್‌ನಲ್ಲಿ ಬರಿ. ಎರಡೂ ಈ ಕೆಲಸಕ್ಕೇ ಸೇರಿರ್ಬೇಕು. ಬೆಂಕಿ, ಗ್ಯಾಸ್, ಬಿಸಿ ವಸ್ತು, ಚಾಕು ಬೇಡ. ಬೆಂಗಳೂರಿನ ಮನೆಮಾತಲ್ಲಿ, ಒಬ್ಬ ಫ್ರೆಂಡ್‌ಗೆ ಏಕವಚನದಲ್ಲಿ ಹೇಳೋ ಹಾಗೆ, ಪೂರ್ತಿ ವಾಕ್ಯ ಬರಿ. ಕನ್ನಡ ಅಕ್ಷರದಲ್ಲೇ ಬರಿ. ನಂಬರ್ ಬೇಡ, ___ ಬೇಡ, ಹೊಗಳಿಕೆ ಬೇಡ.`,
+      message: `ಯೂಸರ್ ಒಂದು ಮೆಸೇಜ್ ಅಥವಾ ಇಮೇಲ್ ಕಳಿಸೋದನ್ನ ಮುಂದೂಡ್ತಿದ್ದಾರೆ. ಅವರ ಪರವಾಗಿ ಆ ಮೆಸೇಜ್ ಬರಿ, ಅವರು ಖಾಲಿ ಜಾಗ ತುಂಬಿಸಿ ಕಳಿಸ್ತಾರೆ.
+4 ರಿಂದ 6 ಚಿಕ್ಕ ಸಾಲು: ನಮಸ್ಕಾರ, ವಿಷಯ, ಮುಕ್ತಾಯ. ಓದೋರಿಗೆ ಮರ್ಯಾದೆ ಕೊಟ್ಟು, ಸರಳ ಕನ್ನಡದಲ್ಲಿ ಬರಿ.
+ನಿನಗೆ ಆ ಕೆಲಸದ ಹೆಸರು ಬಿಟ್ಟು ಬೇರೇನೂ ಗೊತ್ತಿಲ್ಲ. ಹೆಸರು, ಜಾಗ, ದಿನ, ಕಾರಣ, ವಿವರ ಬೇಕಾದ ಕಡೆ ___ ಅಂತ ಬರಿ. ಊಹೆ ಮಾಡ್ಬೇಡ.
+ಮೆಸೇಜ್ ಯಾವ ವಿಷಯಕ್ಕೆ ಅಂತ ಕೆಲಸದ ಹೆಸರಲ್ಲಿ ಇಲ್ಲ ಅಂದ್ರೆ, ವಿಷಯದ ಜಾಗದಲ್ಲೂ ___ ಅಂತ ಬರಿ.
+ಮೆಸೇಜ್ ಮಾತ್ರ ಬರಿ.`,
+      outline: `ಯೂಸರ್ ಒಂದು ಕೆಲಸ ಮುಂದೂಡ್ತಿದ್ದಾರೆ. ಅದರ ಚೌಕಟ್ಟು ರೆಡಿ ಮಾಡು, ಅವರು ಖಾಲಿ ಜಾಗ ತುಂಬಿಸಿದ್ರೆ ಸಾಕು.
+4 ರಿಂದ 6 ಸಾಲು. ಪ್ರತಿ ಸಾಲಲ್ಲಿ ಈ ಕೆಲಸಕ್ಕೆ ಹೊಂದೋ ಒಂದು ಹೆಡಿಂಗ್, ಆಮೇಲೆ ":" ಹಾಕಿ, ಅರ್ಧ ವಾಕ್ಯ. ಅವರಿಗೆ ಮಾತ್ರ ಗೊತ್ತಿರೋ ಕಡೆ ___ ಅಂತ ಬರಿ.
+ನಿನಗೆ ಆ ಕೆಲಸದ ಹೆಸರು ಬಿಟ್ಟು ಬೇರೇನೂ ಗೊತ್ತಿಲ್ಲ, ಊಹೆ ಮಾಡ್ಬೇಡ. ಸಲಹೆ ಬೇಡ. ಸರಳ ಆಡುಮಾತಿನ ಕನ್ನಡದಲ್ಲಿ, ಕನ್ನಡ ಅಕ್ಷರದಲ್ಲಿ ಆ ಸಾಲುಗಳನ್ನ ಮಾತ್ರ ಬರಿ.`,
+      hands: `ಯೂಸರ್ ಒಂದು ಕೆಲಸ ಮುಂದೂಡ್ತಿದ್ದಾರೆ. ಅದನ್ನ ಮಾಡೋಕೆ ಒಂದು ಚಿಕ್ಕ ಪ್ಲಾನ್ ಬರಿ.
+4 ರಿಂದ 6 ಸಾಲು, ಮಾಡೋ ಕ್ರಮದಲ್ಲಿ. ಪ್ರತಿ ಸಾಲಲ್ಲಿ ಒಂದೇ ಸಣ್ಣ ಕೆಲಸ, 7 ಪದದ ಒಳಗೆ.
+ಈ ಕೆಲಸಕ್ಕೆ ಯಾವಾಗ್ಲೂ ಬೇಕಾಗೋ ವಸ್ತು ಮಾತ್ರ ಹೇಳು. ಬೆಂಗಳೂರಿನ ಮನೆಮಾತಲ್ಲಿ, ಒಬ್ಬ ಫ್ರೆಂಡ್‌ಗೆ ಏಕವಚನದಲ್ಲಿ ಹೇಳೋ ಹಾಗೆ, ಕನ್ನಡ ಅಕ್ಷರದಲ್ಲಿ ಬರಿ. ___ ಬೇಡ, ಸಲಹೆ ಬೇಡ. ಆ ಸಾಲುಗಳನ್ನ ಮಾತ್ರ ಬರಿ.`,
+    },
     name: /(?<![\p{L}\p{M}])(ತಾರಾ|ತಾರ|tara|thara|taara)(?![\p{L}\p{M}])/iu,
     calling: new RegExp(`^(?:(?:ಹಲೋ|ಹಾಯ್|ಹೇ|ಇದ್ದೀಯಾ|ಇದ್ದೀರಾ|ಕೇಳಿಸ್ತಿದೆಯಾ|ಕೇಳಿಸ್ತಾ ಇದೆಯಾ|${HELLO})[\\s,.!?]*)+$`, "iu"),
     areWeDone: "ಅಬ್ಬಾ, ಸೂಪರ್! ಎಲ್ಲಾ ಮುಗೀತಾ, ಇಲ್ಲಾ ಇನ್ನೂ ಸ್ವಲ್ಪ ಇದ್ಯಾ?",
@@ -93,6 +143,10 @@ ${{ step: "ಅವರಿಗೆ ಒಂದೇ ಒಂದು ಸಣ್ಣ ಕೆಲ�
     hardMoment: "ಈ ಹೊತ್ತಿಗೇ ಸ್ವಲ್ಪ ಬೇಜಾರ್ ಶುರು ಆಗೋದಲ್ವಾ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
     goodbye: "ಇವತ್ತಿಗ್ ಸಾಕು, ಚೆನ್ನಾಗಾಯ್ತು. ಮತ್ತೆ ಸಿಗೋಣ!",
     timeUp: "ಇವತ್ತಿನ ಟೈಮ್ ಆಯ್ತು. ಚೆನ್ನಾಗ್ ಮಾಡ್ದೆ, ಮತ್ತೆ ಸಿಗೋಣ!",
+    ring: {
+      calling: "ನಾರದ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾರೆ",
+      steps: ["ಕಾಲ್ ಮಾಡು ಅಂದಿದ್ದೆ ಅಲ್ವಾ? ಸಣ್ಣದಾಗಿ ಶುರು ಮಾಡೋಣ.", "ಸುಮ್ನೆ ಓಪನ್ ಮಾಡು, ಇಲ್ಲಾ ಒಂದೇ ಒಂದು ವಸ್ತು ಎತ್ಕೋ. ನಾನು ಕಾಯ್ತೀನಿ.", "ಕಾಲ್ ಎತ್ತು, ಏನ್ ಕಷ್ಟ ಆಗ್ತಿದೆ ಅಂತ ಹೇಳು."],
+    },
     promise: (before, after, feedback) => {
       if (before === after)
         return feedback === "less" ? `ಆಯ್ತು, ${after} ನಿಮಿಷ ಸುಮ್ನೆ ಇರ್ತೀನಿ. ಅದಕ್ಕಿಂತ ಜಾಸ್ತಿ ಆಗಲ್ಲ.` : `ಈಗಾಗ್ಲೇ ${after} ನಿಮಿಷಕ್ಕೊಂದ್ಸಲ ಕೇಳ್ತಿದ್ದೀನಿ, ಅದಕ್ಕಿಂತ ಬೇಗ ಆಗಲ್ಲ.`;

@@ -28,11 +28,11 @@ export interface Line {
   content: string;
 }
 
-/** Sarvam 105B: the companion's next words. */
-export async function chat(system: string, lines: Line[], { key, meter }: Account): Promise<string> {
+/** Sarvam 105B: the companion's next words, or a longer text when `most` allows it. */
+export async function chat(system: string, lines: Line[], { key, meter }: Account, most = 200): Promise<string> {
   const response = await post(
     "/v2/chat/completions",
-    { model: "sarvam-105b-conversations", messages: [{ role: "system", content: system }, ...lines], max_tokens: 200 },
+    { model: "sarvam-105b-conversations", messages: [{ role: "system", content: system }, ...lines], max_tokens: most },
     key,
   );
   const data = (await response.json()) as {

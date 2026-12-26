@@ -94,3 +94,13 @@ test("uses Railway's own header only on Railway", () => {
   assert.equal(from("100.64.0.3", {}, true), "100.64.0.3");
   assert.equal(from("100.64.0.3", { "x-real-ip": "someone" }, true), "100.64.0.3");
 });
+
+test("the squirrel's work counts towards the day, up to ten tasks a person", () => {
+  const limits = new Limits(rules, () => Date.parse("2026-12-28T10:00:00Z"));
+  const meter = new Meter();
+  assert.deepEqual(Array.from({ length: 11 }, () => limits.prepare("a", meter)).filter(Boolean).length, 10);
+  assert.equal(limits.prepare("b", meter), true);
+  meter.spoke("x".repeat(10_000));
+  assert.equal(limits.spentUp, true);
+  assert.equal(limits.prepare("c", new Meter()), false);
+});

@@ -3,6 +3,7 @@ import { withCutoff, type Action, type Decision, type Moment } from "./decide.ts
 import { shift, type About, type Feedback, type Habits, type Heard } from "./habits.ts";
 import { languages, type Language } from "./language.ts";
 import type { Note } from "./memory.ts";
+import type { Prepared } from "./prepare.ts";
 import type { Line } from "./sarvam.ts";
 
 /** A reply this soon after a check-in counts as an answer to it. */
@@ -74,6 +75,7 @@ export class Call {
   #stuckAt: number | undefined;
   #feedback: Feedback | undefined;
   #note: Note | undefined;
+  #prepared: Prepared | undefined;
   #now: () => number;
 
   constructor(
@@ -84,9 +86,10 @@ export class Call {
       habits = { checkIn: 8 },
       now = Date.now,
       note,
+      prepared,
       minuteMs = 60_000,
       language = languages.en,
-    }: { language?: Language; habits?: Habits; now?: () => number; note?: Note | undefined; minuteMs?: number } = {},
+    }: { language?: Language; habits?: Habits; now?: () => number; note?: Note | undefined; prepared?: Prepared | undefined; minuteMs?: number } = {},
   ) {
     this.#task = task;
     this.#services = services;
@@ -97,6 +100,7 @@ export class Call {
     this.#language = language;
     this.#now = now;
     this.#note = note;
+    this.#prepared = prepared;
     this.#started = now();
   }
 
@@ -107,9 +111,9 @@ export class Call {
     return this.#ended;
   }
 
-  /** Opens the call with one small first step, from where the last call stopped if there was one. */
+  /** Opens the call with one small first step: where the last call stopped, or what the squirrel prepared. */
   async begin(): Promise<void> {
-    this.#opening = this.#language.opening(this.#task, Boolean(this.#note));
+    this.#opening = this.#language.opening(this.#task, Boolean(this.#note), this.#note ? undefined : this.#prepared?.first);
     this.#asked = this.#opening;
     const { stuckAt } = this.#habits;
     if (stuckAt) this.#patternTimer = setTimeout(() => this.#checkPattern(), (stuckAt - 1) * this.#minuteMs);
@@ -187,6 +191,7 @@ export class Call {
     if (!task || this.#ending) return;
     this.#task = task;
     this.#note = undefined;
+    this.#prepared = undefined;
     this.#lines = [];
     this.#opening = this.#language.opening(task, false);
     this.#browser.send({ type: "task", task });
@@ -284,7 +289,7 @@ export class Call {
 
   async #answer(): Promise<void> {
     const turn = ++this.#turn;
-    const system = this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps });
+    const system = this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines });
     const text = await this.#services.chat(system, [
       { role: "user", content: this.#opening || `I'm doing this: ${this.#task}.` },
       ...this.#lines.slice(-12),

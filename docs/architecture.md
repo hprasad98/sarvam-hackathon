@@ -18,3 +18,7 @@ changing that file, run `node docs/render-diagrams.mjs` to redraw them.
 ## Learning
 
 ![What you say, ignore or tap changes how often and how it helps on the next call](diagrams/4-learning.png)
+
+## Ringing you
+
+![The squirrel prepares the task, then a booked call rings up to three times, with an easier step each time, and is then deleted](diagrams/5-ringing-you.png)

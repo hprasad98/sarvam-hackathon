@@ -28,6 +28,8 @@ export function readRules(env: Record<string, string | undefined>): Rules {
   };
 }
 
+/** How many tasks the squirrel prepares for one person in a day. */
+const PREPARED_PER_PERSON = 10;
 const INDIA = 5.5 * 60 * 60_000;
 
 export class Limits {
@@ -35,6 +37,7 @@ export class Limits {
   #now: () => number;
   #day = "";
   #calls = new Map<string, number>();
+  #prepared = new Map<string, number>();
   #meters = new Set<Meter>();
   #active = new Set<Meter>();
 
@@ -56,6 +59,16 @@ export class Limits {
     return undefined;
   }
 
+  /** Counts one task being prepared, or says no. */
+  prepare(person: string, meter: Meter): boolean {
+    this.#newDay();
+    const done = this.#prepared.get(person) ?? 0;
+    if (this.spentUp || done >= PREPARED_PER_PERSON) return false;
+    this.#prepared.set(person, done + 1);
+    this.#meters.add(meter);
+    return true;
+  }
+
   stop(meter: Meter): void {
     this.#active.delete(meter);
   }
@@ -73,6 +86,7 @@ export class Limits {
     if (today === this.#day) return;
     this.#day = today;
     this.#calls.clear();
+    this.#prepared.clear();
     this.#meters = new Set(this.#active);
   }
 }

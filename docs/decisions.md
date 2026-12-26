@@ -55,6 +55,23 @@ getting you unstuck.
   says so before the call. Calls at `localhost` are not counted.
 - **Hosted on Railway,** on the free trial: no card needed, it stays awake, and it runs in Singapore. Render is the
   fallback, but it sleeps after 15 quiet minutes and takes about a minute to wake.
+- **It will ring people (26 December, being built).** You say when to start, and it calls through a phone
+  notification. A real phone call needs a paid service. First we test whether rings reach a locked phone.
+- **The squirrel prepares the task before the ring (built 26 December):** a draft, an outline or a short plan, plus
+  two small steps. The person decides, finishes and sends. This replaces "it never does the task".
+- **Blanks instead of guesses.** It knows only the task, so it writes `___` for the rest. Prism scores each draft, and
+  one it doesn't trust is dropped. Then only the first step is used.
+- **Small jobs, one at a time.** One long instruction to 105B gave muddled answers and leaked its own labels. Prism now picks
+  the kind of help and 105B writes one thing at a time, which also stays under Sarvam's request limit.
+- **Four helpers, each with one job:** Narada rings, the Ram Setu squirrel prepares, Jambavan is the voice on the
+  call, and Jatayu notices when someone is stuck. Ganesha, Hanuman and Garuda appear only as silent, respectful
+  art, because people pray to them.
+- **A booked call rings up to 3 times,** 10 minutes apart, with an easier first step each time. Then it stops for
+  the day, without guilt. A ring nobody answers in 2 minutes counts as a dodge.
+- **The server keeps a booking only until the ringing is over:** the task, what was prepared, time,
+  language and notification address. Answering or cancelling deletes it. This is the only thing
+  it stores about people.
+- **Rings go only to known notification services.** The page supplies the address, so the server checks it.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 
 ## What we borrowed

@@ -3,7 +3,8 @@
 A voice companion that stays on a call while you work, and mostly keeps quiet.
 
 You name a task you keep avoiding. It helps you start, then stays with you. It speaks when you are
-stuck, when you ask it something, or when you are done. It never does the task for you.
+stuck, when you ask it something, or when you are done. It can get a task ready for you, but you
+decide, finish and send.
 
 Being built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon),
 Stop Procrastinating track.
@@ -11,8 +12,9 @@ Stop Procrastinating track.
 The goal is a companion that learns how you procrastinate and gets better at getting you unstuck.
 See [decisions and plan](docs/decisions.md) and the [diagrams](docs/architecture.md).
 
-**Status, 26 December 2026:** the first full voice call works in English and Kannada, on your own computer. There
-is no public link yet. It remembers where you stopped and adjusts how it helps you.
+**Status, 26 December 2026:** the first full voice call works in English and Kannada.
+**Try it: [stay-on-the-line-production.up.railway.app](https://stay-on-the-line-production.up.railway.app)** (3 calls a day, 10 minutes each).
+It remembers where you stopped and adjusts how it helps you.
 
 ## Start a call
 
@@ -22,7 +24,7 @@ You need Node.js 22.18 or newer, a microphone and a
 1. Run `npm install`.
 2. Copy `.env.example` to `.env` and add your key.
 3. Run `npm start` and open http://localhost:3000.
-4. Type a task, choose English or Kannada, press **Call** and allow the microphone.
+4. Type a task, choose English or Kannada, press **Call now** and allow the microphone.
 
 Say "Tara" or "hello" and it always answers. It never hangs up without asking first.
 
@@ -38,6 +40,25 @@ In scripted calls with computer-made speech, replies mostly began 1 to 2 seconds
 stopped.
 
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
+
+## Asking it to ring you
+
+Type a task, pick a time and press **Ring me**. At that time it sends a notification, and the page shows a
+ringing screen. You can answer, or ask for 10 more minutes. Each time you put it off, the first step gets easier.
+After 3 rings it stops for the day.
+
+While you wait, the squirrel gets the task ready:
+
+- For writing, a rough draft or outline. Blanks (`___`) mark what only you know.
+- For hands-on work, a short plan.
+- A first step for the first ring, and a smaller one for the second.
+
+The draft is on the screen during the call and after it, with a Copy button. It is not saved, so copy it if you want
+to keep it. If Prism thinks a draft makes something up, you get only the first step. It never sends anything.
+
+The task goes to Sarvam AI to be prepared. The server keeps the task, what was prepared, the time, language and notification address in a small file until you answer or cancel, or
+the ringing is over. If you don't allow notifications, it rings only while the page is open. Ringing a locked phone
+has not been tested yet. `/ring` is a page for testing that.
 
 ## Picking up where you stopped
 
@@ -133,22 +154,34 @@ muttering or talking to someone else?
 On 26 more made-up moments it got 24 right, with 2 needless interruptions. The sentence it ignored in
 the real call now gets an answer.
 
+### Getting a task ready
+
+20 made-up English tasks and 10 in Kannada, all new to it. The script checks the form: the right kind of help, short
+steps and enough lines. All 30 passed. Then Claude, which wrote the code, read them, and that found more:
+
+- **English:** 17 of 20 fit the task. The blog post, job interview and weekly menu outlines were too thin or messy.
+  No draft made up a fact, but two first steps assumed something: a yogurt in the fridge and a spare tube in a bag.
+- **Kannada:** "arrange the bookshelf" became drilling a shelf into the wall. A Kannada speaker has not checked the rest.
+
+It usually takes 1 to 2 seconds and costs about ₹0.01.
+
 ## Tests
 
 | Command | What it does | Uses credits |
 |---|---|---|
 | `npm test` | Checks the call rules with stand-ins | No |
-| `npm run test:kannada`, `npm run test:live:kannada` | The Kannada moments, and two calls in Kannada | Yes |
+| `npm run test:kannada`, `npm run test:live:kannada` | The Kannada moments, and three calls in Kannada | Yes |
 | `npm run check` | Checks the TypeScript types | No |
 | `npm run test:quiet` | Runs the 30 moments | Yes |
 | `npm run test:replies` | Runs the 26 follow-up moments | Yes |
-| `npm run test:live` | Makes two calls to Sarvam, the second from a note | Yes |
+| `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
+| `npm run test:live` | Makes three calls to Sarvam, one from a note and one from prepared work | Yes |
 
 ## Sarvam products
 
 | Product | Used for | Code |
 |---|---|---|
-| Sarvam Prism | Deciding whether to speak, checking notes, noticing feedback | `src/decide.ts`, `src/memory.ts`, `src/habits.ts` |
+| Sarvam Prism | Deciding whether to speak, checking notes and drafts, noticing feedback | `src/decide.ts`, `src/memory.ts`, `src/habits.ts`, `src/prepare.ts` |
 | Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
-| Sarvam 105B | Choosing what to say, writing notes | `chat` in `src/sarvam.ts` |
+| Sarvam 105B | Choosing what to say, writing notes, drafts and plans | `chat` in `src/sarvam.ts` |
 | Bulbul v4 Flash | Speaking | `speak` in `src/sarvam.ts` |

@@ -12,12 +12,14 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm test` | Check the call rules, free |
 | `npm run test:quiet`, `npm run test:replies` | Test decisions against Sarvam, uses credits |
 | `npm run test:kannada` | The same decisions in Kannada, uses credits |
-| `npm run test:live:kannada` | The two calls in Kannada, uses credits |
-| `npm run test:live` | Two calls against Sarvam, the second from a note, uses credits |
+| `npm run test:live:kannada` | The three calls in Kannada, uses credits |
+| `npm run test:prepare`, `npm run test:prepare:kannada` | What the squirrel prepares, uses credits. Read the output, passing is not enough |
+| `npm run test:live` | Three calls against Sarvam, one from a note and one from prepared work, uses credits |
 
 Before calling a change done, run `check` and `test`. After changing `src/decide.ts`, also run
 `test:quiet`, `test:replies` and `test:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
 `src/sarvam.ts`, also run `test:live` and `test:live:kannada`.
+After changing `src/prepare.ts` or its instructions in `src/language.ts`, also run `test:prepare` and `test:prepare:kannada`.
 
 ## Where things are
 
@@ -28,18 +30,23 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 - `src/language.ts`: voice, instructions and fixed lines for each language, written in that language.
 - `src/cost.ts`: Sarvam prices and the cost of a call.
 - `src/limits.ts`: who is calling, and the limits on a shared link.
+- `src/booked.ts`, `public/booking.js`: calls people asked for, dodges and the ringing screen.
+- `src/prepare.ts`: the squirrel. Gets a draft, outline or plan and two small steps ready before the ring.
+- `src/ring.ts`, `public/push.js`, `public/sw.js`: rings a phone. `/ring` is the ringing test page. `.data/` holds the ring keys and
+  bookings: never read, print or commit them.
 - `railway.json`: how it runs online. Keep one replica, because limits are counted in memory.
 - `src/sarvam.ts`: every request to Sarvam.
 - `src/server.ts`: serves the page and connects each browser to one call.
 - `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.
-- `quiet-test/moments.mjs`: made-up test moments.
+- `quiet-test/moments.mjs`: made-up test moments. `quiet-test/prepare.ts`: made-up tasks for the squirrel.
 - `docs/architecture.drawio`: diagrams of what runs where, when it speaks, memory and learning.
 
 ## Rules
 
 - Never read, print or commit `.env`. The key stays on the server.
 - Do not save or log audio or what people say.
-- When unsure, the companion stays quiet. It never does the task for the person.
+- When unsure, the companion stays quiet. It may prepare a task (a draft, outline or plan), but the
+  person decides, finishes and sends. Nothing it prepares may state facts the person did not give.
 - It never ends a call without asking first. Its name or a hello always gets an answer.
 - Write the expected answer for a test moment before running it. Tune only on the practice sets, and
   report misses honestly.

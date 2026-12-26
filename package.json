@@ -14,13 +14,17 @@
     "test:live:kannada": "node --env-file=.env test/live-call.ts kn",
     "test:quiet": "node --env-file=.env quiet-test/run.mjs real",
     "test:replies": "node --env-file=.env quiet-test/run.mjs replyReal",
+    "test:prepare": "node --env-file=.env quiet-test/prepare.ts real",
+    "test:prepare:kannada": "node --env-file=.env quiet-test/prepare.ts realKannada",
     "test:kannada": "node --env-file=.env quiet-test/run.mjs realKannada"
   },
   "dependencies": {
+    "web-push": "^4.0.0",
     "ws": "^8.23.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/web-push": "^3.6.4",
     "@types/ws": "^8.18.2",
     "typescript": "^7.1.2"
   }

@@ -44,7 +44,7 @@ const BOOK = /book|ಬುಕ್|ಪುಸ್ತಕ/i;
 const [again, ...voices] = await Promise.all([LEFT, ...script.map(([line]) => line)].map(voiceOf));
 
 const spent: number[] = [];
-const server = spawn(process.execPath, ["src/server.ts"], { env: { ...process.env, PORT }, stdio: ["ignore", "pipe", "inherit"] });
+const server = spawn(process.execPath, ["src/server.ts"], { env: { ...process.env, PORT, DATA_DIR: `.cache/live-${PORT}` }, stdio: ["ignore", "pipe", "inherit"] });
 await new Promise((resolve) => server.stdout.once("data", resolve));
 const socket = new WebSocket(`ws://localhost:${PORT}/call`, { origin: `http://localhost:${PORT}` });
 const seen: { at: number; message: ToBrowser | { type: "audio"; bytes: number } }[] = [];
@@ -93,6 +93,34 @@ async function secondCall(): Promise<boolean> {
   return opened && kept;
 }
 
+/** Books a ring and waits for the squirrel, then answers with something it prepared. */
+async function preparedCall(): Promise<boolean> {
+  const origin = `http://localhost:${PORT}`;
+  const post = async (action: string, body: object) => (await fetch(`${origin}/bookings/${action}`, { method: "POST", headers: { origin }, body: JSON.stringify(body) })).json() as Promise<{ id?: string; prepared?: { first: string } }>;
+  const { id } = await post("add", { task: kannada ? "ಪಾತ್ರೆ ತೊಳೆಯೋದು" : "do the dishes", at: Date.now() + 600_000, language: kannada ? "kn" : "en" });
+  let made: { first: string } | undefined;
+  for (let n = 0; n < 60 && !made; n++) {
+    await sleep(500);
+    made = (await post("see", { id })).prepared;
+  }
+  await post("remove", { id });
+  console.log(`${made ? "ok  " : "MISS"} the squirrel prepared: ${made?.first ?? "nothing"}`);
+  const line = new WebSocket(`ws://localhost:${PORT}/call`, { origin });
+  const first = kannada ? "ಒಂದು ಕಪ್ ಸಿಂಕ್‌ನಲ್ಲಿ ಇಡು" : "Put one cup in the sink";
+  const said = await new Promise<string>((resolve, reject) => {
+    setTimeout(() => resolve(""), 12_000);
+    line.once("error", reject).once("open", () => line.send(JSON.stringify({ type: "start", task: "do the dishes", language: kannada ? "kn" : "en", prepared: { kind: "hands", first, smaller: "Touch the tap", lines: ["Fill the sink", "Wash the cups", "Wash the plates"] } })));
+    line.on("message", (data, isBinary) => {
+      const message = isBinary ? undefined : (JSON.parse(data.toString()) as ToBrowser);
+      if (message?.type === "say") resolve(message.text);
+    });
+  });
+  line.close();
+  const right = /\bcup|ಕಪ್/i.test(said);
+  console.log(`${right ? "ok  " : "MISS"} prepared call opened with: ${said}`);
+  return Boolean(made) && right;
+}
+
 let failures = 0;
 try {
   const dialled = performance.now();
@@ -138,7 +166,7 @@ try {
   const told = seen.some(({ message }) => message.type === "say" && message.text === language.promise(8, 12, "less"));
   console.log(`${told ? "ok  " : "MISS"} said the new check-in time out loud`);
   if (!told) failures++;
-  if (!(await secondCall())) failures++;
+  for (const good of await Promise.all([secondCall(), preparedCall()])) if (!good) failures++;
   for (const { message } of seen) if (message.type === "error") console.log("error shown:", message.message);
 } finally {
   socket.close();

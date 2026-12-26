@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
+import { Bookings, openFile } from "./booked.ts";
 import { Call } from "./call.ts";
 import { Meter, type Account } from "./cost.ts";
 import { confirmsDone, decide } from "./decide.ts";
@@ -10,6 +11,8 @@ import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
 import { saidDone, toNote, writeNote, type Note } from "./memory.ts";
+import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
+import { loadKeys, readJson, RingTest, sender, toAddress } from "./ring.ts";
 import { chat, listen, speak } from "./sarvam.ts";
 
 const key = process.env.SARVAM_API_KEY ?? "";
@@ -21,6 +24,13 @@ const PORT = Number(process.env.PORT ?? 3000);
 const onRailway = Boolean(process.env.RAILWAY_ENVIRONMENT_NAME);
 const HOST = process.env.HOST ?? (onRailway ? "0.0.0.0" : "127.0.0.1");
 const limits = new Limits(readRules(process.env));
+const DATA_DIR = process.env.DATA_DIR ?? fileURLToPath(new URL("../.data", import.meta.url));
+const ringKeys = await loadKeys(DATA_DIR);
+const sendRing = sender(ringKeys, `https://${process.env.RAILWAY_PUBLIC_DOMAIN ?? "localhost"}`);
+const ringTest = new RingTest(sendRing);
+const bookingFile = await openFile(DATA_DIR);
+const bookings = new Bookings(sendRing, bookingFile.save, bookingFile.saved);
+setInterval(() => bookings.tick(), 1000);
 /** On the owner's own computer a call can be longer, and nothing is counted. */
 const OWNER_CALL_MINUTES = 45;
 const AUDIO_BYTES_PER_MS = 32;
@@ -37,13 +47,60 @@ const files: Record<string, [string, string]> = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/habits.js": ["habits.js", "text/javascript; charset=utf-8"],
   "/notes.js": ["notes.js", "text/javascript; charset=utf-8"],
+  "/booking.js": ["booking.js", "text/javascript; charset=utf-8"],
+  "/push.js": ["push.js", "text/javascript; charset=utf-8"],
+  "/narada.svg": ["narada.svg", "image/svg+xml"],
+  "/ring": ["ring.html", "text/html; charset=utf-8"],
+  "/ring.js": ["ring.js", "text/javascript; charset=utf-8"],
+  "/sw.js": ["sw.js", "text/javascript; charset=utf-8"],
+  "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"],
   "/mic.js": ["mic.js", "text/javascript; charset=utf-8"],
 };
+/** Only this site's own page may open a call or ask for a ring. */
+const fromThisSite = (origin: string | undefined, host: string | undefined): boolean => origin !== undefined && URL.canParse(origin) && new URL(origin).host === host;
+
+/** The squirrel works while the person waits for the ring. Without it, the ring brings a ready-made step. */
+async function getReady(id: string, person: string | undefined): Promise<void> {
+  const booking = bookings.see(id);
+  const meter = new Meter();
+  if (!booking || (person !== undefined && !limits.prepare(person, meter))) return;
+  const prepared = await prepare(booking.task, toLanguage(booking.language).prepare, helpersFor({ key, meter }));
+  if (prepared) bookings.ready(id, prepared);
+}
+
+function book(path: string, asked: Record<string, unknown>, person: string | undefined): [number, object] {
+  if (path === "/bookings/add") {
+    const id = bookings.add(person ?? "owner", asked);
+    if (id !== "wrong" && id !== "full") getReady(id, person).catch((error: unknown) => console.error("Could not prepare:", error instanceof Error ? error.message.slice(0, 80) : "unknown"));
+    return id === "wrong" ? [400, {}] : id === "full" ? [429, {}] : [200, { id }];
+  }
+  if (path === "/bookings/remove") {
+    bookings.remove(asked.id);
+    return [200, {}];
+  }
+  const shown = path === "/bookings/later" ? bookings.later(asked.id) : path === "/bookings/see" ? bookings.see(asked.id) : undefined;
+  return shown ? [200, shown] : [404, {}];
+}
+
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost");
   if (pathname === "/limits") {
     const shown = caller(request, onRailway) === undefined ? {} : { callMinutes, callsPerPerson };
     return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(shown));
+  }
+  if (pathname === "/ring/key") {
+    return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ publicKey: ringKeys.publicKey }));
+  }
+  if (pathname === "/ring/test" || pathname.startsWith("/bookings/")) {
+    if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
+    const asked = await readJson(request).catch(() => undefined);
+    if (pathname !== "/ring/test") {
+      const [status, answer] = book(pathname, asked && typeof asked === "object" ? { ...asked } : {}, caller(request, onRailway));
+      return void response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(answer));
+    }
+    const address = toAddress(asked);
+    if (!address) return void response.writeHead(400).end();
+    return void response.writeHead(ringTest.start(caller(request, onRailway) ?? "owner", address) ? 204 : 429).end();
   }
   const file = files[pathname];
   if (!file) return void response.writeHead(404).end("Not found");
@@ -68,9 +125,7 @@ const sockets = new WebSocketServer({
   server,
   path: "/call",
   maxPayload: 32 * 1024,
-  // Only this site's own page may open a call.
-  verifyClient: ({ origin, req }: { origin: string; req: { headers: { host?: string } } }) =>
-    URL.canParse(origin) && new URL(origin).host === req.headers.host,
+  verifyClient: ({ origin, req }: { origin: string; req: { headers: { host?: string } } }) => fromThisSite(origin, req.headers.host),
 });
 
 sockets.on("connection", (socket, request) => {
@@ -92,7 +147,7 @@ sockets.on("connection", (socket, request) => {
       socket.send(JSON.stringify({ type: "refused", message: REFUSED[refusal] }));
       return socket.close();
     }
-    run(socket, meter, person !== undefined, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language));
+    run(socket, meter, person !== undefined, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language), toPrepared(message.prepared));
   });
   socket.on("close", () => clearTimeout(giveUp));
 });
@@ -106,7 +161,7 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, note: Note | undefined, habits: Habits, language: Language): void {
+function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, note: Note | undefined, habits: Habits, language: Language, prepared: Prepared | undefined): void {
   const startedAt = Date.now();
   const account = { key, meter };
   let paused = false;
@@ -133,7 +188,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
         if (socket.readyState === socket.OPEN) socket.send(sound);
       },
     },
-    { note, habits, language },
+    { note, habits, language, prepared },
   );
   const ears = listen(
     {

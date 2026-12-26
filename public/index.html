@@ -34,6 +34,24 @@ button[aria-pressed=true] { background: var(--black); color: #fff; }
 #learned select { font-size: 17px; padding: 10px; }
 #learned label { margin: 12px 0 4px; }
 #learned button { margin-top: 16px; }
+#book { margin-top: 28px; }
+#book .buttons, #ringing .buttons { flex-wrap: nowrap; }
+#book input { flex: 1; min-width: 0; }
+form #book button { margin: 0; }
+#book-note { font-size: 15px; margin: 10px 0 0; }
+#booked { margin-top: 28px; padding: 16px; border: 3px solid var(--black); border-radius: 12px; overflow-wrap: anywhere; }
+#booked p { margin: 0; }
+main:has(#ringing:not([hidden])) { background: var(--black); color: #fff; }
+#ringing { text-align: center; }
+#ringing p { margin: 16px auto 0; font-size: 20px; overflow-wrap: anywhere; }
+#about { font-weight: 700; }
+#ringing .buttons { margin-top: 40px; }
+#ringing button { flex: 1; min-height: 64px; }
+#answer { background: var(--red); border-color: var(--red); color: var(--black); }
+@media (prefers-reduced-motion: no-preference) {
+  #ringing img { animation: ring 1.6s infinite; }
+  @keyframes ring { 0%, 40%, 100% { rotate: 0deg; } 8%, 24% { rotate: -7deg; } 16%, 32% { rotate: 7deg; } }
+}
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 h2 { font-size: 17px; margin: 40px 0 8px; }
 #log { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
@@ -54,6 +72,9 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
   #notes .buttons { gap: 8px; }
   #notes button { min-height: 44px; padding: 8px 14px; font-size: 16px; }
 }
+#ready { margin-top: 32px; padding: 16px; border: 3px solid currentColor; border-radius: 12px; }
+#ready h2, #ready p { margin: 0 0 8px; }
+#ready-text { white-space: pre-line; overflow-wrap: anywhere; max-height: 34dvh; overflow-y: auto; }
 #problem { position: fixed; inset: auto 0 0; margin: 0; max-width: none; padding: 16px 20px; background: #fff; color: var(--black); border-top: 3px solid var(--black); font-weight: 600; }
 </style>
 </head>
@@ -71,7 +92,16 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
         <option value="en">English</option>
         <option value="kn" lang="kn">ಕನ್ನಡ (Kannada)</option>
       </select>
-      <button id="go">Call</button>
+      <button id="go">Call now</button>
+      <div id="book">
+        <label for="when">Or I'll ring you at</label>
+        <div class="buttons"><input id="when" type="time" required form="none"><button id="later" class="plain" type="button">Ring me</button></div>
+        <p id="book-note">Our server sends the task to Sarvam AI to get a first step ready. It keeps the task, that step, the time and your notification address until the ringing is over. I ring up to 3 times.</p>
+      </div>
+      <div id="booked" role="status" hidden>
+        <p><strong id="booked-text"></strong> <span id="booked-ready"></span> <span id="booked-how"></span></p>
+        <button id="cancel" class="plain" type="button">Don't ring me</button>
+      </div>
     </form>
     <p id="limits" hidden></p>
     <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note and what it learned about you in this browser. You can change or delete both. Headphones work best.</small>
@@ -94,6 +124,16 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     </div>
     </aside>
   </section>
+  <section id="ringing" hidden>
+    <img src="/narada.svg" alt="" width="150" height="150">
+    <h1 id="caller"></h1>
+    <p id="about"></p>
+    <p id="step"></p>
+    <div class="buttons">
+      <button id="answer" type="button">Answer</button>
+      <button id="snooze" class="plain" type="button">10 more minutes</button>
+    </div>
+  </section>
   <section id="call" hidden>
     <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
     <div role="status"><p id="word">Calling</p><p id="detail"></p></div>
@@ -101,7 +141,13 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <button id="pause" class="plain" type="button">Pause listening</button>
       <button id="hang-up" class="plain" type="button">Hang up</button>
     </div>
-    <h2>Why I spoke or stayed quiet</h2>
+    <div id="ready" hidden>
+      <h2>Ready for you</h2>
+      <p id="ready-text" tabindex="0"></p>
+      <p id="ready-note"></p>
+      <button id="copy" class="plain" type="button">Copy</button>
+    </div>
+    <h2 id="why">Why I spoke or stayed quiet</h2>
     <ul id="log"></ul>
   </section>
   <section id="end" hidden>

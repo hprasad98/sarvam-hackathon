@@ -1,3 +1,4 @@
+import { bookingFor, setUpBooking } from "./booking.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
 import { forTask, forget, forgetAll, notes, remember, update } from "./notes.js";
 
@@ -12,7 +13,7 @@ const status = (word, detail = "") => {
 };
 const show = (id) => {
   if (id === "call") for (const part of ["saved", "cost", "lesson", "ask"]) $(part).hidden = true;
-  for (const view of ["start", "call", "end"]) $(view).hidden = view !== id;
+  for (const view of ["start", "ringing", "call", "end"]) $(view).hidden = view !== id;
 };
 const problem = (text) => {
   $("problem").textContent = text;
@@ -29,6 +30,16 @@ function log(message) {
   row.className = message.action;
   row.append(words, why);
   $("log").prepend(row);
+}
+
+/** What the squirrel got ready. It stays on screen after the call too. */
+function showReady(prepared) {
+  $("ready").hidden = !prepared?.lines.length;
+  $("ready-text").textContent = prepared?.lines.join("\n") ?? "";
+  $("ready-text").lang = $("language").value;
+  $("ready-note").textContent = prepared?.lines.some((line) => line.includes("___")) ? "Fill in the blanks. Only you know those." : "";
+  $("copy").textContent = "Copy";
+  $("why").before($("ready"));
 }
 
 function silence() {
@@ -156,7 +167,7 @@ function showNotes() {
   );
 }
 
-async function start(task, note = forTask(task)) {
+async function start(task, note = forTask(task), prepared) {
   if (call || $("go").disabled) return;
   problem("");
   $("go").disabled = true;
@@ -190,7 +201,7 @@ async function start(task, note = forTask(task)) {
   };
   mine.context.createMediaStreamSource(mine.stream).connect(mic);
 
-  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value }));
+  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value, prepared }));
   mine.socket.onmessage = ({ data }) => receive(data);
   mine.socket.onclose = () => finish("Start another when you're ready.", "The call dropped.");
   mine.clock = setInterval(() => {
@@ -200,11 +211,13 @@ async function start(task, note = forTask(task)) {
   navigator.wakeLock?.request("screen").then((lock) => (mine.lock = lock), () => {});
 
   $("log").replaceChildren();
+  showReady(prepared);
   $("clock").textContent = "0:00";
   $("task-name").textContent = task;
   $("pause").textContent = "Pause listening";
   status("Calling", "Picking up…");
   show("call");
+  return true;
 }
 
 function receive(data) {
@@ -229,6 +242,7 @@ function receive(data) {
   if (message.type === "task") {
     call.task = message.task;
     $("task-name").textContent = message.task;
+    showReady();
   }
   if (message.type === "note") call.note = { done: message.done, next: message.next };
   if (message.type === "report") call.report = message;
@@ -284,6 +298,7 @@ function finish(text, title = "Good work.") {
   player.onended = played;
   $("result-title").textContent = title;
   $("result").textContent = text;
+  $("again").before($("ready"));
   $("go").disabled = false;
   show("end");
 }
@@ -311,6 +326,14 @@ $("hang-up").addEventListener("click", () => {
     status("Saving", "Writing down where you stopped.");
   } else finish("Start another when you're ready.", "The call ended.");
 });
+$("copy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("ready-text").textContent);
+    $("copy").textContent = "Copied";
+  } catch {
+    getSelection().selectAllChildren($("ready-text"));
+  }
+});
 $("forget").addEventListener("click", () => {
   if (!confirm("Forget every note? This can't be undone.")) return;
   forgetAll();
@@ -327,6 +350,10 @@ $("language").addEventListener("change", (event) => {
   } catch {
     // It still works for this visit.
   }
+});
+setUpBooking({ start, show, problem, busy: () => Boolean(call) });
+$("later").addEventListener("click", () => {
+  if ($("task").reportValidity() && $("when").reportValidity()) void bookingFor($("task").value.trim(), $("when").value, $("language").value);
 });
 showNotes();
 showHabits();
