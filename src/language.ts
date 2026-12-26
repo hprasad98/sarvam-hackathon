@@ -37,6 +37,9 @@ export interface Language {
   areWeDone: string;
   checkIn: string;
   hardMoment: string;
+  /** Jatayu's two offers: when someone sounds stuck, and when they have drifted away. */
+  oneStep: string;
+  comeBack: string;
   goodbye: string;
   timeUp: string;
   /** For ringing someone at the time they chose. Each dodge gets the next, easier step. */
@@ -95,6 +98,8 @@ You know nothing except the task, so use only things this job always needs. No _
     areWeDone: "Nice work. Are we done, or is there more?",
     checkIn: "Still here. How is it going?",
     hardMoment: "This is often where it gets hard. How is it going?",
+    oneStep: "That sounds tricky. Want one small step?",
+    comeBack: "Still with me? Shall we do one small thing together?",
     goodbye: "You did it. I knew you could. Bye.",
     timeUp: "That's all the time we have. Good work today.",
     ring: {
@@ -157,6 +162,8 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
     areWeDone: "ಅಬ್ಬಾ, ಸೂಪರ್! ಎಲ್ಲಾ ಮುಗೀತಾ, ಇಲ್ಲಾ ಇನ್ನೂ ಸ್ವಲ್ಪ ಇದ್ಯಾ?",
     checkIn: "ಏನ್ ಸಮಾಚಾರ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
     hardMoment: "ಈ ಹೊತ್ತಿಗೇ ಸ್ವಲ್ಪ ಬೇಜಾರ್ ಶುರು ಆಗೋದಲ್ವಾ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
+    oneStep: "ಸ್ವಲ್ಪ ಕಷ್ಟ ಆಗ್ತಿದೆ ಅನ್ಸುತ್ತೆ. ಒಂದ್ ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳ್ಲಾ?",
+    comeBack: "ಇದ್ದೀಯಾ? ಬಾ, ಒಂದ್ ಸಣ್ಣ ಕೆಲಸದಿಂದ ಮತ್ತೆ ಶುರು ಮಾಡೋಣ್ವಾ?",
     goodbye: "ಮುಗಿಸ್ಬಿಟ್ಟೆ ನೋಡು! ನಿನ್ ಕೈಲಿ ಆಗುತ್ತೆ ಅಂತ ನಂಗೊತ್ತಿತ್ತು. ಮತ್ತೆ ಸಿಗೋಣ!",
     timeUp: "ಇವತ್ತಿನ ಟೈಮ್ ಆಯ್ತು. ಚೆನ್ನಾಗ್ ಮಾಡ್ದೆ, ಮತ್ತೆ ಸಿಗೋಣ!",
     ring: {
@@ -177,6 +184,8 @@ export const fixedLines = (language: Language): Set<string> =>
     language.areWeDone,
     language.checkIn,
     language.hardMoment,
+    language.oneStep,
+    language.comeBack,
     language.goodbye,
     language.timeUp,
     ...CHECK_IN_MINUTES.flatMap((before) => (["less", "more"] as const).map((f) => language.promise(before, shift(before, f), f))),

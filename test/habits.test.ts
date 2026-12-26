@@ -27,6 +27,8 @@ function setup(about: About, habits: Habits = { checkIn: 8 }, minuteMs = 60_000)
     writeNote: async () => undefined,
     whatAbout: async () => ({ about, switched: false }),
       nameTask: async () => "",
+      watch: async () => "fine",
+      tookOffer: async () => false,
   };
   const call = new Call("clean my desk", services, { send: (m) => sent.push(m), audio: () => {} }, { habits, minuteMs, now: () => time });
   const report = () => sent.find((m) => m.type === "report");

@@ -13,21 +13,24 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm test` | Check the call rules, free |
 | `npm run test:quiet`, `npm run test:replies` | Test decisions against Sarvam, uses credits |
 | `npm run test:kannada` | The same decisions in Kannada, uses credits |
-| `npm run test:live:kannada` | The three calls in Kannada, uses credits |
+| `npm run test:live:kannada` | The four calls in Kannada, uses credits |
 | `npm run test:jambavan`, `npm run test:jambavan:kannada` | Whether he reminds people only of true wins, uses credits. Read the output too |
+| `npm run test:jatayu`, `npm run test:jatayu:kannada` | What Jatayu notices in mutters, uses credits |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | What the squirrel prepares, uses credits. Read the output, passing is not enough |
-| `npm run test:live` | Three calls against Sarvam, one from a note and one from prepared work, uses credits |
+| `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one Jatayu steps into, uses credits |
 
 Before calling a change done, run `check` and `test`. After changing `src/decide.ts`, also run
 `test:quiet`, `test:replies` and `test:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
 `src/sarvam.ts`, also run `test:live` and `test:live:kannada`.
 After changing `src/prepare.ts` or its instructions in `src/language.ts`, also run `test:prepare` and `test:prepare:kannada`.
+After changing `src/watch.ts`, also run `test:jatayu` and `test:jatayu:kannada`.
 After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `test:jambavan` and `test:jambavan:kannada`.
 
 ## Where things are
 
 - `src/call.ts`: the rules of a call. No network code.
 - `src/decide.ts`: the questions Prism answers, and the cutoffs.
+- `src/watch.ts`: Jatayu. Looks at the last few mutters together, and reads the answer to his offer.
 - `src/memory.ts`: writes and checks the note for the next call.
 - `src/habits.ts`, `public/habits.js`: what it learns. Keep the check-in list the same in both.
 - `src/language.ts`: voice, instructions and fixed lines for each language, written in that language.

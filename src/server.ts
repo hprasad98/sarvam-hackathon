@@ -15,6 +15,7 @@ import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
 import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
 import { loadKeys, readJson, RingTest, sender, toAddress } from "./ring.ts";
 import { chat, listen, speak } from "./sarvam.ts";
+import { sawTrouble, tookOffer, watch } from "./watch.ts";
 
 const key = process.env.SARVAM_API_KEY ?? "";
 if (!key) {
@@ -178,6 +179,8 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
       speak: (text) => say(text, language, account),
       whatAbout: (heard, about) => whatAbout(heard, about, account),
       nameTask: (heard) => nameTask(heard, (system, lines) => chat(system, lines, account)),
+      watch: async (about, muttered) => sawTrouble(await watch(about, muttered, account)),
+      tookOffer: (offer, heard) => tookOffer(offer, heard, account),
       writeNote: (about, lines) =>
         writeNote(about, lines, (system, asked) => chat(system, asked, account), (said, done) => saidDone(said, done, account), language.noteStyle),
     },

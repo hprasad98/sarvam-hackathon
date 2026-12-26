@@ -36,7 +36,8 @@ Say "Jambavan" or "hello" and he always answers. He never hangs up without askin
 2. Saaras turns the speech into text.
 3. Prism decides: stay quiet, speak or finish.
 4. If it should speak, Sarvam 105B writes one or two short sentences and Bulbul says them.
-5. The screen lists what it heard and why it spoke or stayed quiet.
+5. If it stays quiet, Jatayu looks at your last few mutters together (see below).
+6. The screen lists what it heard and why it spoke or stayed quiet.
 
 In scripted calls with computer-made speech, replies mostly began 1 to 2 seconds after the speaker
 stopped.
@@ -66,8 +67,7 @@ test rings reached one locked phone. `/ring` is a page for testing yours.
 
 In the Ramayana, the old bear Jambavan reminds Hanuman of a strength he had forgotten. Here he reminds you of something
 you really finished before: as a new task starts (a task you left halfway starts from its note instead), and once if you get
-stuck. Your browser picks up to two reminders from
-your notes, this same task first. If there is nothing true to say, he says nothing about it.
+stuck. Your browser picks up to two reminders from your notes, this same task first. If there is nothing true to say, he says nothing about it.
 
 On 14 made-up situations he had not seen, each tried at the start and at a hard moment, with and without a win:
 
@@ -77,6 +77,29 @@ On 14 made-up situations he had not seen, each tried at the start and at a hard 
 | Kannada | 24 of 24 | 0 |
 
 Prism did the scoring. Reading the Kannada replies found one it missed: a true reminder with an untrue detail added.
+
+## Jatayu, who notices when you don't ask
+
+Jatayu stepped in without being asked. One mutter says little, so he looks at the last few together:
+
+| What he hears | What happens |
+|---|---|
+| The same thing keeps going wrong, or you're getting frustrated | In your next pause, Jambavan offers one small step |
+| You've turned to your phone, a video or a nap | Jambavan checks in sooner, after 2 to 8 minutes |
+| You're working, counting, reading or talking to someone | Nothing |
+
+He offers at most twice a call, at least 5 minutes apart, and stops if you say it's too much. When he isn't sure, he stays quiet.
+You never hear him. The screen says what he noticed.
+
+On made-up mutters he had not seen:
+
+| | Right | Needless offers |
+|---|---|---|
+| English | 24 of 24 | 0 |
+| Kannada | 12 of 12 | 0 |
+
+They were written by the same hand as the app, so real muttering will be harder. After an offer, he can mistake words said to
+somebody else for a yes. That costs one extra reply.
 
 ## Picking up where you stopped
 
@@ -200,19 +223,20 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | Command | What it does | Uses credits |
 |---|---|---|
 | `npm test` | Checks the call rules with stand-ins | No |
-| `npm run test:kannada`, `npm run test:live:kannada` | The Kannada moments, and three calls in Kannada | Yes |
+| `npm run test:kannada`, `npm run test:live:kannada` | The Kannada moments, and four calls in Kannada | Yes |
 | `npm run check` | Checks the TypeScript types | No |
 | `npm run test:quiet` | Runs the 30 moments | Yes |
 | `npm run test:replies` | Runs the 26 follow-up moments | Yes |
 | `npm run test:jambavan`, `npm run test:jambavan:kannada` | Checks that he reminds people only of true wins | Yes |
+| `npm run test:jatayu`, `npm run test:jatayu:kannada` | Checks what he notices in made-up mutters | Yes |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
-| `npm run test:live` | Makes three calls to Sarvam, one from a note and one from prepared work | Yes |
+| `npm run test:live` | Makes four calls to Sarvam, including one Jatayu steps into | Yes |
 
 ## Sarvam products
 
 | Product | Used for | Code |
 |---|---|---|
-| Sarvam Prism | Deciding whether to speak, checking notes and drafts, noticing feedback | `src/decide.ts`, `src/memory.ts`, `src/habits.ts`, `src/prepare.ts` |
+| Sarvam Prism | Deciding whether to speak, checking notes and drafts, noticing feedback | `src/decide.ts`, `src/watch.ts`, `src/memory.ts`, `src/habits.ts`, `src/prepare.ts` |
 | Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
 | Sarvam 105B | Choosing what to say, writing notes, drafts and plans | `chat` in `src/sarvam.ts` |
 | Bulbul v4 Flash | Speaking | `speak` in `src/sarvam.ts` |

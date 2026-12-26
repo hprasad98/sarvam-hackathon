@@ -19,6 +19,8 @@
     "test:prepare:kannada": "node --env-file=.env quiet-test/prepare.ts realKannada",
     "test:jambavan": "node --env-file=.env quiet-test/jambavan.ts real",
     "test:jambavan:kannada": "node --env-file=.env quiet-test/jambavan.ts realKannada",
+    "test:jatayu": "node --env-file=.env quiet-test/jatayu.ts real",
+    "test:jatayu:kannada": "node --env-file=.env quiet-test/jatayu.ts realKannada",
     "test:kannada": "node --env-file=.env quiet-test/run.mjs realKannada"
   },
   "dependencies": {

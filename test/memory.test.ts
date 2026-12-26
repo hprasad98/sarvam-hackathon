@@ -20,6 +20,8 @@ function setup(overrides: Partial<Services> = {}, note?: { done: string; next: s
       writeNote: async () => ({ done: "the drawer", next: "the cables" }),
       whatAbout: async () => ({ about: "other", switched: false }),
       nameTask: async () => "",
+      watch: async () => "fine",
+      tookOffer: async () => false,
       ...overrides,
     },
     { send: (m) => sent.push(m), audio: () => {} },

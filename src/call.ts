@@ -5,11 +5,18 @@ import { languages, type Language } from "./language.ts";
 import type { Note } from "./memory.ts";
 import type { Prepared } from "./prepare.ts";
 import type { Line } from "./sarvam.ts";
+import type { Seen } from "./watch.ts";
 
 /** A reply this soon after a check-in counts as an answer to it. */
 const CHECK_IN_REPLY_MS = 60_000;
 /** How long after the companion speaks the person may still be answering it. */
 const REPLY_WINDOW_MS = 45_000;
+/** Jatayu looks at what was muttered in this time, and offers help twice a call at most, well apart. */
+const MUTTERS_MS = 4 * 60_000;
+const OFFERS = 2;
+const OFFERS_APART_MS = 5 * 60_000;
+/** In minutes: how long a pause he waits for, so nobody is talked over. */
+const PAUSE = 0.1;
 /** Never keep someone waiting longer than this for the note. */
 const NOTE_LIMIT_MS = 6_000;
 
@@ -21,10 +28,13 @@ export interface Services {
   writeNote(task: string, lines: Line[]): Promise<Note | undefined>;
   whatAbout(heard: string, task: string): Promise<Heard>;
   nameTask(heard: string): Promise<string>;
+  watch(task: string, muttered: string[]): Promise<Seen>;
+  tookOffer(offer: string, heard: string): Promise<boolean>;
 }
 export type ToBrowser =
   | { type: "heard"; text: string; action: Action; why: string }
   | { type: "partial"; text: string }
+  | { type: "noticed"; why: string }
   | { type: "say"; text: string }
   | { type: "task"; task: string }
   | { type: "stop" }
@@ -78,6 +88,12 @@ export class Call {
   #prepared: Prepared | undefined;
   /** Each is mentioned once at most. */
   #wins: string[];
+  #muttered: { at: number; text: string }[] = [];
+  #driftingSince: number | undefined;
+  #offer = "";
+  #offers = 0;
+  #offeredAt = -Infinity;
+  #pauseTimer: NodeJS.Timeout | undefined;
   #now: () => number;
 
   constructor(
@@ -127,6 +143,7 @@ export class Call {
 
   partial(text: string): void {
     if (this.#ending || this.#paused) return;
+    clearTimeout(this.#pauseTimer);
     if (this.#saying) {
       if (isEcho(text, this.#saying)) return;
       this.#hush();
@@ -138,6 +155,7 @@ export class Call {
     if (this.#ending || this.#paused) return;
     if (this.#saying && isEcho(text, this.#saying)) return;
     this.#heardAt = this.#now();
+    clearTimeout(this.#pauseTimer);
     this.#resetTimer();
     try {
       if (this.#askedDone) {
@@ -154,24 +172,29 @@ export class Call {
         heard: text,
         asked: this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
       });
-      const [decision, { about, switched }] = await Promise.all([
+      const offer = this.#now() - this.#spokeAt < CHECK_IN_REPLY_MS ? this.#offer : "";
+      const [decision, { about, switched }, took] = await Promise.all([
         deciding,
         this.#services.whatAbout(text, this.#task).catch((): Heard => ({ about: "other", switched: false })),
+        offer ? this.#services.tookOffer(offer, text).catch(() => false) : false,
       ]);
       if (this.#ending || this.#paused) return;
       const feedback = about === "less" || about === "more" ? about : undefined;
       const named = this.#language.name.test(text) || this.#language.calling.test(text.trim());
       let action = withCutoff(decision);
-      if (action === "quiet" && (named || feedback)) action = "speak";
-      if (action === "speak") this.#learnFrom(about);
+      if (action === "quiet" && (named || feedback || took)) action = "speak";
+      if (action === "speak") this.#learnFrom(took && !feedback ? "stuck" : about);
       const why = {
         quiet: "Didn't sound meant for me",
-        speak: feedback ? "You told me how often to check in" : named ? "You called me" : decision.choice === "speak" ? "Sounded like you needed me" : "You were answering me",
+        speak: feedback ? "You told me how often to check in" : named ? "You called me" : took ? "You said yes to my offer" : decision.choice === "speak" ? "Sounded like you needed me" : "You were answering me",
         finish: "Sounded like you're finishing",
       }[action];
       this.#browser.send({ type: "heard", text, action, why });
       if (switched && action !== "finish") await this.#switchTask(text);
       this.#remember({ role: "user", content: text });
+      if (action === "quiet") return await this.#watch(text);
+      this.#muttered = [];
+      this.#driftingSince = undefined;
       if (action === "speak") {
         this.#asked = text;
         if (this.#now() - this.#checkedAt < CHECK_IN_REPLY_MS) {
@@ -179,7 +202,7 @@ export class Call {
           this.#checkedAt = -Infinity;
         }
         if (feedback) await this.#say(this.#language.promise(this.#usualCheckIn, this.#habits.checkIn, feedback));
-        else await this.#answer(about === "stuck" ? this.#wins.shift() : undefined);
+        else await this.#answer(took || about === "stuck" ? this.#wins.shift() : undefined);
       }
       if (action === "finish") {
         this.#askedDone = true; // never hang up without asking
@@ -198,8 +221,41 @@ export class Call {
     this.#note = undefined;
     this.#prepared = undefined;
     this.#lines = [];
+    this.#muttered = [];
+    this.#driftingSince = undefined;
     this.#opening = this.#language.opening(task, false);
     this.#browser.send({ type: "task", task });
+  }
+
+  /** Jatayu: one mutter says little, a few together can show that somebody needs help they didn't ask for. */
+  async #watch(text: string): Promise<void> {
+    if (this.#feedback === "less" || this.#offers >= OFFERS) return;
+    const heardAt = this.#heardAt;
+    this.#muttered = [...this.#muttered.filter(({ at }) => heardAt - at < MUTTERS_MS), { at: heardAt, text }].slice(-5);
+    const seen = await this.#services.watch(this.#task, this.#muttered.map((mutter) => mutter.text)).catch((): Seen => "fine");
+    if (this.#ending || this.#paused || this.#heardAt !== heardAt) return;
+    this.#driftingSince = seen === "drifting" ? (this.#driftingSince ?? heardAt) : undefined;
+    if (this.#now() - this.#offeredAt < OFFERS_APART_MS) return;
+    if (this.#driftingSince !== undefined) {
+      // Counted from when they drifted, so laughing at a video doesn't keep him away.
+      const minutes = Math.max(2, this.#habits.checkIn * 0.4) - (heardAt - this.#driftingSince) / 60_000;
+      clearTimeout(this.#timer);
+      this.#timer = setTimeout(() => this.#offerHelp(this.#language.comeBack, "You seemed to drift away"), Math.max(PAUSE, minutes) * this.#minuteMs);
+    }
+    if (seen === "struggling" && this.#muttered.length > 1) {
+      this.#pauseTimer = setTimeout(() => this.#offerHelp(this.#language.oneStep, "You sounded stuck, though you didn't ask"), PAUSE * this.#minuteMs);
+    }
+  }
+
+  #offerHelp(offer: string, why: string): void {
+    if (this.#ending || this.#paused) return;
+    this.#offers++;
+    this.#offeredAt = this.#now();
+    this.#offer = offer;
+    this.#muttered = [];
+    this.#driftingSince = undefined;
+    this.#browser.send({ type: "noticed", why });
+    this.#checkIn(offer);
   }
 
   /** The browser finished playing the last sentence. */
@@ -213,7 +269,7 @@ export class Call {
     this.#paused = paused;
     if (paused) {
       this.#hush();
-      clearTimeout(this.#timer);
+      this.#stopWaiting();
     } else this.#resetTimer();
   }
 
@@ -246,8 +302,14 @@ export class Call {
     this.#stopTimers();
   }
 
-  #stopTimers(): void {
+  #stopWaiting(): void {
     clearTimeout(this.#timer);
+    clearTimeout(this.#pauseTimer);
+    this.#driftingSince = undefined;
+  }
+
+  #stopTimers(): void {
+    this.#stopWaiting();
     clearTimeout(this.#patternTimer);
   }
 
@@ -308,6 +370,7 @@ export class Call {
     if (turn !== this.#turn || this.#ended || this.#paused) return;
     this.#saying = text;
     this.#lastSaid = text;
+    if (text !== this.#offer) this.#offer = "";
     this.#spokeAt = this.#now();
     this.#remember({ role: "assistant", content: text });
     this.#browser.send({ type: "say", text });

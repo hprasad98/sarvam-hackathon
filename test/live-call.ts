@@ -123,8 +123,48 @@ async function preparedCall(): Promise<boolean> {
   return Boolean(made) && right;
 }
 
+/** Mutters twice about something going wrong, never asking for help, then says yes to Jatayu's offer. */
+async function watchedCall(): Promise<boolean> {
+  const mutters = kannada ? ["ಛೇ, ಮತ್ತೆ ಬಿದ್ದೋಯ್ತು.", "ಥೂ, ಎಷ್ಟು ಕಸ."] : ["Ugh, this mess again.", "Ugh, there's more under here."];
+  const sounds = await Promise.all([...mutters, kannada ? "ಹೂಂ, ಹೇಳು." : "Yes please."].map(voiceOf));
+  const line = new WebSocket(`ws://localhost:${PORT}/call`, { origin: `http://localhost:${PORT}` });
+  const got: ToBrowser[] = [];
+  line.on("message", (data, isBinary) => void (isBinary || got.push(JSON.parse(data.toString()) as ToBrowser)));
+  const said = () => got.flatMap((m) => (m.type === "say" ? [m.text] : []));
+  const until = async (ready: () => boolean, seconds: number) => {
+    for (let n = 0; n < seconds * 20 && !ready(); n++) await sleep(50);
+    return ready();
+  };
+  const talk = async (sound: Buffer) => {
+    const all = Buffer.concat([sound, Buffer.alloc(13 * 3200)]);
+    for (let at = 0; at < all.length; at += 3200) {
+      line.send(all.subarray(at, at + 3200));
+      await sleep(100);
+    }
+  };
+  await new Promise((resolve, reject) => line.once("open", resolve).once("error", reject));
+  line.send(JSON.stringify({ type: "start", task: kannada ? "ಡೆಸ್ಕ್ ಕ್ಲೀನ್ ಮಾಡೋದು" : "clean my desk", language: kannada ? "kn" : "en" }));
+  await until(() => said().length === 1, 12);
+  line.send(JSON.stringify({ type: "played" }));
+  await sleep(46_000); // until then, words count as an answer to the opening
+  await talk(sounds[0]!);
+  await talk(sounds[1]!);
+  const offered = await until(() => said().at(-1) === language.oneStep, 15);
+  line.send(JSON.stringify({ type: "played" }));
+  await sleep(300);
+  await talk(sounds[2]!);
+  const helped = await until(() => said().length === 3, 12);
+  line.close();
+  console.log(`     third call heard: ${got.flatMap((m) => (m.type === "heard" ? [`${m.text} (${m.action})`] : [])).join(" / ")}`);
+  console.log(`${offered ? "ok  " : "MISS"} Jatayu noticed: ${said()[1] ?? "nothing"}`);
+  console.log(`${helped ? "ok  " : "MISS"} after a yes: ${said()[2] ?? "nothing"}`);
+  return offered && helped;
+}
+
 let failures = 0;
 try {
+  const watched = watchedCall();
+  watched.catch(() => undefined);
   const dialled = performance.now();
   await new Promise((resolve, reject) => socket.once("open", resolve).once("error", reject));
   socket.send(JSON.stringify({ type: "start", task: "clean my desk", language: kannada ? "kn" : "en" }));
@@ -168,7 +208,7 @@ try {
   const told = seen.some(({ message }) => message.type === "say" && message.text === language.promise(8, 12, "less"));
   console.log(`${told ? "ok  " : "MISS"} said the new check-in time out loud`);
   if (!told) failures++;
-  for (const good of await Promise.all([secondCall(), preparedCall()])) if (!good) failures++;
+  for (const good of await Promise.all([secondCall(), preparedCall(), watched])) if (!good) failures++;
   for (const { message } of seen) if (message.type === "error") console.log("error shown:", message.message);
 } finally {
   socket.close();

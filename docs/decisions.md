@@ -58,6 +58,11 @@ getting you unstuck.
 - **Jambavan is the voice on the call (26 December).** He replaces Tara. In the story he reminds Hanuman of his strength, so
   he reminds people of something they really finished: at the start, and once when stuck. Never more, so it doesn't become
   nagging. The code picks the reminder and the model only words it. His voice is slower and deeper.
+- **Jatayu notices trouble nobody asks about (26 December).** Each sentence was judged alone, so a row of unhappy mutters was
+  ignored one by one. He reads the last few together.
+- **He offers, he doesn't advise.** "Want one small step?" is easy to ignore if he is wrong. He waits for a pause, offers twice a
+  call at most, and stops when told it is too much. An ignored offer counts as an ignored check-in, so it learns from it.
+- **Drifting is timed from when it started,** so laughing at a video doesn't keep putting him off.
 - **Ringing works on a locked phone.** On 26 December all 5 test rings arrived on one phone. The target was 4.
 - **Packed with Docker (26 December),** so it runs the same on Railway, on another host or on a laptop. Booked rings and
   ring keys live on a small Railway volume, so an update doesn't lose them.

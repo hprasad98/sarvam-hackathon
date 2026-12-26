@@ -234,6 +234,12 @@ function receive(data) {
     silence();
     if (!call?.paused) resting();
   }
+  if (message.type === "noticed") {
+    const row = document.createElement("li");
+    row.className = "speak";
+    row.append(Object.assign(document.createElement("span"), { textContent: `Jatayu noticed: ${message.why}` }));
+    $("log").prepend(row);
+  }
   if (message.type === "heard") {
     log(message);
     if (message.action === "quiet") resting();
