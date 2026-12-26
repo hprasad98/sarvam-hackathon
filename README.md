@@ -12,7 +12,12 @@ Stop Procrastinating track.
 The goal is a companion that learns how you procrastinate and gets better at getting you unstuck.
 See [decisions and plan](docs/decisions.md) and the [diagrams](docs/architecture.md).
 
-**Status, 26 December 2026:** the first full voice call works in English and Kannada. Nine more Indian languages are new and not yet checked by native speakers.
+**Speaks 11 languages:** Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu and English.
+The voice, the replies and the page all change. [More on languages](#eleven-languages).
+
+**Status, 26 December 2026:** live, with full voice calls, voice notes and photos of letters or notes. English and Kannada
+are tested most. Native speakers still need to check the wording in the Indian languages.
+
 **Try it: [stay-on-the-line-production.up.railway.app](https://stay-on-the-line-production.up.railway.app)** (3 calls a day, 10 minutes each).
 It remembers where you stopped and adjusts how it helps you.
 
