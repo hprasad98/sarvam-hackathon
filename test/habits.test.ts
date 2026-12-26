@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Call, instructions, type Services, type ToBrowser } from "../src/call.ts";
-import { CHECK_IN_MINUTES, shift, toHabits, type About, type Habits } from "../src/habits.ts";
+import { CHECK_IN_MINUTES, promise, shift, toHabits, type About, type Habits } from "../src/habits.ts";
 
 interface Saved { checkIn: number; helps: string; stuck: number[] }
 interface Report { stuckAt?: number; checkIns?: number; useful?: number; feedback?: string }
@@ -84,10 +84,19 @@ test("reports when someone first got stuck, but not at the very start", async ()
 });
 
 test("reports what the person asked for", async () => {
-  const { call, report } = setup("less");
+  const { call, report, said } = setup("less");
   await call.heard("you check on me too much");
+  await call.heard("still too much");
+  assert.deepEqual(said(), Array(2).fill("Okay. I'll check in after 12 quiet minutes, not 8."));
   await call.end();
   assert.equal(report()?.feedback, "less");
+});
+
+test("says the same number the end screen will show", () => {
+  for (const checkIn of CHECK_IN_MINUTES)
+    for (const feedback of ["less", "more"] as const)
+      assert.match(promise(checkIn, feedback), new RegExp(`\\b${page.learn({ ...start, checkIn }, { feedback }).next.checkIn} quiet minutes`));
+  assert.match(promise(20, "less"), /longest/);
 });
 
 test("checks in just before the usual hard moment", async () => {

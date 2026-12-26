@@ -1,6 +1,6 @@
 // One call: hears words, decides whether to talk, and talks. Knows nothing about networks.
 import { withCutoff, type Action, type Decision, type Moment } from "./decide.ts";
-import { howToHelp, shift, type About, type Feedback, type Habits } from "./habits.ts";
+import { howToHelp, promise, shift, type About, type Feedback, type Habits } from "./habits.ts";
 import type { Note } from "./memory.ts";
 import type { Line } from "./sarvam.ts";
 
@@ -80,6 +80,7 @@ export class Call {
   #services: Services;
   #browser: Browser;
   #habits: Habits;
+  #usualCheckIn: number;
   #minuteMs: number;
   #patternTimer: NodeJS.Timeout | undefined;
   #heardAt = 0;
@@ -106,6 +107,7 @@ export class Call {
     this.#services = services;
     this.#browser = browser;
     this.#habits = { ...habits };
+    this.#usualCheckIn = habits.checkIn;
     this.#minuteMs = minuteMs;
     this.#now = now;
     this.#note = note;
@@ -163,9 +165,12 @@ export class Call {
       const named = NAME_HEARD.test(text) || CALLING.test(text.trim());
       let action = withCutoff(decision);
       if (action === "quiet" && named) action = "speak";
+      const about = action === "speak" ? await this.#learnFrom(text) : "other";
+      if (this.#ending || this.#paused) return;
+      const feedback = about === "less" || about === "more" ? about : undefined;
       const why = {
         quiet: "Didn't sound meant for me",
-        speak: named ? "You called me" : decision.choice === "speak" ? "Sounded like you needed me" : "You were answering me",
+        speak: feedback ? "You told me how often to check in" : named ? "You called me" : decision.choice === "speak" ? "Sounded like you needed me" : "You were answering me",
         finish: "Sounded like you're finishing",
       }[action];
       this.#browser.send({ type: "heard", text, action, why });
@@ -176,8 +181,8 @@ export class Call {
           this.#useful++;
           this.#checkedAt = -Infinity;
         }
-        void this.#learnFrom(text);
-        await this.#answer();
+        if (feedback) await this.#say(promise(this.#usualCheckIn, feedback));
+        else await this.#answer();
       }
       if (action === "finish") {
         this.#askedDone = true; // never hang up without asking
@@ -237,17 +242,17 @@ export class Call {
     clearTimeout(this.#patternTimer);
   }
 
-  /** Notices when someone gets stuck, or wants more or less company. Never holds up the reply. */
-  async #learnFrom(text: string): Promise<void> {
+  /** Notices when someone gets stuck, or wants more or less company. */
+  async #learnFrom(text: string): Promise<About> {
     const minute = this.minutes;
     const about = await this.#services.whatAbout(text).catch((): About => "other");
     if (about === "stuck" && minute >= 2) this.#stuckAt ??= minute;
     if (about === "less" || about === "more") {
-      if (about === this.#feedback) return; // one step per call
       this.#feedback = about;
-      this.#habits.checkIn = shift(this.#habits.checkIn, about);
+      this.#habits.checkIn = shift(this.#usualCheckIn, about); // one step per call, and the last word counts
       this.#resetTimer();
     }
+    return about;
   }
 
   #checkPattern(): void {

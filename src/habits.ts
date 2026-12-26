@@ -31,6 +31,13 @@ export function shift(checkIn: number, feedback: Feedback): number {
   return CHECK_IN_MINUTES[at] ?? checkIn;
 }
 
+/** What it says when someone wants more or less company, so they hear the change at once. */
+export function promise(before: number, feedback: Feedback): string {
+  const after = shift(before, feedback);
+  if (after === before) return `Okay. ${after} quiet minutes is the ${feedback === "less" ? "longest" : "shortest"} I can wait.`;
+  return `Okay. I'll check in after ${after} quiet minutes, not ${before}.`;
+}
+
 export const howToHelp = (helps: Helps | undefined): string =>
   ({
     step: "\nWhat helps them most is one tiny step.",

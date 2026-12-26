@@ -107,6 +107,9 @@ try {
   const learned = report?.type === "report" && report.feedback === "less";
   console.log(`${learned ? "ok  " : "MISS"} learned: ${JSON.stringify(report)}`);
   if (!learned) failures++;
+  const told = seen.some(({ message }) => message.type === "say" && message.text.includes("12 quiet minutes"));
+  console.log(`${told ? "ok  " : "MISS"} said the new check-in time out loud`);
+  if (!told) failures++;
   if (!(await secondCall())) failures++;
   for (const { message } of seen) if (message.type === "error") console.log("error shown:", message.message);
 } finally {

@@ -50,7 +50,7 @@ to Sarvam again when you pick a task up.
 
 ## Learning what works for you
 
-After each call it makes small changes and tells you why. You can undo or change them.
+It makes small changes and tells you why, out loud when you ask for more or less company. You can undo or change them.
 
 | It notices | It changes |
 |---|---|
