@@ -1,6 +1,6 @@
 // Keeps a public link from spending more than the owner allows. Counts live in memory and hold no names.
 import type { IncomingMessage } from "node:http";
-import { BlockList, isIPv6 } from "node:net";
+import { BlockList, isIP, isIPv6 } from "node:net";
 import type { Meter } from "./cost.ts";
 
 export interface Rules {
@@ -96,8 +96,11 @@ function group(address: string): string {
   return full.slice(0, 4).map((part) => part.replace(/^0+(?=.)/, "")).join(":");
 }
 
-/** Who is calling, or undefined for the owner on their own computer, who has no daily limits. */
-export function caller(request: Pick<IncomingMessage, "headers" | "socket">): string | undefined {
+/**
+ * Who is calling, or undefined for the owner on their own computer, who has no daily limits.
+ * Railway writes the visitor's address in X-Real-IP itself. Elsewhere a visitor could make that header up.
+ */
+export function caller(request: Pick<IncomingMessage, "headers" | "socket">, onRailway = false): string | undefined {
   const direct = plain(request.socket.remoteAddress ?? "");
   const { headers } = request;
   const forwarded = headers["x-forwarded-for"];
@@ -106,6 +109,6 @@ export function caller(request: Pick<IncomingMessage, "headers" | "socket">): st
   const loopback = direct === "::1" || direct.startsWith("127.");
   if (loopback && !passedOn && ["localhost", "127.0.0.1", "[::1]"].includes(host)) return undefined;
   // Only a nearby proxy may say who is calling, and only the last address is the one it saw itself.
-  const last = plain(String(forwarded ?? "").split(",").at(-1) ?? "");
-  return group(last && isInside(direct) ? last : direct);
+  const last = plain(String((onRailway ? headers["x-real-ip"] : forwarded) ?? "").split(",").at(-1) ?? "");
+  return group(isIP(last) && isInside(direct) ? last : direct);
 }

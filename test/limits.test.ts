@@ -6,8 +6,8 @@ import { Meter } from "../src/cost.ts";
 import { caller, Limits, readRules } from "../src/limits.ts";
 
 const rules = { callMinutes: 10, callsPerPerson: 3, rupeesPerDay: 20, callsAtOnce: 3 };
-const from = (remoteAddress: string, headers: Record<string, string> = {}) =>
-  caller({ headers: { host: "stay.example", ...headers }, socket: { remoteAddress } } as Parameters<typeof caller>[0]);
+const from = (remoteAddress: string, headers: Record<string, string> = {}, onRailway = false) =>
+  caller({ headers: { host: "stay.example", ...headers }, socket: { remoteAddress } } as Parameters<typeof caller>[0], onRailway);
 
 test("gives each person three calls a day, and starts again at midnight in India", () => {
   let now = Date.parse("2026-12-28T18:00:00Z"); // 11:30 PM in India
@@ -85,4 +85,12 @@ test("the server tells visitors the limits, and turns them away without calling 
   } finally {
     server.kill();
   }
+});
+
+test("uses Railway's own header only on Railway", () => {
+  const headers = { "x-real-ip": "203.0.113.5", "x-forwarded-for": "1.1.1.1" };
+  assert.equal(from("100.64.0.3", headers, true), "203.0.113.5");
+  assert.equal(from("100.64.0.3", headers), "1.1.1.1");
+  assert.equal(from("100.64.0.3", {}, true), "100.64.0.3");
+  assert.equal(from("100.64.0.3", { "x-real-ip": "someone" }, true), "100.64.0.3");
 });

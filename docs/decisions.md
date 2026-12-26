@@ -53,6 +53,8 @@ getting you unstuck.
   Kannada the main question often missed them.
 - **A shared link has limits:** 10 minutes a call, 3 calls a person and ₹20 of credits a day in total. The page
   says so before the call. Calls at `localhost` are not counted.
+- **Hosted on Railway,** on the free trial: no card needed, it stays awake, and it runs in Singapore. Render is the
+  fallback, but it sleeps after 15 quiet minutes and takes about a minute to wake.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 
 ## What we borrowed

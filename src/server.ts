@@ -18,7 +18,8 @@ if (!key) {
   process.exit(1);
 }
 const PORT = Number(process.env.PORT ?? 3000);
-const HOST = process.env.HOST ?? "127.0.0.1";
+const onRailway = Boolean(process.env.RAILWAY_ENVIRONMENT_NAME);
+const HOST = process.env.HOST ?? (onRailway ? "0.0.0.0" : "127.0.0.1");
 const limits = new Limits(readRules(process.env));
 /** On the owner's own computer a call can be longer, and nothing is counted. */
 const OWNER_CALL_MINUTES = 45;
@@ -41,7 +42,7 @@ const files: Record<string, [string, string]> = {
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost");
   if (pathname === "/limits") {
-    const shown = caller(request) === undefined ? {} : { callMinutes, callsPerPerson };
+    const shown = caller(request, onRailway) === undefined ? {} : { callMinutes, callsPerPerson };
     return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(shown));
   }
   const file = files[pathname];
@@ -85,7 +86,7 @@ sockets.on("connection", (socket, request) => {
     clearTimeout(giveUp);
     socket.off("message", first);
     const meter = new Meter();
-    const person = caller(request);
+    const person = caller(request, onRailway);
     const refusal = person === undefined ? undefined : limits.start(person, meter);
     if (refusal) {
       socket.send(JSON.stringify({ type: "refused", message: REFUSED[refusal] }));

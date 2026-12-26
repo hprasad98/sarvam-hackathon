@@ -92,6 +92,15 @@ Days change at midnight in India. On your own computer, at `localhost`, calls ca
 not counted. The counts are kept in memory, so restarting the app clears them. People who share an
 internet connection share the calls too.
 
+## Put it online with Railway
+
+`railway.json` holds the settings: one copy of the app, in Singapore. Keep it at one, because the limits are
+counted inside the app.
+
+1. In Railway, create a project from this GitHub repo.
+2. Add the variable `SARVAM_API_KEY` there. Never put the key in the repo.
+3. Under **Settings > Networking**, generate a domain.
+
 ## Knowing when not to talk
 
 Most voice assistants answer whatever they hear. This one first asks Sarvam Prism whether the words
