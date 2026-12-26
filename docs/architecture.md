@@ -5,7 +5,7 @@ changing that file, run `node docs/render-diagrams.mjs` to redraw them.
 
 ## What runs where
 
-![The browser sends speech to our server, which asks four Sarvam products](diagrams/1-architecture.png)
+![The browser sends speech to our server, which asks Sarvam](diagrams/1-architecture.png)
 
 ## When it speaks
 
@@ -22,3 +22,7 @@ changing that file, run `node docs/render-diagrams.mjs` to redraw them.
 ## Ringing you
 
 ![Jambavan prepares the task and rings up to three times, with an easier step each time. If the task isn't finished, he asks when to call back](diagrams/5-ringing-you.png)
+
+## Voice notes and photos
+
+![A voice note or a photo becomes a list. The code drops what isn't yours or isn't on the page, and you approve it](diagrams/6-voice-notes-and-photos.png)

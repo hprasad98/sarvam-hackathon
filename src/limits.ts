@@ -32,6 +32,8 @@ export function readRules(env: Record<string, string | undefined>): Rules {
 const PREPARED_PER_PERSON = 10;
 /** How many voice notes are sorted for one person in a day. */
 const PLANNED_PER_PERSON = 10;
+/** How many photos are read for one person in a day. */
+const PHOTOS_PER_PERSON = 5;
 const INDIA = 5.5 * 60 * 60_000;
 
 export class Limits {
@@ -41,6 +43,7 @@ export class Limits {
   #calls = new Map<string, number>();
   #prepared = new Map<string, number>();
   #planned = new Map<string, number>();
+  #photos = new Map<string, number>();
   #meters = new Set<Meter>();
   #active = new Set<Meter>();
 
@@ -72,6 +75,11 @@ export class Limits {
     return this.#count(this.#planned, PLANNED_PER_PERSON, person, meter);
   }
 
+  /** Counts one photo being read, or says no. */
+  photo(person: string, meter: Meter): boolean {
+    return this.#count(this.#photos, PHOTOS_PER_PERSON, person, meter);
+  }
+
   #count(counts: Map<string, number>, most: number, person: string, meter: Meter): boolean {
     this.#newDay();
     const done = counts.get(person) ?? 0;
@@ -100,6 +108,7 @@ export class Limits {
     this.#calls.clear();
     this.#prepared.clear();
     this.#planned.clear();
+    this.#photos.clear();
     this.#meters = new Set(this.#active);
   }
 }

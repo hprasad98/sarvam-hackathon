@@ -46,6 +46,22 @@ On 5 made-up notes in English and 4 in Kannada, spoken by Bulbul, all 9 lists we
 "water the plants" was heard as "what are the plans", which you can see on screen and correct. The rules were tuned on these same notes. A list takes
 about a second. The other nine languages are not tried, and steps are still odd at times.
 
+## Photograph it instead
+
+Tap the camera beside the task box and take a photo of a letter, a bill or your notes from a meeting. Sarvam Document AI
+reads the page and Sarvam 105B lists what you have to do, each with a small first step. You check the list
+the same way as a voice note, and he knows the due date when he calls.
+
+- **Only your jobs.** In meeting notes, jobs with somebody else's name on them are left out.
+- **Dates and amounts are copied, never worked out.** One that isn't printed on the page is dropped.
+- **Privacy.** The photo goes to Sarvam AI, which may keep it for up to 45 days. Don't send IDs, medical papers or
+  confidential notes. This app doesn't save or log the photo or its words.
+
+On 6 tries with 4 made-up pages it had never seen, in 5 languages, all 6 lists were right. On the 14 pages used for
+tuning, 17 of 19 tries were: a dentist's letter was split into two tasks, "call" and "pay at the desk". No date, amount or
+job was made up in those 25 tries. The handwritten pages used handwriting fonts, so real handwriting is not tested yet. A
+page takes 1 to 3 seconds and costs about ₹0.50. Each person gets 5 a day.
+
 ## How a call works
 
 1. The browser sends audio only while someone is speaking.
@@ -177,7 +193,7 @@ A shared link spends the owner's credits, so visitors have limits. When one is r
 | `RUPEES_PER_DAY` | 20 | Sarvam credits a day, for everybody together |
 | `CALLS_AT_ONCE` | 3 | Calls at the same time |
 
-Each address can also sort 10 voice notes a day, which count towards `RUPEES_PER_DAY`. A voice note costs ₹0.50 a minute.
+Each address can also sort 10 voice notes and 5 photos a day, which count towards `RUPEES_PER_DAY`. A photo costs about ₹0.50. A voice note costs ₹0.50 a minute.
 
 Days change at midnight in India. On your own computer, at `localhost`, calls can last 45 minutes and are
 not counted. The counts are kept in memory, so restarting the app clears them. People who share an
@@ -278,6 +294,7 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | Product | Used for | Code |
 |---|---|---|
 | Sarvam Prism | Deciding whether to speak, checking notes and drafts, noticing feedback | `src/decide.ts`, `src/watch.ts`, `src/memory.ts`, `src/habits.ts`, `src/prepare.ts` |
+| Sarvam Document AI | Reading a photo of a letter or notes | `readPage` in `src/sarvam.ts`, `src/paper.ts` |
 | Sarvam Dictate | Turning a voice note into a list of tasks | `dictate` in `src/sarvam.ts`, `src/plan.ts` |
 | Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
 | Sarvam 105B | Choosing what to say, writing notes, drafts and plans | `chat` in `src/sarvam.ts` |

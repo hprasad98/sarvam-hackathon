@@ -25,6 +25,7 @@
     "test:notice": "node --env-file=.env quiet-test/notice.ts real",
     "test:notice:kannada": "node --env-file=.env quiet-test/notice.ts realKannada",
     "test:kannada": "node --env-file=.env quiet-test/run.mjs realKannada",
+    "test:paper": "node --env-file=.env quiet-test/paper.ts",
     "test:plan": "node --env-file=.env quiet-test/plan.ts",
     "test:plan:kannada": "node --env-file=.env quiet-test/plan.ts kn"
   },

@@ -46,7 +46,11 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #say { display: flex; gap: 12px; }
 #say input, #counting { flex: 1; min-width: 0; }
 #counting { padding: 14px; border: 3px solid var(--black); border-radius: 12px; background: var(--black); color: #fff; font-size: 20px; font-weight: 700; }
-#mic { width: 64px; flex: none; padding: 0; }
+#mic, #snap { width: 64px; flex: none; padding: 0; }
+@media (max-width: 480px) { #say { gap: 8px; } #mic, #snap { width: 54px; } #approve .buttons button:not(#drop) { padding-inline: 11px; } }
+#photo-note { padding: 14px; border: 3px solid var(--black); border-radius: 12px; }
+#photo-note p { margin: 0 0 12px; }
+#heard .due { margin: 6px 0 0 40px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 #said { margin: 0; font-weight: 600; }
 #said:empty { display: none; }
 /* While listening there is only the recording. */
@@ -172,15 +176,15 @@ summary.button { display: flex; }
 #bridge .spot svg { display: block; }
 #bridge .walker { overflow: visible; }
 #bridge .spot .walker { position: absolute; bottom: calc(100% - 64px); left: 0; z-index: 1; width: 100%; height: 64px; pointer-events: none; }
-#bridge :is(.stone, .gap) { display: grid; place-items: center; height: 92px; padding: 8px 0; text-align: center; border-radius: 38% 30% 26% 34% / 40% 36% 28% 30%; }
+#bridge :is(.stone, .gap) { display: grid; place-items: center; min-height: 92px; padding: 8px 0; text-align: center; border-radius: 38% 30% 26% 34% / 37px 33px 26px 28px; }
 #bridge .stone { background: var(--black); color: #fff; border: 3px solid var(--black); }
-#bridge .stone.new { border-color: #fff; border-radius: 28% 40% 32% 24% / 32% 42% 26% 34%; }
+#bridge .stone.new { border-color: #fff; border-radius: 28% 40% 32% 24% / 29px 39px 24px 31px; }
 #bridge .gap { border: 3px dashed var(--black); }
 #bridge .bank { height: 92px; background: #ffb089; border: 3px solid var(--black); border-radius: 0 44% 20% 0 / 0 36% 20% 0; }
 #bridge .pebble { width: 44px; height: 30px; margin: 62px auto 0; background: var(--black); border: 3px solid #fff; border-radius: 48% 52% 40% 60% / 60% 55% 45% 40%; }
-#bridge .name, #bridge .step { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; width: 100%; padding-inline: 7px; }
+#bridge .name, #bridge .step { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 7; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; width: calc(100% - 6px); }
 #bridge .name { font-size: 14px; font-weight: 800; line-height: 1.4; }
-#bridge .step { -webkit-line-clamp: 3; font-size: 13px; font-weight: 500; line-height: 1.4; }
+#bridge .step { font-size: 13px; font-weight: 500; line-height: 1.4; }
 #bridge .splash { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; pointer-events: none; }
 #bridge .spot .splash { position: absolute; bottom: -18px; left: -14%; width: 128%; z-index: 1; }
 #bridge .water { display: block; grid-column: 1 / -1; width: 100%; height: 14px; margin-top: 4px; }
@@ -236,6 +240,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
   <symbol id="i-hang-up" viewBox="0 0 24 24"><path transform="rotate(135 12 12)" d="M6.6 3.5 9.4 4l1.2 4-2 1.7a12 12 0 0 0 5.700 5.700l1.700-2 4 1.200.5 2.800c.1 1.400-1 2.600-2.400 2.600C10.500 20 4 13.500 4 5.900 4 4.500 5.200 3.400 6.600 3.500Z"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
   <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3Z"/><circle cx="12" cy="13" r="3.500"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
   <symbol id="i-mic-off" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
@@ -260,6 +265,12 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
         <input id="task" aria-label="The task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
         <div id="counting" role="timer" hidden></div>
         <button id="mic" class="plain" type="button" aria-label="Say it instead" title="Say it instead" hidden><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
+        <button id="snap" class="plain" type="button" aria-label="Take a photo of a letter or your notes" title="Take a photo of a letter or your notes" aria-expanded="false" aria-controls="photo-note" hidden><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></button>
+        <input id="photo" type="file" accept="image/*" form="none" hidden>
+      </div>
+      <div id="photo-note" hidden>
+        <p>Sarvam AI reads the photo and may keep it for up to 45 days. Don't send IDs, passwords, medical papers or confidential notes.</p>
+        <button id="take" type="button">Take a photo</button>
       </div>
       <p id="live" lang=""></p>
       <p id="said" role="status"></p>
@@ -293,6 +304,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <p><strong>On a call:</strong> speech near your microphone is sent to Sarvam AI to be understood.</p>
       <p><strong>After it:</strong> a short note and what I learned about you stay in this browser. The next call sends Sarvam the note, and up to two things you finished, so Jambavan can remind you. You can change or delete both.</p>
       <p><strong>A voice note:</strong> its recording goes to Sarvam AI to become a list. We don't keep it, and the list stays in this browser.</p>
+      <p><strong>A photo of a page:</strong> it goes to Sarvam AI to be read, and they may keep it for up to 45 days. We don't keep it, and the list stays in this browser.</p>
       <p><strong>When I call you later:</strong> our server sends the task, and what's left of it, to Sarvam AI to get a first step ready. It keeps the task, that step, the time and your notification address until the ringing is over. I ring up to 3 times.</p>
       <p>Headphones work best.</p>
     </details>

@@ -119,6 +119,11 @@ getting you unstuck.
 - **Spend little.** The cheaper voice model everywhere, and the paid live tests once before a commit, not after each edit.
 - **Voice notes go to Dictate live (26 December),** so the words show while the person speaks, for up to a minute. It costs the
   same as sending a clip. Speech recognition in the browser was left out: running it on the device works in few browsers.
+- **A photo of a letter or notes (26 December):** letters are what people avoid most, and meeting notes hide their jobs.
+  Document AI reads the page and 105B lists the jobs. Its own Extract was slower, vaguer and ignored the language asked for.
+  The code, not the model, drops other people's jobs and any date or amount that isn't on the page. If the list comes back
+  empty, without a first step or in the wrong language, it asks again, up to three times.
+  Left for later: photos during a call, several pages at once, and booking a call from the due date.
 - **App icon (26 December):** Jambavan's face, black on orange, the same bear as on the call. The owner chose it from three.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 

@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id);
 const SECONDS = 60;
 let page; // what app.js lends us: { start, showNotes, busy }
 let turn = 0; // goes up to drop whatever is still on its way
+let again; // what "Say it again" does: another voice note, or another photo
 let recording; // { stream, context, socket, clock }: from the tap until the list is back
 
 const say = (text = "") => ($("said").textContent = text);
@@ -23,6 +24,8 @@ function state(name) {
   if (name === "idle") $("live").textContent = "";
   $("counting").hidden = name === "idle";
   $("mic").disabled = name === "sorting";
+  $("snap").hidden = listening;
+  $("snap").disabled = name === "sorting";
   $("mic").querySelector("use").setAttribute("href", listening ? "#i-stop" : "#i-mic");
   $("mic").setAttribute("aria-label", listening ? t("Stop") : t("Say it instead"));
   $("mic").title = listening ? t("Stop") : t("Say it instead");
@@ -71,6 +74,22 @@ async function record() {
   if (now !== turn) return release(mine);
   recording = mine;
   listen(mine, now);
+}
+
+/** For anything else that becomes a list, like a photo. Shows `text` while it works. A newer note, a call or a ring drops it. */
+export function begin(text) {
+  cancelRecording();
+  const now = turn;
+  view("form");
+  say();
+  state("sorting");
+  $("counting").textContent = text;
+  return (problem, tasks, retry) => {
+    if (now !== turn) return;
+    state("idle");
+    say(problem);
+    if (tasks) approve(tasks, retry);
+  };
 }
 
 /** Sends the sound as it is spoken, and shows the words that come back. */
@@ -136,8 +155,9 @@ function remove(label, action) {
   return button;
 }
 
-function row({ task, steps }) {
+function row({ task, steps, by, amount }) {
   const item = document.createElement("li");
+  item.due = [by && `${t("Due")}: ${by}`, amount].filter(Boolean).join(" · ");
   const line = Object.assign(document.createElement("div"), { className: "row" });
   const tick = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
   const name = Object.assign(document.createElement("input"), { type: "text", value: task, maxLength: 120 });
@@ -163,11 +183,13 @@ function row({ task, steps }) {
     item.remove();
     ($("heard").querySelector("input") ?? $("say-again")).focus();
   }));
-  item.append(line, list);
+  item.append(line, ...(item.due ? [Object.assign(document.createElement("p"), { className: "due", textContent: item.due })] : []), list);
   return item;
 }
 
-function approve(tasks) {
+function approve(tasks, retry) {
+  again = retry?.go ?? record;
+  $("say-again").textContent = retry?.label ?? t("Say it again");
   $("heard").replaceChildren(...tasks.map(row));
   view("approve");
   $("looks-good").focus();
@@ -182,7 +204,7 @@ function close() {
 function keep() {
   const ticked = [...$("heard").children]
     .filter((item) => item.querySelector("[type=checkbox]").checked)
-    .map((item) => ({ task: item.querySelector("[type=text]").value.trim(), steps: [...item.querySelectorAll("li span")].map((step) => step.textContent) }))
+    .map((item) => ({ task: item.querySelector("[type=text]").value.trim(), steps: [...item.querySelectorAll("li span")].map((step) => step.textContent), due: item.due }))
     .filter(({ task }) => task);
   if (!ticked.length) return close();
   const added = addWaiting(ticked);
@@ -217,7 +239,7 @@ export function setUpPlan(lent) {
   });
   $("say-again").addEventListener("click", () => {
     close();
-    void record();
+    void again();
   });
   $("drop").addEventListener("click", close);
   $("not-now").addEventListener("click", () => {

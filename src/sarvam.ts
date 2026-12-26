@@ -15,6 +15,35 @@ async function post(path: string, body: unknown, key: string): Promise<Response>
   return response;
 }
 
+const PAGE_WAIT_MS = 25_000;
+
+/** Document AI: the words on one photographed page, printed or handwritten, in any of its languages. Sarvam keeps the photo for a while. */
+export async function readPage(photo: Buffer, { key, meter }: Account): Promise<string> {
+  const headers = { "api-subscription-key": key };
+  const send = async (path: string, init: RequestInit = {}): Promise<unknown> => {
+    const response = await fetch(`${API}/doc-ai/v1/job/${path}`, { ...init, headers, signal: AbortSignal.timeout(15_000) });
+    // Never the answer itself, because it could hold words from the page.
+    if (!response.ok) throw new Error(`Sarvam Document AI returned ${response.status}`);
+    return response.json();
+  };
+  const form = new FormData();
+  form.set("file", new Blob([new Uint8Array(photo)], { type: "image/jpeg" }), "page.jpg");
+  form.set("content_type", "mixed");
+  form.set("output_format", "md");
+  const { job_id: job } = (await send("parse", { method: "POST", body: form })) as { job_id: string };
+  meter?.readPage();
+  const until = Date.now() + PAGE_WAIT_MS;
+  for (;;) {
+    await new Promise((resolve) => setTimeout(resolve, 700));
+    const { status } = (await send(`${job}/status`)) as { status: string };
+    if (status === "completed" || status === "partially_completed") break;
+    if (status === "failed" || status === "rejected") throw new Error(`Sarvam Document AI: ${status}`);
+    if (Date.now() > until) throw new Error("Sarvam Document AI took too long");
+  }
+  const { documents } = (await send(`${job}/results`)) as { documents?: { pages?: { blocks?: { text?: string }[] }[] }[] };
+  return (documents ?? []).flatMap((one) => one.pages ?? []).flatMap((page) => page.blocks ?? []).map((block) => block.text ?? "").join("\n");
+}
+
 /** Sarvam Prism: typed questions in, probabilities out. */
 export async function ask<T>(state: string, questions: Record<string, unknown>, { key, meter }: Account): Promise<T> {
   const response = await post("/v2/systemone", { model: "sarvam-prism", state, questions }, key);

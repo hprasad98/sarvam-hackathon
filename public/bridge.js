@@ -5,6 +5,7 @@ import { t } from "./words.js";
 const KEY = "stay-on-the-line.bridge";
 const NAMES = "stay-on-the-line.bridge.names";
 const LONG = 7;
+const SMALLEST = 11; // text on a stone, in px
 const PLACES = ["temple", "grove", "mountain"];
 const LAND = 450; // when the stone meets the water, in ms. The drop in index.html takes as long.
 const SVG = "http://www.w3.org/2000/svg";
@@ -282,9 +283,20 @@ function shore(where) {
   return svg;
 }
 
-/** Shows what was just laid. `next` is the unfinished task to offer: { task, step, go }. */
+/** Makes the words a little smaller when one of them is too wide for its stone, so it isn't broken in two. */
+function fit(words) {
+  const text = document.createRange();
+  text.selectNodeContents(words);
+  const tooWide = () => text.getBoundingClientRect().width > words.getBoundingClientRect().width;
+  words.style.overflowWrap = "normal";
+  for (let size = parseFloat(getComputedStyle(words).fontSize); tooWide() && size > SMALLEST; size--) words.style.fontSize = `${size - 1}px`;
+  words.style.overflowWrap = ""; // a word still too wide may break
+}
+
+/** Shows what was just laid. The box must be on screen, so the names can be measured. `next` is the unfinished task to offer: { task, step, go }. */
 export function drawBridge(box, all, { task, next }) {
   const where = place(all);
   box.className = where ? "arrived" : "close";
   box.replaceChildren(...(where ? [shore(where), ...(next ? [onward(next)] : [])] : [...closeUp(all, task, next), water()]));
+  for (const words of box.querySelectorAll(".name, .step")) fit(words);
 }

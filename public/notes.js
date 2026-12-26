@@ -29,14 +29,14 @@ export function remember(note) {
   save([{ id: `${Date.now()}`, ...note }, ...others]);
 }
 
-/** Tasks from a voice note, waiting to be started. The first one goes on top. */
+/** Tasks from a voice note or a photo, waiting to be started. The first one goes on top. */
 export function addWaiting(tasks) {
   const saved = notes();
   const added = [];
-  for (const { task, steps } of tasks) {
+  for (const { task, steps, due } of tasks) {
     if (added.some((note) => same(note.task) === same(task))) continue;
     const old = saved.find((note) => !note.finished && same(note.task) === same(task));
-    added.push({ id: `${Date.now()}-${added.length}`, task, done: old?.done ?? "", next: old?.next ?? "", finished: false, steps });
+    added.push({ id: `${Date.now()}-${added.length}`, task, done: old?.done ?? "", next: old?.next ?? "", finished: false, steps, ...(due && { due }) });
   }
   save([...added, ...saved.filter((old) => !added.some((note) => same(note.task) === same(old.task)))]);
   return added;

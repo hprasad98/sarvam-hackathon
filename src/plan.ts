@@ -1,8 +1,11 @@
-// Turns a voice note into a short list of tasks. Nothing here is saved, and nothing starts before the person approves.
+// Turns a voice note, or the words on a page, into a short list of tasks. Nothing here is saved, and nothing starts before the person approves.
 
 export interface Task {
   task: string;
   steps: string[];
+  /** Only from a page, and only when printed on it. */
+  by?: string;
+  amount?: string;
 }
 
 const MOST_TASKS = 6;
@@ -45,21 +48,27 @@ const list = (value: unknown, name: string): unknown[] => {
   return Array.isArray(found) ? found : [];
 };
 
-/** A strict check of the model's answer. Anything odd is left out. */
-export function toTasks(value: unknown): Task[] {
+/** The same letters and digits in the same order, so "₹1,850" matches "Rs 1,850" by its number. */
+const plain = (text: string): string => ` ${(text.normalize("NFKC").toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []).join(" ")} `;
+
+/** A strict check of the model's answer. Anything odd is left out. With a `page`, so are finished jobs, other people's, and anything that isn't on it. */
+export function toTasks(value: unknown, page?: string): Task[] {
+  const printed = (text: string): boolean => page !== undefined && plain(text).trim() !== "" && plain(page).includes(plain(text));
   const tasks: Task[] = [];
   const seen = new Set<string>();
   /** Tasks whose steps are the person's own words. Those are never shortened. */
   const own = new Set<Task>();
   for (const item of list(parse(value), "tasks")) {
-    const task = tidy((item as { task?: unknown } | null)?.task, 120);
+    const raw = (item ?? {}) as { task?: unknown; line?: unknown; mine?: unknown; done?: unknown; by?: unknown; amount?: unknown; step?: unknown };
+    if (page !== undefined && (raw.mine !== true || raw.done === true || !printed(tidy(raw.line, 400)))) continue;
+    const task = tidy(raw.task, 120);
     const name = words(task);
     if (!name || seen.has(name)) continue;
     seen.add(name);
     const steps: string[] = [];
     const taken = new Set<string>();
     const parts = list(item, "parts");
-    for (const one of parts.length ? parts : list(item, "steps")) {
+    for (const one of parts.length ? parts : page === undefined ? list(item, "steps") : [raw.step]) {
       const step = tidy(one, 140);
       const said = words(step);
       // "Call the bank about my card" only says "call the bank" again.
@@ -69,11 +78,15 @@ export function toTasks(value: unknown): Task[] {
       taken.add(said);
       steps.push(step);
     }
-    const kept = { task, steps: steps.slice(0, MOST_STEPS) };
+    const kept: Task = { task, steps: steps.slice(0, MOST_STEPS) };
+    const by = tidy(raw.by, 60);
+    const amount = tidy(raw.amount, 40);
+    if (printed(by)) kept.by = by;
+    if (/\p{N}/u.test(amount) && printed(amount)) kept.amount = amount;
     if (parts.length) own.add(kept);
     tasks.push(kept);
     if (tasks.length === MOST_TASKS) break;
   }
   // With several tasks, one first step each keeps the list short enough to check.
-  return tasks.length > 1 ? tasks.map((one) => (own.has(one) ? one : { task: one.task, steps: one.steps.slice(0, 1) })) : tasks;
+  return tasks.length > 1 ? tasks.map((one) => (own.has(one) ? one : { ...one, steps: one.steps.slice(0, 1) })) : tasks;
 }

@@ -7,6 +7,7 @@ const PRICE = {
   chatCached: 0.25 / 1e6,
   chatOut: 25 / 1e6,
   prismIn: 4 / 1e6,
+  page: 0.5,
 };
 const BYTES_PER_MINUTE = 16_000 * 2 * 60;
 
@@ -14,6 +15,7 @@ export class Meter {
   listening = 0;
   speaking = 0;
   thinking = 0;
+  reading = 0;
 
   heard(bytes: number): void {
     this.listening += (bytes / BYTES_PER_MINUTE) * PRICE.listenMinute;
@@ -31,8 +33,12 @@ export class Meter {
   decided(input: number): void {
     this.thinking += input * PRICE.prismIn;
   }
+  /** One page read by Document AI. */
+  readPage(): void {
+    this.reading += PRICE.page;
+  }
   get total(): number {
-    return this.listening + this.speaking + this.thinking;
+    return this.listening + this.speaking + this.thinking + this.reading;
   }
 }
 

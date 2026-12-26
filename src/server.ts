@@ -1,6 +1,6 @@
 // Serves the page and connects each browser to one call. The Sarvam key never leaves this process.
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage } from "node:http";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Bookings, openFile } from "./booked.ts";
@@ -13,6 +13,7 @@ import { fixedLines, languages, toLanguage, type Language } from "./language.ts"
 import { toBooked, whenToCall, type Booked } from "./later.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
 import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
+import { readPaper, readPhoto } from "./paper.ts";
 import { rules, toTasks } from "./plan.ts";
 import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
 import { loadKeys, readJson, RingTest, sender, toAddress } from "./ring.ts";
@@ -56,6 +57,7 @@ const files: Record<string, [string, string]> = {
   "/bridge.js": ["bridge.js", "text/javascript; charset=utf-8"],
   "/booking.js": ["booking.js", "text/javascript; charset=utf-8"],
   "/plan.js": ["plan.js", "text/javascript; charset=utf-8"],
+  "/paper.js": ["paper.js", "text/javascript; charset=utf-8"],
   "/push.js": ["push.js", "text/javascript; charset=utf-8"],
   "/bear.png": ["bear.png", "image/png"],
   "/icon.svg": ["icon.svg", "image/svg+xml"],
@@ -92,8 +94,23 @@ function book(path: string, asked: Record<string, unknown>, person: string | und
   return shown ? [200, shown] : [404, {}];
 }
 
+/** A photo of a letter or notes in, a list of tasks out. Nothing is saved or logged. */
+async function paper(request: IncomingMessage, language: Language): Promise<[number, object]> {
+  const photo = await readPhoto(request).catch(() => undefined);
+  if (!photo) return [400, {}];
+  const meter = new Meter();
+  const person = caller(request, onRailway);
+  if (person !== undefined && !limits.photo(person, meter)) return [429, {}];
+  try {
+    return [200, { tasks: await readPaper(photo, language.code, { key, meter }) }];
+  } catch (error) {
+    console.error("Could not read a page:", error instanceof Error ? error.message.slice(0, 80) : "unknown");
+    return [502, {}];
+  }
+}
+
 const server = createServer(async (request, response) => {
-  const { pathname } = new URL(request.url ?? "/", "http://localhost");
+  const { pathname, searchParams } = new URL(request.url ?? "/", "http://localhost");
   if (pathname === "/limits") {
     const shown = caller(request, onRailway) === undefined ? {} : { callMinutes, callsPerPerson };
     return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(shown));
@@ -111,6 +128,11 @@ const server = createServer(async (request, response) => {
     const address = toAddress(asked);
     if (!address) return void response.writeHead(400).end();
     return void response.writeHead(ringTest.start(caller(request, onRailway) ?? "owner", address) ? 204 : 429).end();
+  }
+  if (pathname === "/paper") {
+    if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
+    const [status, answer] = await paper(request, toLanguage(searchParams.get("language")));
+    return void response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(answer));
   }
   if (dev && pathname === "/dev") return dev.connect(response);
   const file = files[pathname];

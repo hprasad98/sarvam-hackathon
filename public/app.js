@@ -1,5 +1,6 @@
 import { bear, clearBridge, drawBridge, land, lay, listen, praise, quiet, stepFor, unname } from "./bridge.js";
 import { bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
+import { setUpPaper } from "./paper.js";
 import { cancelRecording, setUpPlan } from "./plan.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
 import { LANGUAGES, choose, language, t, translatePage } from "./words.js";
@@ -197,6 +198,7 @@ function showNotes() {
       title.textContent = note.task;
       const lines = [
         note.finished ? t("All done.") : "",
+        !note.finished && note.due,
         isWaiting(note) && note.steps?.[0],
         note.done && `${t("Finished")}: ${note.done}`,
         !note.finished && note.next && `${t("Stopped at")}: ${note.next}`,
@@ -229,8 +231,8 @@ async function start(task, note = forTask(task), prepared) {
   cancelRecording();
   // He hasn't seen them work on it, so it goes as a plan and not as where they stopped.
   if (isWaiting(note)) {
-    const { steps = [] } = note;
-    if (steps.length) prepared ??= { kind: "hands", first: steps[0], smaller: steps[1] ?? steps[0], lines: steps };
+    const { steps = [], due } = note;
+    if (steps.length) prepared ??= { kind: "hands", first: steps[0], smaller: steps[1] ?? steps[0], lines: due ? [due, ...steps] : steps };
     note = undefined;
   }
   $("go").disabled = true;
@@ -470,6 +472,7 @@ $("language").addEventListener("change", (event) => {
 });
 setUpBooking({ start, show, problem, busy: () => Boolean(call) });
 setUpPlan({ start, showNotes, busy: () => Boolean(call) || $("go").disabled });
+setUpPaper(() => Boolean(call) || $("go").disabled);
 $("later").addEventListener("click", () => {
   if ($("task").reportValidity() && $("when").reportValidity()) void bookCall({ task: $("task").value.trim(), at: next($("when").value), language: $("language").value });
 });
