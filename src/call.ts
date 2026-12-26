@@ -76,6 +76,8 @@ export class Call {
   #feedback: Feedback | undefined;
   #note: Note | undefined;
   #prepared: Prepared | undefined;
+  /** Each is mentioned once at most. */
+  #wins: string[];
   #now: () => number;
 
   constructor(
@@ -87,9 +89,10 @@ export class Call {
       now = Date.now,
       note,
       prepared,
+      wins = [],
       minuteMs = 60_000,
       language = languages.en,
-    }: { language?: Language; habits?: Habits; now?: () => number; note?: Note | undefined; prepared?: Prepared | undefined; minuteMs?: number } = {},
+    }: { language?: Language; habits?: Habits; now?: () => number; note?: Note | undefined; prepared?: Prepared | undefined; wins?: string[]; minuteMs?: number } = {},
   ) {
     this.#task = task;
     this.#services = services;
@@ -101,6 +104,7 @@ export class Call {
     this.#now = now;
     this.#note = note;
     this.#prepared = prepared;
+    this.#wins = [...wins];
     this.#started = now();
   }
 
@@ -117,7 +121,8 @@ export class Call {
     this.#asked = this.#opening;
     const { stuckAt } = this.#habits;
     if (stuckAt) this.#patternTimer = setTimeout(() => this.#checkPattern(), (stuckAt - 1) * this.#minuteMs);
-    await this.#answer();
+    // A note already reminds them of last time.
+    await this.#answer(this.#note ? undefined : this.#wins.shift());
   }
 
   partial(text: string): void {
@@ -174,7 +179,7 @@ export class Call {
           this.#checkedAt = -Infinity;
         }
         if (feedback) await this.#say(this.#language.promise(this.#usualCheckIn, this.#habits.checkIn, feedback));
-        else await this.#answer();
+        else await this.#answer(about === "stuck" ? this.#wins.shift() : undefined);
       }
       if (action === "finish") {
         this.#askedDone = true; // never hang up without asking
@@ -287,13 +292,13 @@ export class Call {
     }
   }
 
-  async #answer(): Promise<void> {
+  async #answer(win?: string): Promise<void> {
     const turn = ++this.#turn;
     const system = this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines });
-    const text = await this.#services.chat(system, [
-      { role: "user", content: this.#opening || `I'm doing this: ${this.#task}.` },
-      ...this.#lines.slice(-12),
-    ]);
+    const lines: Line[] = [{ role: "user", content: this.#opening || `I'm doing this: ${this.#task}.` }, ...this.#lines.slice(-12)];
+    const last = lines.pop();
+    if (last) lines.push(win ? { ...last, content: last.content + this.#language.remind(win) } : last);
+    const text = await this.#services.chat(system, lines);
     if (turn === this.#turn) await this.#say(this.#language.tidy(text));
   }
 

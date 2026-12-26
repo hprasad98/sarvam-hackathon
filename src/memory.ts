@@ -50,6 +50,9 @@ export function toNote(value: unknown): Note | undefined {
   return note.done || note.next ? note : undefined;
 }
 
+/** Things the person really finished, from the browser's notes. At most two, so nobody gets a speech. */
+export const toWins = (value: unknown): string[] => (Array.isArray(value) ? value : []).slice(0, 2).map(clean).filter(Boolean);
+
 /** The rest of a "Done:" or "Next:" line. Stays on that line, and keeps letters of any language. */
 const labelled = (text: string, label: string): string | undefined =>
   new RegExp(`^[^\\p{L}\\n]*${label}[^\\p{L}\\n]*?:[^\\p{L}\\p{N}\\n]*(.*)$`, "imu").exec(text)?.[1];

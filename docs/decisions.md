@@ -55,10 +55,14 @@ getting you unstuck.
   says so before the call. Calls at `localhost` are not counted.
 - **Hosted on Railway,** on the free trial: no card needed, it stays awake, and it runs in Singapore. Render is the
   fallback, but it sleeps after 15 quiet minutes and takes about a minute to wake.
+- **Jambavan is the voice on the call (26 December).** He replaces Tara. In the story he reminds Hanuman of his strength, so
+  he reminds people of something they really finished: at the start, and once when stuck. Never more, so it doesn't become
+  nagging. The code picks the reminder and the model only words it. His voice is slower and deeper.
+- **Ringing works on a locked phone.** On 26 December all 5 test rings arrived on one phone. The target was 4.
 - **Packed with Docker (26 December),** so it runs the same on Railway, on another host or on a laptop. Booked rings and
   ring keys live on a small Railway volume, so an update doesn't lose them.
 - **It will ring people (26 December, being built).** You say when to start, and it calls through a phone
-  notification. A real phone call needs a paid service. First we test whether rings reach a locked phone.
+  notification. A real phone call needs a paid service.
 - **The squirrel prepares the task before the ring (built 26 December):** a draft, an outline or a short plan, plus
   two small steps. The person decides, finishes and sends. This replaces "it never does the task".
 - **Blanks instead of guesses.** It knows only the task, so it writes `___` for the rest. Prism scores each draft, and

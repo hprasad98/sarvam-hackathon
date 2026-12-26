@@ -33,7 +33,7 @@ test("uses English unless Kannada is asked for", () => {
 });
 
 test("answers to its name and to hello in Kannada", async () => {
-  for (const text of ["ತಾರಾ, ಒಂದು ಮಾತು", "ಹಲೋ", "ಹಲೋ, ಇದ್ದೀಯಾ?", "hello"]) assert.equal((await hears(text)).length, 1, text);
+  for (const text of ["ಜಾಂಬವಂತ, ಒಂದು ಮಾತು", "ಜಾಂಬವ?", "ಹಲೋ", "ಹಲೋ, ಇದ್ದೀಯಾ?", "hello"]) assert.equal((await hears(text)).length, 1, text);
 });
 
 test("does not mistake parts of Kannada words for its name", async () => {

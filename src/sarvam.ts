@@ -48,10 +48,13 @@ export async function chat(system: string, lines: Line[], { key, meter }: Accoun
 export interface Voice {
   code: string;
   voice: string;
+  /** Both are left at the usual value when missing. */
+  pace?: number;
+  pitch?: number;
 }
 
 /** Bulbul: text to audio. */
-export async function speak(text: string, { code, voice }: Voice, { key, meter }: Account, codec: "mp3" | "linear16" = "mp3"): Promise<Buffer> {
+export async function speak(text: string, { code, voice, pace, pitch }: Voice, { key, meter }: Account, codec: "mp3" | "linear16" = "mp3"): Promise<Buffer> {
   const response = await post(
     "/text-to-speech/stream",
     {
@@ -59,6 +62,8 @@ export async function speak(text: string, { code, voice }: Voice, { key, meter }
       language_code: code,
       model: "bulbul:v4-flash",
       speaker: voice,
+      pace,
+      pitch,
       output_audio_codec: codec,
       speech_sample_rate: codec === "linear16" ? 16000 : 24000,
     },

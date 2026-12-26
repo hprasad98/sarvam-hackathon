@@ -11,7 +11,7 @@ import { confirmsDone, decide } from "./decide.ts";
 import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
-import { saidDone, toNote, writeNote, type Note } from "./memory.ts";
+import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
 import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
 import { loadKeys, readJson, RingTest, sender, toAddress } from "./ring.ts";
 import { chat, listen, speak } from "./sarvam.ts";
@@ -151,7 +151,7 @@ sockets.on("connection", (socket, request) => {
       socket.send(JSON.stringify({ type: "refused", message: REFUSED[refusal] }));
       return socket.close();
     }
-    run(socket, meter, person !== undefined, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language), toPrepared(message.prepared));
+    run(socket, meter, person !== undefined, task, toNote(message.note), toHabits(message.habits), toLanguage(message.language), toPrepared(message.prepared), toWins(message.wins));
   });
   socket.on("close", () => clearTimeout(giveUp));
 });
@@ -165,7 +165,7 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, note: Note | undefined, habits: Habits, language: Language, prepared: Prepared | undefined): void {
+function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, note: Note | undefined, habits: Habits, language: Language, prepared: Prepared | undefined, wins: string[]): void {
   const startedAt = Date.now();
   const account = { key, meter };
   let paused = false;
@@ -192,7 +192,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
         if (socket.readyState === socket.OPEN) socket.send(sound);
       },
     },
-    { note, habits, language, prepared },
+    { note, habits, language, prepared, wins },
   );
   const ears = listen(
     {

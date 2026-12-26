@@ -50,7 +50,7 @@ test("stays quiet when unsure", async () => {
 
 test("always answers to its name", async () => {
   const { call, said } = setup("quiet");
-  await call.heard("Tara, how long has it been?");
+  await call.heard("Jambavan, how long has it been?");
   assert.equal(said().length, 1);
   await call.end();
 });
@@ -167,4 +167,49 @@ test("a failed service is reported and the call survives", async () => {
 test("isEcho", () => {
   assert.equal(isEcho("the cups", "Start with the cups."), true);
   assert.equal(isEcho("I'm stuck", "Start with the cups."), false);
+});
+
+test("reminds of each earlier win once: at the start, then when stuck", async () => {
+  const systems: string[] = [];
+  const call = new Call(
+    "clean my desk",
+    {
+      decide: async () => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 } }),
+      confirmsDone: async () => true,
+      chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), "Start with the cups."),
+      speak: async () => Buffer.from("sound"),
+      writeNote: async () => undefined,
+      whatAbout: async (heard) => ({ about: heard.includes("stuck") ? "stuck" : "other", switched: false }),
+      nameTask: async () => "",
+    },
+    { send: () => {}, audio: () => {} },
+    { wins: ["the tax papers", "the kitchen"] },
+  );
+  await call.begin();
+  await call.heard("okay, what next?");
+  await call.heard("I'm stuck");
+  await call.heard("I'm stuck again");
+  assert.deepEqual(systems.map((s) => [s.includes("the tax papers"), s.includes("the kitchen")]), [[true, false], [false, false], [false, true], [false, false]]);
+  await call.end();
+});
+
+test("starts from the note when there is one, and keeps the win for a hard moment", async () => {
+  const systems: string[] = [];
+  const again = new Call(
+    "clean my desk",
+    {
+      decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
+      confirmsDone: async () => true,
+      chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), "The cables are next."),
+      speak: async () => Buffer.from("sound"),
+      writeNote: async () => undefined,
+      whatAbout: async () => ({ about: "other", switched: false }),
+      nameTask: async () => "",
+    },
+    { send: () => {}, audio: () => {} },
+    { note: { done: "the drawer", next: "the cables" }, wins: ["the tax papers"] },
+  );
+  await again.begin();
+  assert.equal(systems[0]?.includes("the tax papers"), false);
+  await again.end();
 });

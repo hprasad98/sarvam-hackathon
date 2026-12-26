@@ -8,6 +8,7 @@ interface Notes {
   forTask(task: string): Saved | undefined;
   update(id: string, change: Partial<Saved>): void;
   forget(id: string): void;
+  wins(task: string, picked?: Saved): string[];
 }
 
 const store = new Map<string, string>();
@@ -46,4 +47,15 @@ test("notes can be edited and deleted", () => {
 test("survives damaged storage", () => {
   store.set("stay-on-the-line.notes", "{broken");
   assert.deepEqual(memory.notes(), []);
+});
+
+test("reminds of what was really finished: this task first, then the newest, never the note being picked up", () => {
+  memory.remember({ task: "clean my desk", done: "", next: "", finished: true });
+  memory.remember({ task: "pay the bill", done: "", next: "the receipt", finished: false });
+  memory.remember({ task: "write the report", done: "the summary", next: "the tables", finished: false });
+  memory.remember({ task: "fold the laundry", done: "", next: "", finished: true });
+  assert.deepEqual(memory.wins("Clean the desk"), ["clean my desk", "fold the laundry"]);
+  assert.deepEqual(memory.wins("write the report", { id: "x", task: "", done: "", next: "", finished: false }), ["the summary", "fold the laundry"]);
+  const picked = memory.forTask("write the report");
+  assert.deepEqual(memory.wins("write the report", picked), ["fold the laundry", "clean my desk"]);
 });

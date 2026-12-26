@@ -14,6 +14,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:quiet`, `npm run test:replies` | Test decisions against Sarvam, uses credits |
 | `npm run test:kannada` | The same decisions in Kannada, uses credits |
 | `npm run test:live:kannada` | The three calls in Kannada, uses credits |
+| `npm run test:jambavan`, `npm run test:jambavan:kannada` | Whether he reminds people only of true wins, uses credits. Read the output too |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | What the squirrel prepares, uses credits. Read the output, passing is not enough |
 | `npm run test:live` | Three calls against Sarvam, one from a note and one from prepared work, uses credits |
 
@@ -21,6 +22,7 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 `test:quiet`, `test:replies` and `test:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
 `src/sarvam.ts`, also run `test:live` and `test:live:kannada`.
 After changing `src/prepare.ts` or its instructions in `src/language.ts`, also run `test:prepare` and `test:prepare:kannada`.
+After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `test:jambavan` and `test:jambavan:kannada`.
 
 ## Where things are
 
@@ -50,7 +52,8 @@ After changing `src/prepare.ts` or its instructions in `src/language.ts`, also r
 - Do not save or log audio or what people say.
 - When unsure, the companion stays quiet. It may prepare a task (a draft, outline or plan), but the
   person decides, finishes and sends. Nothing it prepares may state facts the person did not give.
-- It never ends a call without asking first. Its name or a hello always gets an answer.
+- It never ends a call without asking first. Its name, Jambavan, or a hello always gets an answer.
+- It reminds people only of things their own notes say they finished. The code picks the reminder, never the model.
 - Write the expected answer for a test moment before running it. Tune only on the practice sets, and
   report misses honestly.
 - Use made-up examples only. No real conversations or personal details in tests or docs.

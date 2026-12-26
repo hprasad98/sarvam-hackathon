@@ -28,7 +28,7 @@ You need Node.js 22.18 or newer, a microphone and a
 
 While changing the code, run `npm run dev` instead. It restarts the server and refreshes the page when you save a file.
 
-Say "Tara" or "hello" and it always answers. It never hangs up without asking first.
+Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first.
 
 ## How a call works
 
@@ -59,8 +59,24 @@ The draft is on the screen during the call and after it, with a Copy button. It 
 to keep it. If Prism thinks a draft makes something up, you get only the first step. It never sends anything.
 
 The task goes to Sarvam AI to be prepared. The server keeps the task, what was prepared, the time, language and notification address in a small file until you answer or cancel, or
-the ringing is over. If you don't allow notifications, it rings only while the page is open. Ringing a locked phone
-has not been tested yet. `/ring` is a page for testing that.
+the ringing is over. If you don't allow notifications, it rings only while the page is open. On 26 December all 5
+test rings reached one locked phone. `/ring` is a page for testing yours.
+
+## Jambavan, the voice on the call
+
+In the Ramayana, the old bear Jambavan reminds Hanuman of a strength he had forgotten. Here he reminds you of something
+you really finished before: as a new task starts (a task you left halfway starts from its note instead), and once if you get
+stuck. Your browser picks up to two reminders from
+your notes, this same task first. If there is nothing true to say, he says nothing about it.
+
+On 14 made-up situations he had not seen, each tried at the start and at a hard moment, with and without a win:
+
+| | Right | Made-up wins |
+|---|---|---|
+| English | 31 of 32 | 0 |
+| Kannada | 24 of 24 | 0 |
+
+Prism did the scoring. Reading the Kannada replies found one it missed: a true reminder with an untrue detail added.
 
 ## Picking up where you stopped
 
@@ -188,6 +204,7 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | `npm run check` | Checks the TypeScript types | No |
 | `npm run test:quiet` | Runs the 30 moments | Yes |
 | `npm run test:replies` | Runs the 26 follow-up moments | Yes |
+| `npm run test:jambavan`, `npm run test:jambavan:kannada` | Checks that he reminds people only of true wins | Yes |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
 | `npm run test:live` | Makes three calls to Sarvam, one from a note and one from prepared work | Yes |
 

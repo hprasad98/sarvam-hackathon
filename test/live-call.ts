@@ -15,24 +15,26 @@ const PORT = kannada ? "3998" : "3999";
 const script: [string, string][] = kannada ? [
   ["ಇದು ಎಲ್ಲಿಂದ ಬಂತು?", "quiet"],
   ["ತುಂಬಾ ಪೇಪರ್ ಇದೆ, ಏನು ಮಾಡ್ಬೇಕು ಗೊತ್ತಾಗ್ತಿಲ್ಲ.", "speak"],
-  ["ತಾರಾ, ಎಷ್ಟು ಹೊತ್ತಾಯ್ತು?", "speak"],
+  ["ಜಾಂಬವಂತ, ಎಷ್ಟು ಹೊತ್ತಾಯ್ತು?", "speak"],
   ["ನೀನು ತುಂಬಾ ಸಲ ಚೆಕ್ ಮಾಡ್ತಿದ್ದೀಯಾ.", "speak"],
   ["ಡೆಸ್ಕ್ ಪೂರ್ತಿ ಕ್ಲೀನ್ ಆಯ್ತು, ಮುಗೀತು.", "finish"],
   ["ಹೌದು, ಮುಗೀತು.", "finish"],
 ] : [
   ["Where did this even come from?", "quiet"],
   ["I'm stuck. There is just too much paper.", "speak"],
-  ["Tara, how long have I been doing this?", "speak"],
+  ["Jambavan, how long have I been doing this?", "speak"],
   ["You're checking on me too much.", "speak"],
   ["That's it, the whole desk is clean.", "finish"],
   ["Yes, we are done.", "finish"],
 ];
+/** The made-up speaker sounds different from Jambavan. */
+const speaker = { code: language.code, voice: kannada ? "chaitra_kn_conversation" : "simran_en_customer" };
 /** Keeps the made-up speaker's lines on disk, so repeat runs don't pay for them again. */
 async function voiceOf(line: string): Promise<Buffer> {
-  const file = `.cache/${createHash("sha256").update(language.voice + line).digest("hex").slice(0, 16)}.pcm`;
+  const file = `.cache/${createHash("sha256").update(speaker.voice + line).digest("hex").slice(0, 16)}.pcm`;
   const kept = await readFile(file).catch(() => undefined);
   if (kept) return kept;
-  const sound = await speak(line, language, { key }, "linear16");
+  const sound = await speak(line, speaker, { key }, "linear16");
   await mkdir(".cache", { recursive: true });
   await writeFile(file, sound);
   return sound;
@@ -109,15 +111,15 @@ async function preparedCall(): Promise<boolean> {
   const first = kannada ? "ಒಂದು ಕಪ್ ಸಿಂಕ್‌ನಲ್ಲಿ ಇಡು" : "Put one cup in the sink";
   const said = await new Promise<string>((resolve, reject) => {
     setTimeout(() => resolve(""), 12_000);
-    line.once("error", reject).once("open", () => line.send(JSON.stringify({ type: "start", task: "do the dishes", language: kannada ? "kn" : "en", prepared: { kind: "hands", first, smaller: "Touch the tap", lines: ["Fill the sink", "Wash the cups", "Wash the plates"] } })));
+    line.once("error", reject).once("open", () => line.send(JSON.stringify({ type: "start", task: "do the dishes", language: kannada ? "kn" : "en", prepared: { kind: "hands", first, smaller: "Touch the tap", lines: ["Fill the sink", "Wash the cups", "Wash the plates"] }, wins: [kannada ? "ಬಟ್ಟೆ ಮಡಚೋದು" : "fold the laundry"] })));
     line.on("message", (data, isBinary) => {
       const message = isBinary ? undefined : (JSON.parse(data.toString()) as ToBrowser);
       if (message?.type === "say") resolve(message.text);
     });
   });
   line.close();
-  const right = /\bcup|ಕಪ್/i.test(said);
-  console.log(`${right ? "ok  " : "MISS"} prepared call opened with: ${said}`);
+  const right = /\bcup|ಕಪ್/i.test(said) && /laundry|fold|ಬಟ್ಟೆ/i.test(said);
+  console.log(`${right ? "ok  " : "MISS"} call opened with a true win and the prepared step: ${said}`);
   return Boolean(made) && right;
 }
 

@@ -1,6 +1,6 @@
 import { bookingFor, setUpBooking } from "./booking.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
-import { forTask, forget, forgetAll, notes, remember, update } from "./notes.js";
+import { forTask, forget, forgetAll, notes, remember, update, wins } from "./notes.js";
 
 const $ = (id) => document.getElementById(id);
 const player = new Audio();
@@ -19,7 +19,7 @@ const problem = (text) => {
   $("problem").textContent = text;
   $("problem").hidden = !text;
 };
-const resting = () => status("Quiet", "I'm here. Get on with it.");
+const resting = () => status("Quiet", "I'm here. Say \"Jambavan\" if you need me.");
 
 function log(message) {
   const row = document.createElement("li");
@@ -201,7 +201,7 @@ async function start(task, note = forTask(task), prepared) {
   };
   mine.context.createMediaStreamSource(mine.stream).connect(mic);
 
-  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value, prepared }));
+  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value, prepared, wins: wins(task, note) }));
   mine.socket.onmessage = ({ data }) => receive(data);
   mine.socket.onclose = () => finish("Start another when you're ready.", "The call dropped.");
   mine.clock = setInterval(() => {
@@ -215,7 +215,7 @@ async function start(task, note = forTask(task), prepared) {
   $("clock").textContent = "0:00";
   $("task-name").textContent = task;
   $("pause").textContent = "Pause listening";
-  status("Calling", "Picking up…");
+  status("Calling", "Jambavan is picking up…");
   show("call");
   return true;
 }

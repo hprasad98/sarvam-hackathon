@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Call, type Services, type ToBrowser } from "../src/call.ts";
 import { languages } from "../src/language.ts";
-import { parseNote, toNote, writeNote } from "../src/memory.ts";
+import { parseNote, toNote, writeNote, toWins } from "../src/memory.ts";
 
 function setup(overrides: Partial<Services> = {}, note?: { done: string; next: string }) {
   const sent: ToBrowser[] = [];
@@ -104,4 +104,11 @@ test("reads a note written in Kannada", () => {
   assert.deepEqual(parseNote("Done: ಕೇಬಲ್ ಜೋಡಿಸಿದೆ\nNext: ಬುಕ್ಸ್"), { done: "ಕೇಬಲ್ ಜೋಡಿಸಿದೆ", next: "ಬುಕ್ಸ್" });
   assert.equal(parseNote("Done: ಏನೂ ಇಲ್ಲ\nNext: ಏನೂ ಉಳಿದಿಲ್ಲ."), undefined);
   assert.deepEqual(parseNote("Done:\nNext: ಬುಕ್ಸ್"), { done: "", next: "ಬುಕ್ಸ್" });
+});
+
+test("takes at most two short wins from the browser", () => {
+  assert.deepEqual(toWins(["the kitchen", 4, "the tax papers"]), ["the kitchen"]);
+  assert.deepEqual(toWins(["a", "b", "c"]), ["a", "b"]);
+  assert.deepEqual(toWins("the kitchen"), []);
+  assert.equal(toWins(["x".repeat(900)])[0]?.length, 160);
 });
