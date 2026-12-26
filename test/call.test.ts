@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Call, isEcho, repeats, type Services, type ToBrowser } from "../src/call.ts";
-import { withCutoff, type Action } from "../src/decide.ts";
+import { onlyGrumbles, withCutoff, type Action, type Decision } from "../src/decide.ts";
 import { languages } from "../src/language.ts";
 import type { Note } from "../src/memory.ts";
 import type { Prepared } from "../src/prepare.ts";
@@ -63,6 +63,47 @@ test("the Done button finishes the task, even while paused, and only once", asyn
   await Promise.all([call.done(), call.done()]);
   assert.deepEqual(said(), []);
   assert.deepEqual(sent.filter((m) => m.type === "ended").map((m) => m.type === "ended" && m.finished), [true]);
+});
+
+const grumble = async (): Promise<Decision> => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 }, grumbling: 0.95 });
+
+test("asks before giving advice when somebody only grumbles, then helps on a yes", async () => {
+  let grumbling = true;
+  const { call, said } = setup("speak", 0.95, {
+    decide: async () => (grumbling ? grumble() : { choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 }, grumbling: 0 }),
+    tookOffer: async () => true,
+  });
+  await call.heard("this is so annoying");
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.deepEqual(said(), [languages.en.oneStep]);
+  grumbling = false;
+  await call.heard("yes please");
+  assert.deepEqual(said(), [languages.en.oneStep, "Start with the cups."]);
+  await call.end();
+});
+
+test("doesn't offer again and again to somebody who keeps grumbling", async () => {
+  const { call, said } = setup("speak", 0.95, { decide: grumble });
+  for (const text of ["this is so annoying", "so boring", "what a mess"]) {
+    await call.heard(text);
+    await new Promise((resolve) => setImmediate(resolve));
+  }
+  assert.deepEqual(said(), [languages.en.oneStep]);
+  await call.end();
+});
+
+test("answers when a grumble has his name in it", async () => {
+  const { call, said } = setup("speak", 0.95, { decide: grumble });
+  await call.heard("Jambavan, this is so annoying");
+  assert.deepEqual(said(), ["Start with the cups."]);
+  await call.end();
+});
+
+test("just after he spoke, only a clear grumble counts as one", () => {
+  const heard: Decision = { choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 }, grumbling: 0.8 };
+  assert.equal(onlyGrumbles(heard), true);
+  assert.equal(onlyGrumbles({ ...heard, reply: 0.9 }), false);
+  assert.equal(onlyGrumbles({ ...heard, reply: 0.9, grumbling: 0.95 }), true);
 });
 
 test("stays quiet when unsure", async () => {

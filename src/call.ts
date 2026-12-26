@@ -1,5 +1,5 @@
 // One call: hears words, decides whether to talk, and talks. Knows nothing about networks.
-import { withCutoff, type Action, type Decision, type Moment } from "./decide.ts";
+import { onlyGrumbles, withCutoff, type Action, type Decision, type Moment } from "./decide.ts";
 import { shift, type About, type Feedback, type Habits, type Heard } from "./habits.ts";
 import type { Booked, When } from "./later.ts";
 import { languages, type Language } from "./language.ts";
@@ -232,15 +232,18 @@ export class Call {
       let action = withCutoff(decision);
       if (action === "finish" && notDone) action = "speak"; // he asked a moment ago, so not again
       if (action === "quiet" && (named || feedback || took)) action = "speak";
+      const grumbles = action === "speak" && !named && !feedback && !took && onlyGrumbles(decision);
+      if (grumbles) action = "quiet"; // he asks before giving advice
       if (action === "speak") this.#learnFrom(took && !feedback ? "stuck" : about);
       const why = {
-        quiet: "Didn't sound meant for me",
+        quiet: grumbles ? "Sounded like grumbling, not a question" : "Didn't sound meant for me",
         speak: feedback ? "You told me how often to check in" : named ? "You called me" : took ? "You said yes to my offer" : decision.choice !== "quiet" ? "Sounded like you needed me" : "You were answering me",
         finish: "Sounded like you're finishing",
       }[action];
       this.#browser.send({ type: "heard", text, action, why });
       if (switched && action !== "finish") await this.#switchTask(text);
       this.#remember({ role: "user", content: text });
+      if (grumbles && this.#mayOffer()) return this.#offerHelp(this.#language.oneStep, "You sounded fed up, so I asked first");
       if (action === "quiet") return await this.#watch(text);
       this.#muttered = [];
       this.#driftingSince = undefined;
@@ -319,6 +322,10 @@ export class Call {
     if (seen === "struggling" && this.#muttered.length > 1) {
       this.#pauseTimer = setTimeout(() => this.#offerHelp(this.#language.oneStep, "You sounded stuck, though you didn't ask"), PAUSE * this.#minuteMs);
     }
+  }
+
+  #mayOffer(): boolean {
+    return this.#feedback !== "less" && this.#offers < OFFERS && this.#now() - this.#offeredAt >= OFFERS_APART_MS;
   }
 
   #offerHelp(offer: string, why: string): void {

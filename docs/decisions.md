@@ -124,6 +124,10 @@ getting you unstuck.
   The code, not the model, drops other people's jobs and any date or amount that isn't on the page. If the list comes back
   empty, without a first step or in the wrong language, it asks again, up to three times.
   Left for later: photos during a call, several pages at once, and booking a call from the due date.
+- **He asks before giving advice (26 December).** "This is so annoying" used to get advice, mostly just after he had spoken. Now one more
+  question, in the same request, asks whether the person wants help or only grumbles. A grumble gets "want one small step?" or
+  silence. Saying you're stuck, asking or using his name still gets an answer. Just after he spoke he has to be surer, because "there's
+  still too much" is an answer to him.
 - **App icon (26 December):** Jambavan's face, black on orange, the same bear as on the call. The owner chose it from three.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 

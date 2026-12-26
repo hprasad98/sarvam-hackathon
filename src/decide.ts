@@ -20,6 +20,8 @@ export interface Decision {
   probabilities: Record<Action, number>;
   /** How likely it is that the person is answering the companion and needs a reply. */
   reply?: number;
+  /** How likely it is that they are only grumbling, and want no advice yet. */
+  grumbling?: number;
 }
 
 const action = {
@@ -32,6 +34,16 @@ const action = {
     speak:
       "The person is asking the companion something, giving it feedback, or saying they are stuck, lost, distracted or giving up",
     finish: "The person says the whole task is complete, or that they want to stop for now",
+  },
+};
+
+const wants = {
+  type: "choice",
+  instructions: "A person is working while a voice companion listens. What are the person's latest words?",
+  criteria: {
+    help: "A question, a request, feedback for the companion, or saying they are stuck, lost, distracted, giving up, or don't know what to do",
+    grumble: "Only a complaint, a sigh or swearing about the task, the mess or how long it takes, with no question and no request",
+    other: "Anything else",
   },
 };
 
@@ -50,12 +62,22 @@ const reply = {
 export async function decide({ task, minute, before, heard, asked }: Moment, account: Account): Promise<Decision> {
   const state = `Task: ${task}\nMinutes into the call: ${minute}\nCompanion last said: "${before}"\nLatest words heard by the microphone: "${heard}"`;
   const exchange = `Task: ${task}\nPerson said: "${asked}"\nCompanion answered: "${before}"\nLatest words heard by the microphone: "${heard}"`;
-  const [{ action: decision }, followUp] = await Promise.all([
-    ask<{ action: Decision }>(state, { action }, account),
+  const [{ action: decision, wants: wanted }, followUp] = await Promise.all([
+    ask<{ action: Decision; wants: { probabilities: { grumble: number } } }>(state, { action, wants }, account),
     asked ? ask<{ reply: { probabilities: { describing: number } } }>(exchange, { reply }, account) : undefined,
   ]);
-  return followUp ? { ...decision, reply: followUp.reply.probabilities.describing } : decision;
+  return {
+    ...decision,
+    ...(followUp && { reply: followUp.reply.probabilities.describing }),
+    grumbling: wanted.probabilities.grumble,
+  };
 }
+
+/** Just after he spoke, a complaint may be an answer to him, so he has to be surer. */
+const GRUMBLE_CUTOFF_REPLYING = 0.9;
+
+/** Somebody who only grumbles gets an offer of help, not advice they didn't ask for. */
+export const onlyGrumbles = ({ grumbling = 0, reply }: Decision): boolean => grumbling >= (reply === undefined ? CUTOFF : GRUMBLE_CUTOFF_REPLYING);
 
 export function withCutoff({ choice, probabilities, reply = 0 }: Decision, cutoff = CUTOFF): Action {
   if (choice !== "quiet" && probabilities[choice] >= cutoff) return choice;

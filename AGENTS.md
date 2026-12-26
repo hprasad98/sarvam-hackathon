@@ -20,11 +20,12 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:done` | Whether "I'm done" ends the call and "the plates are done" doesn't, in English, Kannada and Hindi, uses credits. Run it after changing `src/habits.ts` |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | What gets prepared, uses credits. Read the output, passing is not enough |
 | `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
+| `npm run test:grumble` | Whether he asks before giving advice when someone only grumbles, in English and Kannada, uses credits |
 | `npm run test:paper` | What a photo of a letter or notes turns into, uses credits. Add `-- practice` for the pages it was tuned on. Read the output too |
 | `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one where he offers help unasked, uses credits |
 
 Before calling a change done, run `check` and `test`. After changing `src/decide.ts`, also run
-`test:quiet`, `test:replies`, `test:kannada`, `test:stopping` and `test:stopping:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
+`test:quiet`, `test:replies`, `test:kannada`, `test:grumble`, `test:stopping` and `test:stopping:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
 `src/sarvam.ts`, also run `test:live` and `test:live:kannada`.
 After changing `src/prepare.ts` or its instructions in `src/language.ts`, also run `test:prepare` and `test:prepare:kannada`.
 After changing `src/plan.ts` or `dictate` in `src/sarvam.ts`, also run `test:plan` and `test:plan:kannada`.
