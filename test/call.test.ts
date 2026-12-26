@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { Call, isEcho, type Services, type ToBrowser } from "../src/call.ts";
 import { withCutoff, type Action } from "../src/decide.ts";
 
-function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, checkInMs?: number) {
+function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, minuteMs?: number) {
   const sent: ToBrowser[] = [];
   let sounds = 0;
   const call = new Call(
@@ -14,10 +14,11 @@ function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, c
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      whatAbout: async () => "other",
       ...overrides,
     },
     { send: (m) => sent.push(m), audio: () => sounds++ },
-    { checkInMs },
+    { minuteMs },
   );
   const said = () => sent.flatMap((m) => (m.type === "say" ? [m.text] : []));
   return { call, sent, said, sounds: () => sounds };
@@ -77,6 +78,7 @@ test("treats words soon after its answer as part of the conversation, but not la
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      whatAbout: async () => "other",
     },
     { send: () => {}, audio: () => {} },
     { now: () => time },
@@ -97,6 +99,9 @@ test("answers someone who is answering it, and stays quiet for a plain okay", ()
   assert.equal(withCutoff({ ...quiet, reply: 0.79 }), "speak");
   assert.equal(withCutoff({ ...quiet, reply: 0.16 }), "quiet");
   assert.equal(withCutoff(quiet), "quiet");
+  const nearlyDone = { choice: "finish" as const, probabilities: { quiet: 0.38, speak: 0.03, finish: 0.59 } };
+  assert.equal(withCutoff({ ...nearlyDone, reply: 0.73 }), "finish");
+  assert.equal(withCutoff({ ...nearlyDone, reply: 0.2 }), "quiet");
 });
 
 test("asks before ending, then ends", async () => {
@@ -142,7 +147,7 @@ test("pausing drops a reply that was on its way", async () => {
 });
 
 test("checks in after a long silence", async () => {
-  const { call, said } = setup("quiet", 0.95, {}, 20);
+  const { call, said } = setup("quiet", 0.95, {}, 3);
   call.played();
   await new Promise((resolve) => setTimeout(resolve, 60));
   assert.match(said()[0] ?? "", /still here/i);

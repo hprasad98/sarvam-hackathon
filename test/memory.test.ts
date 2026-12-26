@@ -17,6 +17,7 @@ function setup(overrides: Partial<Services> = {}, note?: { done: string; next: s
       },
       speak: async () => Buffer.from("sound"),
       writeNote: async () => ({ done: "the drawer", next: "the cables" }),
+      whatAbout: async () => "other",
       ...overrides,
     },
     { send: (m) => sent.push(m), audio: () => {} },
@@ -48,22 +49,35 @@ test("writes no note when nobody spoke", async () => {
 
 test("leaves out anything the person did not say they finished", async () => {
   const lines = [{ role: "user" as const, content: "okay" }];
-  const chat = async () => "Done: wrote a sentence\nNext: the heading";
+  const chat = async (system: string) => (system.startsWith("You write") ? "Done: wrote a sentence\nNext: the heading" : "nothing");
   assert.deepEqual(await writeNote("report", lines, chat, async () => false), { done: "", next: "the heading" });
   assert.deepEqual(await writeNote("report", lines, chat, async () => true), { done: "wrote a sentence", next: "the heading" });
-  assert.equal(await writeNote("report", lines, async () => "Done: it\nNext: nothing", async () => false), undefined);
+  assert.equal(await writeNote("report", lines, async (system) => (system.startsWith("You write") ? "Done: it\nNext: nothing" : "nothing"), async () => false), undefined);
+});
+
+test("tries again in the person's words when the first finished part fails the check", async () => {
+  const chat = async (system: string) =>
+    system.startsWith("You write") ? "Done: coiled the wires\nNext: the books" : system.includes("they finished") ? "sorted the cables" : "the books";
+  const note = await writeNote("desk", [{ role: "user", content: "cables are sorted" }], chat, async (_, done) => done === "sorted the cables");
+  assert.deepEqual(note, { done: "sorted the cables", next: "the books" });
+});
+
+test("prefers what the person said is left over the companion's suggestion", async () => {
+  const chat = async (system: string) => (system.startsWith("You write") ? "Done: cables\nNext: tidy the plugs" : "the books");
+  const note = await writeNote("desk", [{ role: "user", content: "only the books are left" }], chat, async () => true);
+  assert.deepEqual(note, { done: "cables", next: "the books" });
 });
 
 test("sends the note before the call ends", async () => {
   const { call, sent } = setup();
   await call.end();
-  assert.deepEqual(sent.map((m) => m.type), ["note", "ended"]);
+  assert.deepEqual(sent.map((m) => m.type), ["note", "report", "ended"]);
 });
 
 test("still ends when the note fails", async () => {
   const { call, sent } = setup({ writeNote: async () => Promise.reject(new Error("down")) });
   await call.end();
-  assert.deepEqual(sent.map((m) => m.type), ["ended"]);
+  assert.deepEqual(sent.map((m) => m.type), ["report", "ended"]);
 });
 
 test("ends only once, and writes nothing when the browser has gone", async () => {

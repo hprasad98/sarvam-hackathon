@@ -14,3 +14,7 @@ changing that file, run `node docs/render-diagrams.mjs` to redraw them.
 ## Memory
 
 ![When a call ends a checked note is saved in the browser, and the next call starts from it](diagrams/3-memory.png)
+
+## Learning
+
+![What you say, ignore or tap changes how often and how it helps on the next call](diagrams/4-learning.png)

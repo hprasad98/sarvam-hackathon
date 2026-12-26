@@ -12,7 +12,7 @@ The goal is a companion that learns how you procrastinate and gets better at get
 See [decisions and plan](docs/decisions.md) and the [diagrams](docs/architecture.md).
 
 **Status, 26 December 2026:** the first full voice call works in English, on your own computer. There
-is no public link yet. It remembers where you stopped, but does not adjust how it helps yet.
+is no public link yet. It remembers where you stopped and adjusts how it helps you.
 
 ## Start a call
 
@@ -46,7 +46,20 @@ about the same task starts from there. Prism first checks that you really said y
 drops the claim if not.
 
 Notes stay in your browser, where you can edit or delete them. The server keeps none. The note is sent
-to Sarvam again when you pick a task up. What is left is sometimes guessed wrongly, so check it.
+to Sarvam again when you pick a task up.
+
+## Learning what works for you
+
+After each call it makes small changes and tells you why. You can undo or change them.
+
+| It notices | It changes |
+|---|---|
+| You say "too much" or "check on me more", or tap it | How often it checks in, one step at a time from 3 to 20 minutes |
+| You ignored two or more check-ins | It checks in less often |
+| You got stuck at about the same time in three calls | It checks in just before that point |
+| What you say helped most | Tiny steps, talking it through, or quiet company |
+
+This is kept in your browser. It changes settings and instructions, not the AI model.
 
 ## Knowing when not to talk
 
@@ -89,7 +102,7 @@ now gets an answer.
 
 | Product | Used for | Code |
 |---|---|---|
-| Sarvam Prism | Deciding whether to speak, checking notes | `src/decide.ts`, `src/memory.ts` |
+| Sarvam Prism | Deciding whether to speak, checking notes, noticing feedback | `src/decide.ts`, `src/memory.ts`, `src/habits.ts` |
 | Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
 | Sarvam 105B | Choosing what to say, writing notes | `chat` in `src/sarvam.ts` |
 | Bulbul v4 Flash | Speaking | `speak` in `src/sarvam.ts` |

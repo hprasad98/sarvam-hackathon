@@ -1,14 +1,18 @@
 // One call: hears words, decides whether to talk, and talks. Knows nothing about networks.
 import { withCutoff, type Action, type Decision, type Moment } from "./decide.ts";
+import { howToHelp, shift, type About, type Feedback, type Habits } from "./habits.ts";
 import type { Note } from "./memory.ts";
 import type { Line } from "./sarvam.ts";
 
 export const NAME = "Tara";
-const NAME_HEARD = /\b(tara|thara|taara)\b/i;
+const NAME_HEARD = /\b(tara|thara|taara|kara|cara)\b/i;
 /** The whole utterance is a greeting or a check that somebody is there. */
 const CALLING = /^(?:(?:hello|hey|hi|are you (?:still )?there|can you hear me|you there)[\s,.!?]*)+$/i;
 const ARE_WE_DONE = "Nice work. Are we done, or is there more?";
 const CHECK_IN = "Still here. How is it going?";
+const PATTERN_CHECK_IN = "This is often where it gets hard. How is it going?";
+/** A reply this soon after a check-in counts as an answer to it. */
+const CHECK_IN_REPLY_MS = 60_000;
 /** How long after the companion speaks the person may still be answering it. */
 const REPLY_WINDOW_MS = 45_000;
 /** Never keep someone waiting longer than this for the note. */
@@ -21,6 +25,7 @@ export interface Services {
   chat(system: string, lines: Line[]): Promise<string>;
   speak(text: string): Promise<Buffer>;
   writeNote(task: string, lines: Line[]): Promise<Note | undefined>;
+  whatAbout(heard: string): Promise<About>;
 }
 export type ToBrowser =
   | { type: "heard"; text: string; action: Action; why: string }
@@ -28,6 +33,7 @@ export type ToBrowser =
   | { type: "say"; text: string }
   | { type: "stop" }
   | { type: "note"; done: string; next: string }
+  | { type: "report"; stuckAt?: number | undefined; checkIns: number; useful: number; feedback?: Feedback | undefined }
   | { type: "ended"; minutes: number; finished: boolean }
   | { type: "error"; message: string };
 export interface Browser {
@@ -40,9 +46,9 @@ const remembered = (note: Note): string =>
     .filter(Boolean)
     .join(" ");
 
-export const instructions = (task: string, minutes: number, note?: Note): string =>
+export const instructions = (task: string, minutes: number, note?: Note, habits?: Habits): string =>
   `You are ${NAME}, a calm voice on a phone call who keeps someone company while they do this task: "${task}".
-They have been at it for ${minutes < 1 ? "less than a minute" : minutes === 1 ? "one minute" : `${minutes} minutes`}.${note ? `\n${remembered(note)}` : ""}
+They have been at it for ${minutes < 1 ? "less than a minute" : minutes === 1 ? "one minute" : `${minutes} minutes`}.${note ? `\n${remembered(note)}` : ""}${howToHelp(habits?.helps)}
 Reply in one or two short spoken sentences, under 25 words in total. Plain English, no lists, no emoji.
 If they are stuck, give one very small next step they can do in two minutes. Never do the task for them.
 You only hear them. Never claim to see anything. If they say you talk too much, agree briefly and go quiet.`;
@@ -73,7 +79,15 @@ export class Call {
   #task: string;
   #services: Services;
   #browser: Browser;
-  #checkInMs: number;
+  #habits: Habits;
+  #minuteMs: number;
+  #patternTimer: NodeJS.Timeout | undefined;
+  #heardAt = 0;
+  #checkedAt = -Infinity;
+  #checkIns = 0;
+  #useful = 0;
+  #stuckAt: number | undefined;
+  #feedback: Feedback | undefined;
   #note: Note | undefined;
   #now: () => number;
 
@@ -81,12 +95,18 @@ export class Call {
     task: string,
     services: Services,
     browser: Browser,
-    { checkInMs = 8 * 60_000, now = Date.now, note }: { checkInMs?: number; now?: () => number; note?: Note | undefined } = {},
+    {
+      habits = { checkIn: 8 },
+      now = Date.now,
+      note,
+      minuteMs = 60_000,
+    }: { habits?: Habits; now?: () => number; note?: Note | undefined; minuteMs?: number } = {},
   ) {
     this.#task = task;
     this.#services = services;
     this.#browser = browser;
-    this.#checkInMs = checkInMs;
+    this.#habits = { ...habits };
+    this.#minuteMs = minuteMs;
     this.#now = now;
     this.#note = note;
     this.#started = now();
@@ -105,6 +125,8 @@ export class Call {
       ? `I'm back to this: ${this.#task}. Remind me in a few words where I stopped, then give me one tiny step to carry on.`
       : `I'm about to start: ${this.#task}. Give me one tiny first step.`;
     this.#asked = this.#opening;
+    const { stuckAt } = this.#habits;
+    if (stuckAt) this.#patternTimer = setTimeout(() => this.#checkPattern(), (stuckAt - 1) * this.#minuteMs);
     await this.#answer();
   }
 
@@ -120,6 +142,7 @@ export class Call {
   async heard(text: string): Promise<void> {
     if (this.#ending || this.#paused) return;
     if (this.#saying && isEcho(text, this.#saying)) return;
+    this.#heardAt = this.#now();
     this.#resetTimer();
     try {
       if (this.#askedDone) {
@@ -149,6 +172,11 @@ export class Call {
       this.#remember({ role: "user", content: text });
       if (action === "speak") {
         this.#asked = text;
+        if (this.#now() - this.#checkedAt < CHECK_IN_REPLY_MS) {
+          this.#useful++;
+          this.#checkedAt = -Infinity;
+        }
+        void this.#learnFrom(text);
         await this.#answer();
       }
       if (action === "finish") {
@@ -179,13 +207,20 @@ export class Call {
   async end(goodbye?: string, finished = false): Promise<void> {
     if (this.#ending) return;
     this.#ending = true;
-    clearTimeout(this.#timer);
+    this.#stopTimers();
     const writing = this.#writeNote();
     if (goodbye) await this.#say(goodbye).catch(() => undefined);
     this.#ended = true;
     this.#turn++;
     const note = await writing;
     if (note) this.#browser.send({ type: "note", ...note });
+    this.#browser.send({
+      type: "report",
+      stuckAt: this.#stuckAt,
+      checkIns: this.#checkIns,
+      useful: this.#useful,
+      feedback: this.#feedback,
+    });
     this.#browser.send({ type: "ended", minutes: this.minutes, finished });
   }
 
@@ -194,7 +229,38 @@ export class Call {
     this.#ending = true;
     this.#ended = true;
     this.#turn++;
+    this.#stopTimers();
+  }
+
+  #stopTimers(): void {
     clearTimeout(this.#timer);
+    clearTimeout(this.#patternTimer);
+  }
+
+  /** Notices when someone gets stuck, or wants more or less company. Never holds up the reply. */
+  async #learnFrom(text: string): Promise<void> {
+    const minute = this.minutes;
+    const about = await this.#services.whatAbout(text).catch((): About => "other");
+    if (about === "stuck" && minute >= 2) this.#stuckAt ??= minute;
+    if (about === "less" || about === "more") {
+      if (about === this.#feedback) return; // one step per call
+      this.#feedback = about;
+      this.#habits.checkIn = shift(this.#habits.checkIn, about);
+      this.#resetTimer();
+    }
+  }
+
+  #checkPattern(): void {
+    const quietFor = this.#now() - Math.max(this.#heardAt, this.#spokeAt);
+    if (this.#ending || this.#paused || this.#feedback === "less" || quietFor < this.#minuteMs) return;
+    this.#checkIn(PATTERN_CHECK_IN);
+  }
+
+  #checkIn(text: string): void {
+    this.#checkIns++;
+    this.#checkedAt = this.#now();
+    this.#asked = "";
+    this.#say(text).catch((error: unknown) => this.#fail(error));
   }
 
   async #writeNote(): Promise<Note | undefined> {
@@ -216,7 +282,7 @@ export class Call {
 
   async #answer(): Promise<void> {
     const turn = ++this.#turn;
-    const system = instructions(this.#task, this.minutes, this.#note);
+    const system = instructions(this.#task, this.minutes, this.#note, this.#habits);
     const text = await this.#services.chat(system, [
       { role: "user", content: this.#opening || `I'm doing this: ${this.#task}.` },
       ...this.#lines.slice(-20),
@@ -250,7 +316,7 @@ export class Call {
   #resetTimer(): void {
     clearTimeout(this.#timer);
     if (this.#ending || this.#paused) return;
-    this.#timer = setTimeout(() => void this.#say(CHECK_IN).catch((error) => this.#fail(error)), this.#checkInMs);
+    this.#timer = setTimeout(() => this.#checkIn(CHECK_IN), this.#habits.checkIn * this.#minuteMs);
   }
 
   #fail(error: unknown): void {

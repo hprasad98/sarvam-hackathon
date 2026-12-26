@@ -14,7 +14,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:live` | Two calls against Sarvam, the second from a note, uses credits |
 
 Before calling a change done, run `check` and `test`. After changing `src/decide.ts`, also run
-`test:quiet` and `test:replies`. After changing `src/call.ts`, `src/memory.ts`, `src/server.ts` or
+`test:quiet` and `test:replies`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
 `src/sarvam.ts`, also run `test:live`.
 
 ## Where things are
@@ -22,11 +22,12 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 - `src/call.ts`: the rules of a call. No network code.
 - `src/decide.ts`: the questions Prism answers, and the cutoffs.
 - `src/memory.ts`: writes and checks the note for the next call.
+- `src/habits.ts`, `public/habits.js`: what it learns. Keep the check-in list the same in both.
 - `src/sarvam.ts`: every request to Sarvam.
 - `src/server.ts`: serves the page and connects each browser to one call.
-- `public/`: the page, the microphone code and saved notes (`notes.js`). Plain JavaScript, no build step.
+- `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.
 - `quiet-test/moments.mjs`: made-up test moments.
-- `docs/architecture.drawio`: diagrams of what runs where, when it speaks, and memory.
+- `docs/architecture.drawio`: diagrams of what runs where, when it speaks, memory and learning.
 
 ## Rules
 
@@ -41,6 +42,5 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 - TypeScript is strict: no `any`, and only syntax Node can run directly.
 - Commit or push only when the owner asks.
 - When a change alters what a diagram shows, update `docs/architecture.drawio` in the same change and run
-  `node docs/render-diagrams.mjs`. Keep
-  any layout edits the owner made.
+  `node docs/render-diagrams.mjs`. Keep any layout edits the owner made.
 - Record a new product decision in `docs/decisions.md`, and keep the README true to what works.

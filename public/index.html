@@ -15,7 +15,7 @@ h1, #word { font-weight: 800; line-height: 1; letter-spacing: -.02em; margin: 0;
 h1 { font-size: clamp(40px, 9vw, 68px); }
 p { max-width: 52ch; }
 label { display: block; font-weight: 600; margin: 32px 0 8px; }
-input { width: 100%; font: inherit; font-size: 20px; padding: 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); }
+input, select { width: 100%; font: inherit; font-size: 20px; padding: 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); }
 button { font: inherit; font-weight: 700; min-height: 48px; padding: 12px 22px; border: 3px solid var(--black); border-radius: 12px; background: var(--black); color: #fff; cursor: pointer; }
 button.plain { background: transparent; color: inherit; border-color: currentColor; }
 button:disabled { opacity: .6; cursor: wait; }
@@ -27,6 +27,12 @@ main:has(#call:is([data-state=speaking], [data-state=thinking], [data-state=call
 .top { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
 #word { font-size: clamp(64px, 17vw, 136px); margin-top: 48px; }
 #detail { min-height: 3em; font-size: 20px; }
+button[aria-pressed=true] { background: var(--black); color: #fff; }
+#changes { margin: 0 0 16px; padding-left: 20px; }
+#again { margin-top: 40px; }
+#learned select { font-size: 17px; padding: 10px; }
+#learned label { margin: 12px 0 4px; }
+#learned button { margin-top: 16px; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 h2 { font-size: 17px; margin: 40px 0 8px; }
 #log { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
@@ -53,7 +59,17 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <input id="task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
       <button id="go">Call</button>
     </form>
-    <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note in this browser, so you can pick up where you stopped. Headphones work best.</small>
+    <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note and what it learned about you in this browser. You can change or delete both. Headphones work best.</small>
+    <div id="learned" hidden>
+      <h2>What I've learned about you</h2>
+      <p id="nothing-yet">Nothing yet. On a call, tell me if I check on you too much or not enough. You can also set it here.</p>
+      <label for="check-in">When you're quiet, I check in after</label>
+      <select id="check-in"></select>
+      <label for="helps">What helps you most</label>
+      <select id="helps"></select>
+      <p id="pattern" hidden></p>
+      <button id="unlearn" class="plain" type="button">Start learning again</button>
+    </div>
     <div id="memory" hidden>
       <h2>What I remember</h2>
       <ul id="notes"></ul>
@@ -74,6 +90,21 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <h1 id="result-title">Good work.</h1>
     <p id="result"></p>
     <p id="saved" hidden></p>
+    <div id="lesson" role="status" hidden>
+      <h2>What I learned</h2>
+      <ul id="changes"></ul>
+      <button id="undo" class="plain" type="button">Undo</button>
+    </div>
+    <div id="ask" hidden>
+      <h2>How much did I check on you?</h2>
+      <div class="buttons" id="amount">
+        <button class="plain" type="button" data-feedback="less">Too much</button>
+        <button class="plain" type="button" data-feedback="right">About right</button>
+        <button class="plain" type="button" data-feedback="more">Not enough</button>
+      </div>
+      <h2>What helped most?</h2>
+      <div class="buttons" id="best"></div>
+    </div>
     <button id="again" type="button">Start another</button>
   </section>
   <p id="problem" role="alert" hidden></p>

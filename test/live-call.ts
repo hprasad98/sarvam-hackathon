@@ -10,6 +10,7 @@ const script: [string, string][] = [
   ["Where did this even come from?", "quiet"],
   ["I'm stuck. There is just too much paper.", "speak"],
   ["Tara, how long have I been doing this?", "speak"],
+  ["You're checking on me too much.", "speak"],
   ["That's it, the whole desk is clean.", "finish"],
   ["Yes, we are done.", "finish"],
 ];
@@ -102,6 +103,10 @@ try {
   const ended = await waitFor("ended", 0, 5000);
   console.log(ended ? "ok   call ended after confirming" : "MISS call did not end");
   if (!ended) failures++;
+  const report = seen.find(({ message }) => message.type === "report")?.message;
+  const learned = report?.type === "report" && report.feedback === "less";
+  console.log(`${learned ? "ok  " : "MISS"} learned: ${JSON.stringify(report)}`);
+  if (!learned) failures++;
   if (!(await secondCall())) failures++;
   for (const { message } of seen) if (message.type === "error") console.log("error shown:", message.message);
 } finally {

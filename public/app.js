@@ -1,3 +1,4 @@
+import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
 import { forTask, forget, forgetAll, notes, remember, update } from "./notes.js";
 
 const $ = (id) => document.getElementById(id);
@@ -10,7 +11,7 @@ const status = (word, detail = "") => {
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
-  if (id === "call") $("saved").hidden = true;
+  if (id === "call") for (const part of ["saved", "lesson", "ask"]) $(part).hidden = true;
   for (const view of ["start", "call", "end"]) $(view).hidden = view !== id;
 };
 const problem = (text) => {
@@ -68,6 +69,59 @@ function editNote(row, note) {
   done.input.focus();
 }
 
+const option = (value, text) => new Option(text, value);
+$("check-in").append(...CHECK_IN_MINUTES.map((minutes) => option(minutes, `${minutes} minutes`)));
+$("helps").append(option("", "Still finding out"), ...Object.entries(HELPS).map(([value, text]) => option(value, text)));
+$("best").append(
+  ...Object.entries(HELPS).map(([value, text]) => {
+    const choice = button(text, () => answer("helps", value));
+    choice.dataset.helps = value;
+    return choice;
+  }),
+);
+
+function showHabits() {
+  const now = habits();
+  const minute = pattern(now);
+  $("learned").hidden = isFresh(now) && notes().length === 0;
+  $("nothing-yet").hidden = !isFresh(now);
+  $("unlearn").hidden = isFresh(now);
+  $("check-in").value = now.checkIn;
+  $("helps").value = now.helps;
+  $("pattern").hidden = minute === undefined;
+  $("pattern").textContent = `You often get stuck about ${minute} minutes in, so I check on you just before that.`;
+}
+
+let lesson; // what the last call taught it: { before, report, feedback, helps }
+
+/** Works everything out again from before the call, so changing an answer never counts twice. */
+function applyLesson() {
+  const { before, report, helps } = lesson;
+  const feedback = lesson.feedback ?? report.feedback;
+  const { next, changes } = learn(before, { ...report, feedback });
+  if (helps && helps !== before.helps) {
+    next.helps = helps;
+    changes.push(`I'll go with ${HELPS[helps].toLowerCase()} next time, because that helped most.`);
+  }
+  saveHabits(next);
+  $("changes").replaceChildren(
+    ...changes.map((text) => {
+      const row = document.createElement("li");
+      row.textContent = text;
+      return row;
+    }),
+  );
+  $("lesson").hidden = changes.length === 0;
+  for (const choice of $("amount").children) choice.setAttribute("aria-pressed", choice.dataset.feedback === feedback);
+  for (const choice of $("best").children) choice.setAttribute("aria-pressed", choice.dataset.helps === helps);
+  showHabits();
+}
+
+function answer(question, value) {
+  lesson[question] = value;
+  applyLesson();
+}
+
 function showNotes() {
   const saved = notes();
   $("memory").hidden = saved.length === 0;
@@ -106,6 +160,7 @@ async function start(task, note = forTask(task)) {
   if (call || $("go").disabled) return;
   problem("");
   $("go").disabled = true;
+  const now = habits();
   const mine = { task };
   try {
     mine.stream = await navigator.mediaDevices.getUserMedia({
@@ -135,7 +190,7 @@ async function start(task, note = forTask(task)) {
   };
   mine.context.createMediaStreamSource(mine.stream).connect(mic);
 
-  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next } }));
+  mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) } }));
   mine.socket.onmessage = ({ data }) => receive(data);
   mine.socket.onclose = () => finish("Start another when you're ready.", "The call dropped.");
   mine.clock = setInterval(() => {
@@ -172,12 +227,18 @@ function receive(data) {
     else status("Thinking");
   }
   if (message.type === "note") call.note = { done: message.done, next: message.next };
+  if (message.type === "report") call.report = message;
   if (message.type === "error") {
     problem(message.message);
     setTimeout(() => problem(""), 6000);
   }
   if (message.type === "ended") {
     keepNote(message.finished);
+    if (call.report) {
+      lesson = { before: habits(), report: call.report };
+      applyLesson();
+    }
+    $("ask").hidden = !call.report;
     const goodbye = !player.paused && player.src;
     const text = message.minutes < 1 ? "You showed up. That counts." : `You stayed with it for ${message.minutes} minute${message.minutes === 1 ? "" : "s"}.`;
     if (goodbye) player.onended = () => finish(text);
@@ -249,6 +310,19 @@ $("forget").addEventListener("click", () => {
   showNotes();
 });
 showNotes();
+showHabits();
+for (const choice of $("amount").children) choice.addEventListener("click", () => answer("feedback", choice.dataset.feedback));
+$("undo").addEventListener("click", () => {
+  lesson = { before: lesson.before, report: {} };
+  applyLesson();
+});
+$("check-in").addEventListener("change", (event) => saveHabits({ ...habits(), checkIn: Number(event.target.value) }));
+$("helps").addEventListener("change", (event) => saveHabits({ ...habits(), helps: event.target.value }));
+$("unlearn").addEventListener("click", () => {
+  if (!confirm("Forget what I've learned about you? This can't be undone.")) return;
+  resetHabits();
+  showHabits();
+});
 $("again").addEventListener("click", () => {
   show("start");
   $("task").select();

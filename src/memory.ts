@@ -22,6 +22,20 @@ If there is nothing to write on a line, write "nothing" on it.
 Example. Companion: Sweep the floor. Person: okay. -> Done: nothing. Next: sweep the floor
 Example. Companion: Sweep the floor. Person: I did that. -> Done: swept the floor. Next: nothing`;
 
+// Asked without the companion's words, because the note writer tends to prefer them.
+const LEFT = `You read what a person said out loud while working on a task.
+In under 12 words, write what they said is still left to do. Do not add advice.
+If they did not say what is left, write "nothing". Write only the answer.
+Example. "the floor is swept" "just the windows now" -> the windows
+Example. "I'm stuck" "okay" -> nothing`;
+
+// The second try, when the first "done" borrowed the companion's words and failed the check.
+const FINISHED = `You read what a person said out loud while working on a task.
+In under 12 words, write what they said they finished, in their own words.
+If they did not say they finished anything, write "nothing". Write only the answer.
+Example. "the floor is swept" "just the windows now" -> swept the floor
+Example. "I'm stuck" "okay" -> nothing`;
+
 const clean = (text: unknown): string => {
   const line = typeof text === "string" ? text.replace(/\s+/g, " ").trim().slice(0, MAX) : "";
   return /^(nothing|none|n\/a)\b[.\s]*$/i.test(line) ? "" : line;
@@ -56,7 +70,16 @@ export async function writeNote(
 ): Promise<Note | undefined> {
   if (!lines.some((line) => line.role === "user")) return undefined;
   const call = lines.map((line) => `${line.role === "user" ? "Person" : "Companion"}: ${line.content}`).join("\n");
-  const note = parseNote(await chat(INSTRUCTIONS, [{ role: "user", content: `Task: ${task}\n\n${call}` }]));
-  if (!note?.done || (await isDone(call, note.done))) return note;
-  return toNote({ next: note.next });
+  const said = lines.flatMap((line) => (line.role === "user" ? [`"${line.content}"`] : [])).join("\n");
+  const [written, left] = await Promise.all([
+    chat(INSTRUCTIONS, [{ role: "user", content: `Task: ${task}\n\n${call}` }]),
+    chat(LEFT, [{ role: "user", content: `Task: ${task}\n\n${said}` }]),
+  ]);
+  const note = parseNote(written);
+  let done = note?.done ?? "";
+  if (done && !(await isDone(call, done))) {
+    done = clean(await chat(FINISHED, [{ role: "user", content: `Task: ${task}\n\n${said}` }]));
+    if (done && !(await isDone(call, done))) done = "";
+  }
+  return toNote({ done, next: clean(left) || note?.next });
 }

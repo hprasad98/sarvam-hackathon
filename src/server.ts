@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Call } from "./call.ts";
 import { confirmsDone, decide } from "./decide.ts";
+import { toHabits, whatAbout, type Habits } from "./habits.ts";
 import { saidDone, toNote, writeNote, type Note } from "./memory.ts";
 import { chat, listen, speak } from "./sarvam.ts";
 
@@ -22,6 +23,7 @@ const MAX_CALLS = Number(process.env.MAX_CALLS ?? 3);
 const files: Record<string, [string, string]> = {
   "/": ["index.html", "text/html; charset=utf-8"],
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
+  "/habits.js": ["habits.js", "text/javascript; charset=utf-8"],
   "/notes.js": ["notes.js", "text/javascript; charset=utf-8"],
   "/mic.js": ["mic.js", "text/javascript; charset=utf-8"],
 };
@@ -66,7 +68,7 @@ sockets.on("connection", (socket) => {
       socket.send(JSON.stringify({ type: "error", message: "The line is busy right now. Please try later." }));
       return socket.close();
     }
-    run(socket, task, toNote(message.note));
+    run(socket, task, toNote(message.note), toHabits(message.habits));
   });
   socket.on("close", () => clearTimeout(giveUp));
 });
@@ -80,7 +82,7 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
-function run(socket: WebSocket, task: string, note: Note | undefined): void {
+function run(socket: WebSocket, task: string, note: Note | undefined, habits: Habits): void {
   active++;
   const startedAt = Date.now();
   let paused = false;
@@ -91,6 +93,7 @@ function run(socket: WebSocket, task: string, note: Note | undefined): void {
       confirmsDone: (heard) => confirmsDone(heard, key),
       chat: (system, lines) => chat(system, lines, key),
       speak: (text) => speak(text, key),
+      whatAbout: (heard) => whatAbout(heard, key),
       writeNote: (about, lines) =>
         writeNote(about, lines, (system, asked) => chat(system, asked, key), (said, done) => saidDone(said, done, key)),
     },
@@ -103,7 +106,7 @@ function run(socket: WebSocket, task: string, note: Note | undefined): void {
         if (socket.readyState === socket.OPEN) socket.send(sound);
       },
     },
-    { note },
+    { note, habits },
   );
   const ears = listen(
     {

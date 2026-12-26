@@ -58,7 +58,8 @@ export async function decide({ task, minute, before, heard, asked }: Moment, key
 
 export function withCutoff({ choice, probabilities, reply = 0 }: Decision, cutoff = CUTOFF): Action {
   if (choice !== "quiet" && probabilities[choice] >= cutoff) return choice;
-  return reply >= REPLY_CUTOFF ? "speak" : "quiet";
+  if (reply < REPLY_CUTOFF) return "quiet";
+  return choice === "finish" ? "finish" : "speak"; // it is going to talk anyway, so ask if they are done
 }
 
 /** After "are we done?", did the person say yes? */
