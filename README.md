@@ -26,6 +26,8 @@ You need Node.js 22.18 or newer, a microphone and a
 3. Run `npm start` and open http://localhost:3000.
 4. Type a task, choose English or Kannada, press **Call now** and allow the microphone.
 
+While changing the code, run `npm run dev` instead. It restarts the server and refreshes the page when you save a file.
+
 Say "Tara" or "hello" and it always answers. It never hangs up without asking first.
 
 ## How a call works

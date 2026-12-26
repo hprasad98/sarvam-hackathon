@@ -6,6 +6,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 import { Bookings, openFile } from "./booked.ts";
 import { Call } from "./call.ts";
 import { Meter, type Account } from "./cost.ts";
+import { devReload } from "./dev.ts";
 import { confirmsDone, decide } from "./decide.ts";
 import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
@@ -24,6 +25,8 @@ const PORT = Number(process.env.PORT ?? 3000);
 const onRailway = Boolean(process.env.RAILWAY_ENVIRONMENT_NAME);
 const HOST = process.env.HOST ?? (onRailway ? "0.0.0.0" : "127.0.0.1");
 const limits = new Limits(readRules(process.env));
+const PUBLIC = fileURLToPath(new URL("../public/", import.meta.url));
+const dev = process.argv.includes("--dev") ? devReload(PUBLIC) : undefined;
 const DATA_DIR = process.env.DATA_DIR ?? fileURLToPath(new URL("../.data", import.meta.url));
 const ringKeys = await loadKeys(DATA_DIR);
 const sendRing = sender(ringKeys, `https://${process.env.RAILWAY_PUBLIC_DOMAIN ?? "localhost"}`);
@@ -102,10 +105,11 @@ const server = createServer(async (request, response) => {
     if (!address) return void response.writeHead(400).end();
     return void response.writeHead(ringTest.start(caller(request, onRailway) ?? "owner", address) ? 204 : 429).end();
   }
+  if (dev && pathname === "/dev") return dev.connect(response);
   const file = files[pathname];
   if (!file) return void response.writeHead(404).end("Not found");
-  const body = await readFile(fileURLToPath(new URL(`../public/${file[0]}`, import.meta.url)));
-  response.writeHead(200, { "Content-Type": file[1], "Cache-Control": "no-cache" }).end(body);
+  const body = await readFile(PUBLIC + file[0]);
+  response.writeHead(200, { "Content-Type": file[1], "Cache-Control": "no-cache" }).end(dev && file[0].endsWith(".html") ? dev.addTo(body) : body);
 });
 
 /** Sound for the lines that never change. Each is paid for once. */

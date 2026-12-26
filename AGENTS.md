@@ -8,6 +8,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | Command | Use |
 |---|---|
 | `npm start` | Run at http://localhost:3000 |
+| `npm run dev` | The same, and restarts or refreshes by itself when you change a file |
 | `npm run check` | Check types |
 | `npm test` | Check the call rules, free |
 | `npm run test:quiet`, `npm run test:replies` | Test decisions against Sarvam, uses credits |
@@ -37,6 +38,7 @@ After changing `src/prepare.ts` or its instructions in `src/language.ts`, also r
 - `Dockerfile`, `.dockerignore`: how it is packed. Only listed files go in, so a new folder the app needs must be added to both.
 - `railway.json`: how it runs online. Keep one replica, because limits are counted in memory.
 - `src/sarvam.ts`: every request to Sarvam.
+- `src/dev.ts`: refreshes the page during `npm run dev`. Off everywhere else.
 - `src/server.ts`: serves the page and connects each browser to one call.
 - `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.
 - `quiet-test/moments.mjs`: made-up test moments. `quiet-test/prepare.ts`: made-up tasks for the squirrel.
