@@ -1,0 +1,217 @@
+// The voice note: say what's on your mind, check the list, then pick one. Nothing is kept before "Looks good".
+import { addWaiting } from "./notes.js";
+import { language, t } from "./words.js";
+
+const $ = (id) => document.getElementById(id);
+const SECONDS = 29; // Dictate takes at most 30.
+const TYPES = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+let page; // what app.js lends us: { start, showNotes, busy }
+let turn = 0; // goes up to drop whatever is still on its way
+let recording; // { recorder, stream, clock }
+let sorting; // AbortController
+
+const say = (text = "") => ($("said").textContent = text);
+
+/** One view at a time, in the same place: "form", "approve" or "pick". */
+function view(name) {
+  for (const id of ["form", "approve", "pick"]) $(id).hidden = id !== name;
+}
+
+/** The button and the box beside it: "idle", "listening" or "sorting". */
+function state(name) {
+  const listening = name === "listening";
+  $("form").classList.toggle("listening", name !== "idle");
+  $("task").hidden = name !== "idle";
+  $("counting").hidden = name === "idle";
+  $("mic").disabled = name === "sorting";
+  $("mic").querySelector("use").setAttribute("href", listening ? "#i-stop" : "#i-mic");
+  $("mic").setAttribute("aria-label", listening ? t("Stop") : t("Say it instead"));
+  $("mic").title = listening ? t("Stop") : t("Say it instead");
+}
+
+function release() {
+  if (!recording) return;
+  clearInterval(recording.clock);
+  recording.stream.getTracks().forEach((track) => track.stop());
+  recording = undefined;
+}
+
+/** A call or a ring comes first. */
+export function cancelRecording() {
+  turn++;
+  sorting?.abort();
+  if (recording) recording.recorder.onstop = null;
+  if (recording?.recorder.state === "recording") recording.recorder.stop();
+  release();
+  if (!$("counting").hidden) say();
+  if (!$("pick").hidden) view("form"); // its tasks are already saved
+  state("idle");
+}
+
+async function record() {
+  if (page.busy()) return;
+  cancelRecording();
+  const mine = turn;
+  view("form");
+  say();
+  $("mic").disabled = true;
+  let stream;
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } });
+    if (mine !== turn) return stream.getTracks().forEach((track) => track.stop());
+    const type = TYPES.find((one) => MediaRecorder.isTypeSupported(one));
+    const recorder = new MediaRecorder(stream, type && { mimeType: type });
+    const parts = [];
+    recorder.ondataavailable = ({ data }) => parts.push(data);
+    recorder.onstop = () => {
+      release();
+      void sort(new Blob(parts, { type: recorder.mimeType }), mine);
+    };
+    recorder.start();
+    const until = Date.now() + SECONDS * 1000;
+    const count = () => {
+      const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+      $("counting").textContent = t("Listening. {n} seconds left.", { n: left });
+      if (!left && recorder.state === "recording") recorder.stop();
+    };
+    recording = { recorder, stream, clock: setInterval(count, 250) };
+    state("listening");
+    count();
+    $("mic").focus();
+  } catch (error) {
+    stream?.getTracks().forEach((track) => track.stop());
+    if (mine !== turn) return;
+    state("idle");
+    say(
+      error.name === "NotAllowedError"
+        ? t("I need the microphone to hear you. Allow it in your browser and try again.")
+        : t("I couldn't open the microphone. Check that one is connected and try again."),
+    );
+  }
+}
+
+async function sort(sound, mine) {
+  state("sorting");
+  $("counting").textContent = t("Sorting it into tasks…");
+  sorting = new AbortController();
+  let status;
+  let tasks;
+  try {
+    const answer = await fetch(`/plan?language=${language}`, {
+      method: "POST",
+      headers: { "Content-Type": sound.type },
+      body: sound,
+      signal: AbortSignal.any([sorting.signal, AbortSignal.timeout(40_000)]),
+    });
+    status = answer.status;
+    if (answer.ok) ({ tasks } = await answer.json());
+  } catch {
+    // Said below.
+  }
+  if (mine !== turn) return;
+  state("idle");
+  if (status === 429) return say(t("That's enough voice notes for today. You can still type your task."));
+  if (!tasks) return say(t("I couldn't sort that out. Please try again."));
+  if (!tasks.length) return say(t("I didn't hear anything to do. Try again?"));
+  approve(tasks);
+}
+
+function remove(label, action) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.innerHTML = '<svg class="icon" aria-hidden="true"><use href="#i-delete"/></svg>';
+  button.setAttribute("aria-label", label);
+  button.title = label;
+  button.addEventListener("click", action);
+  return button;
+}
+
+function row({ task, steps }) {
+  const item = document.createElement("li");
+  const line = Object.assign(document.createElement("div"), { className: "row" });
+  const tick = Object.assign(document.createElement("input"), { type: "checkbox", checked: true });
+  const name = Object.assign(document.createElement("input"), { type: "text", value: task, maxLength: 120 });
+  const label = () => tick.setAttribute("aria-label", name.value);
+  label();
+  name.setAttribute("aria-label", t("The task"));
+  name.addEventListener("input", label);
+  const list = document.createElement("ul");
+  list.append(
+    ...steps.map((step) => {
+      const one = document.createElement("li");
+      one.append(
+        Object.assign(document.createElement("span"), { textContent: step }),
+        remove(`${t("Delete")}: ${step}`, () => {
+          one.remove();
+          name.focus();
+        }),
+      );
+      return one;
+    }),
+  );
+  line.append(tick, name, remove(t("Delete"), () => {
+    item.remove();
+    ($("heard").querySelector("input") ?? $("say-again")).focus();
+  }));
+  item.append(line, list);
+  return item;
+}
+
+function approve(tasks) {
+  $("heard").replaceChildren(...tasks.map(row));
+  view("approve");
+  $("looks-good").focus();
+}
+
+function close() {
+  view("form");
+  $("heard").replaceChildren();
+  $("mic").focus();
+}
+
+function keep() {
+  const ticked = [...$("heard").children]
+    .filter((item) => item.querySelector("[type=checkbox]").checked)
+    .map((item) => ({ task: item.querySelector("[type=text]").value.trim(), steps: [...item.querySelectorAll("li span")].map((step) => step.textContent) }))
+    .filter(({ task }) => task);
+  if (!ticked.length) return close();
+  const added = addWaiting(ticked);
+  page.showNotes();
+  close();
+  // The first one is ready in the box either way, in case the call can't start.
+  $("task").value = added[0].task;
+  if (added.length === 1) return $("go").focus();
+  $("pick").querySelector(".buttons").replaceChildren(
+    ...added.map((note, n) => {
+      const button = Object.assign(document.createElement("button"), { type: "button", textContent: note.task, className: n ? "plain" : "" });
+      button.addEventListener("click", () => {
+        view("form");
+        $("task").value = note.task;
+        void page.start(note.task);
+      });
+      return button;
+    }),
+  );
+  view("pick");
+  $("pick").querySelector("button").focus();
+}
+
+export function setUpPlan(lent) {
+  page = lent;
+  if (!window.MediaRecorder || !navigator.mediaDevices?.getUserMedia) return;
+  $("mic").hidden = false;
+  $("mic").addEventListener("click", () => (recording ? recording.recorder.stop() : void record()));
+  $("approve").addEventListener("submit", (event) => {
+    event.preventDefault();
+    keep();
+  });
+  $("say-again").addEventListener("click", () => {
+    close();
+    void record();
+  });
+  $("drop").addEventListener("click", close);
+  $("not-now").addEventListener("click", () => {
+    view("form");
+    $("mic").focus();
+  });
+}

@@ -1,5 +1,5 @@
-// Usage: node --env-file=.env quiet-test/jatayu.ts [practice|real|practiceKannada|realKannada]
-// Can Jatayu tell struggling or drifting from ordinary muttering? `want` was written before any run. Tune only on practice.
+// Usage: node --env-file=.env quiet-test/notice.ts [practice|real|practiceKannada|realKannada]
+// Can he tell struggling or drifting from ordinary muttering? `want` was written before any run. Tune only on practice.
 import { Meter } from "../src/cost.ts";
 import { decide, withCutoff } from "../src/decide.ts";
 import { patient } from "../src/prepare.ts";

@@ -1,11 +1,11 @@
 // The call you asked for: booking it, the ringing screen, and putting it off.
 import { askToRing } from "./push.js";
+import { language as pageLanguage, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "stay-on-the-line.booking";
-const CALLING = { en: "Narada is calling", kn: "ನಾರದ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾರೆ" };
 let page; // what app.js lends us: { start, show, problem, busy }
-const READY = { message: "The squirrel has started a draft for you.", outline: "The squirrel has started an outline for you.", hands: "The squirrel has made a short plan for you." };
+const READY = { message: t("I've started a draft for you."), outline: t("I've started an outline for you."), hands: t("I've made a short plan for you.") };
 let booking; // { id, task, at, language, reaches, prepared, step }
 let tone;
 
@@ -19,17 +19,20 @@ function keep(next) {
   }
   $("book").hidden = Boolean(next);
   $("booked").hidden = !next;
+  if (next) $("callback").hidden = true;
   if (!next) return;
-  const time = new Date(next.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-  $("booked-text").textContent = `I'll ring you at ${time} about: ${next.task}`;
+  const at = new Date(next.at);
+  const time = at.toLocaleTimeString(pageLanguage === "od" ? "or" : pageLanguage === "en" ? [] : pageLanguage, { hour: "numeric", minute: "2-digit" });
+  const today = at.getDate() === new Date().getDate();
+  $("booked-text").textContent = `${today ? t("I'll call you at {time}", { time }) : t("I'll call you tomorrow at {time}", { time })}: ${next.task}`;
   $("booked-ready").textContent = READY[next.prepared?.kind] ?? "";
-  $("booked-how").textContent = next.reaches ? "" : "Notifications are off, so keep this page open.";
+  $("booked-how").textContent = next.reaches ? "" : t("Notifications are off, so keep this page open.");
 }
 
 const post = (action, body) => fetch(`/bookings/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
 /** The next time the clock shows this, today or tomorrow. */
-function next(clock) {
+export function next(clock) {
   const [hours, minutes] = clock.split(":").map(Number);
   const at = new Date();
   at.setHours(hours, minutes, 0, 0);
@@ -37,8 +40,30 @@ function next(clock) {
   return at.getTime();
 }
 
-/** The squirrel usually needs a few seconds. */
-async function waitForSquirrel(id) {
+/** When a call asked for out loud should ring. "At 4" means whichever 4 comes next. */
+export function toTime(when, now = Date.now()) {
+  if (when.minutes) return now + when.minutes * 60_000;
+  const [hours, minutes] = when.clock.split(":").map(Number);
+  const at = new Date(now);
+  if (when.tomorrow) at.setDate(at.getDate() + 1);
+  at.setHours(when.either && when.tomorrow && hours < 7 ? hours + 12 : when.either ? hours % 12 : hours, minutes, 0, 0);
+  while (at.getTime() <= now) at.setHours(at.getHours() + (when.either ? 12 : 24));
+  return at.getTime();
+}
+
+/** Books a call asked for during a call. The answer tells him what to say. */
+export async function bookByVoice(when, task) {
+  const old = booking;
+  if (old && old.task !== task) return {}; // one call is kept at a time
+  const at = toTime(when);
+  if (!(await bookCall({ task, at, language: pageLanguage, ask: false }))) return {};
+  if (old) void post("remove", { id: old.id }).catch(() => {});
+  const time = new Date(at);
+  return { time: `${time.getHours() % 12 || 12}:${String(time.getMinutes()).padStart(2, "0")}`, reaches: booking.reaches };
+}
+
+/** Preparing usually takes a few seconds. */
+async function waitUntilReady(id) {
   for (let n = 0; n < 15; n++) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     if (booking?.id !== id || booking.prepared) return;
@@ -48,21 +73,23 @@ async function waitForSquirrel(id) {
   }
 }
 
-export async function bookingFor(task, clock, language) {
+/** `left` is what the person still has to do, when this is a call-back. */
+export async function bookCall({ task, at, language, left, ask = true }) {
+  const buttons = [$("later"), ...$("callback").querySelectorAll("button")];
   page.problem("");
-  $("later").disabled = true;
+  for (const button of buttons) button.disabled = true;
   try {
-    const address = await askToRing().catch(() => undefined);
-    const at = next(clock);
-    const answer = await post("add", { task, at, language, address });
-    if (answer.status === 429) return page.problem("That's as many rings as I can keep for now. Cancel one, or try again later.");
+    const address = await askToRing(ask).catch(() => undefined);
+    const answer = await post("add", { task, at, language, address, left });
+    if (answer.status === 429) return page.problem(t("That's as many rings as I can keep for now. Cancel one, or try again later."));
     if (!answer.ok) throw new Error();
     keep({ id: (await answer.json()).id, task, at, language, reaches: Boolean(address) });
-    void waitForSquirrel(booking.id);
+    void waitUntilReady(booking.id);
+    return true;
   } catch {
-    page.problem("I couldn't set that up. Please try again.");
+    page.problem(t("I couldn't set that up. Please try again."));
   } finally {
-    $("later").disabled = false;
+    for (const button of buttons) button.disabled = false;
   }
 }
 
@@ -93,7 +120,7 @@ function hush() {
 }
 
 function ringing(step = "") {
-  $("caller").textContent = CALLING[booking.language] ?? CALLING.en;
+  $("caller").textContent = t("Jambavan is calling");
   $("about").textContent = booking.task;
   $("step").textContent = step;
   if (!$("ringing").hidden) return;
@@ -111,7 +138,7 @@ function stopRinging() {
 const givenUp = () => {
   keep(undefined);
   stopRinging();
-  page.problem("I'll stop ringing for today. That's okay. Press Call now whenever you're ready.");
+  page.problem(t("I'll stop ringing for today. That's okay. Press Call me now whenever you're ready."));
 };
 
 /** Asks the server what's happening, once the time has come. `tapped` means they came from the notification. */
@@ -150,7 +177,7 @@ export function setUpBooking(lent) {
   $("snooze").addEventListener("click", async () => {
     hush();
     const answer = await post("later", { id: booking.id }).catch(() => undefined);
-    if (!answer) return page.problem("I couldn't reach the server. Please try again.");
+    if (!answer) return page.problem(t("I couldn't reach the server. Please try again."));
     if (answer.status === 404) return givenUp();
     keep({ ...booking, at: (await answer.json()).at });
     page.show("start");
@@ -158,7 +185,7 @@ export function setUpBooking(lent) {
   $("cancel").addEventListener("click", async () => {
     const answer = await post("remove", { id: booking.id }).catch(() => undefined);
     if (answer?.ok) keep(undefined);
-    else page.problem("I couldn't cancel that. Please try again.");
+    else page.problem(t("I couldn't cancel that. Please try again."));
   });
   navigator.serviceWorker?.addEventListener("message", ({ data }) => data === "tapped" && void look(true));
   setInterval(() => void look(), 2000);

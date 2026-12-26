@@ -21,10 +21,13 @@ function setup(about: About, habits: Habits = { checkIn: 8 }, minuteMs = 60_000)
   let time = 0;
   const services: Services = {
     decide: async () => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 } }),
+    stopsEarly: async () => false,
     confirmsDone: async () => false,
     chat: async () => "Start with the cups.",
     speak: async () => Buffer.from("sound"),
     writeNote: async () => undefined,
+    when: async () => undefined,
+    book: async () => undefined,
     whatAbout: async () => ({ about, switched: false }),
       nameTask: async () => "",
       watch: async () => "fine",

@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-interface Saved { id: string; task: string; done: string; next: string; finished: boolean }
+interface Saved { id: string; task: string; done: string; next: string; finished: boolean; steps?: string[] }
 interface Notes {
   notes(): Saved[];
   remember(note: Omit<Saved, "id">): void;
   forTask(task: string): Saved | undefined;
   update(id: string, change: Partial<Saved>): void;
   forget(id: string): void;
+  addWaiting(tasks: { task: string; steps: string[] }[]): void;
   wins(task: string, picked?: Saved): string[];
 }
 
@@ -58,4 +59,23 @@ test("reminds of what was really finished: this task first, then the newest, nev
   assert.deepEqual(memory.wins("write the report", { id: "x", task: "", done: "", next: "", finished: false }), ["the summary", "fold the laundry"]);
   const picked = memory.forTask("write the report");
   assert.deepEqual(memory.wins("write the report", picked), ["fold the laundry", "clean my desk"]);
+});
+
+test("keeps tasks from a voice note waiting, first on top, without losing where one stopped", () => {
+  memory.remember({ task: "clean my desk", done: "the drawer", next: "the cables", finished: false });
+  memory.addWaiting([
+    { task: "water the plants", steps: ["Fill the jug"] },
+    { task: "Clean the desk", steps: ["Clear one corner"] },
+    { task: "water plants", steps: [] },
+  ]);
+  const saved = memory.notes();
+  assert.deepEqual(saved.map((note) => note.task), ["water the plants", "Clean the desk"]);
+  assert.equal(new Set(saved.map((note) => note.id)).size, 2);
+  assert.equal(memory.forTask("clean my desk")?.next, "the cables");
+  assert.deepEqual(saved[0]?.steps, ["Fill the jug"]);
+});
+
+test("tells tasks apart by their vowel signs", () => {
+  memory.remember({ ...note, task: "कल का काम" });
+  assert.equal(memory.forTask("काल की काम"), undefined);
 });

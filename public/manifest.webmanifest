@@ -1,1 +1,1 @@
-{ "name": "Stay on the line", "short_name": "Stay on the line", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#ff4a1c", "theme_color": "#ff4a1c" }
+{ "name": "Stay on the line", "short_name": "Stay on the line", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#ff4a1c", "theme_color": "#ff4a1c", "icons": [{ "src": "/bear.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

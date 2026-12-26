@@ -15,29 +15,38 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:kannada` | The same decisions in Kannada, uses credits |
 | `npm run test:live:kannada` | The four calls in Kannada, uses credits |
 | `npm run test:jambavan`, `npm run test:jambavan:kannada` | Whether he reminds people only of true wins, uses credits. Read the output too |
-| `npm run test:jatayu`, `npm run test:jatayu:kannada` | What Jatayu notices in mutters, uses credits |
-| `npm run test:prepare`, `npm run test:prepare:kannada` | What the squirrel prepares, uses credits. Read the output, passing is not enough |
-| `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one Jatayu steps into, uses credits |
+| `npm run test:notice`, `npm run test:notice:kannada` | What he notices in mutters, uses credits |
+| `npm run test:stopping`, `npm run test:stopping:kannada` | Whether a call ends done or only stopped, uses credits |
+| `npm run test:prepare`, `npm run test:prepare:kannada` | What gets prepared, uses credits. Read the output, passing is not enough |
+| `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
+| `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one where he offers help unasked, uses credits |
 
 Before calling a change done, run `check` and `test`. After changing `src/decide.ts`, also run
-`test:quiet`, `test:replies` and `test:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
+`test:quiet`, `test:replies`, `test:kannada`, `test:stopping` and `test:stopping:kannada`. After changing `src/call.ts`, `src/memory.ts`, `src/habits.ts`, `src/server.ts` or
 `src/sarvam.ts`, also run `test:live` and `test:live:kannada`.
 After changing `src/prepare.ts` or its instructions in `src/language.ts`, also run `test:prepare` and `test:prepare:kannada`.
-After changing `src/watch.ts`, also run `test:jatayu` and `test:jatayu:kannada`.
+After changing `src/plan.ts` or `dictate` in `src/sarvam.ts`, also run `test:plan` and `test:plan:kannada`.
+After changing `src/watch.ts`, also run `test:notice` and `test:notice:kannada`.
 After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `test:jambavan` and `test:jambavan:kannada`.
 
 ## Where things are
 
 - `src/call.ts`: the rules of a call. No network code.
 - `src/decide.ts`: the questions Prism answers, and the cutoffs.
-- `src/watch.ts`: Jatayu. Looks at the last few mutters together, and reads the answer to his offer.
+- `src/watch.ts`: noticing. Looks at the last few mutters together, and reads the answer to his offer.
 - `src/memory.ts`: writes and checks the note for the next call.
 - `src/habits.ts`, `public/habits.js`: what it learns. Keep the check-in list the same in both.
+- `src/languages/`: one file for each newer language. `public/words/`: the page's text in each language, with the English line as the key.
+  Add new page text to `public/words/english.js` and every language. `quiet-test/speaks.ts <code>` tries one language, uses credits.
+- `src/later.ts`: works out when to call from "call me at 4".
+- `public/bridge.js`: the reward for a finished task.
 - `src/language.ts`: voice, instructions and fixed lines for each language, written in that language.
 - `src/cost.ts`: Sarvam prices and the cost of a call.
 - `src/limits.ts`: who is calling, and the limits on a shared link.
 - `src/booked.ts`, `public/booking.js`: calls people asked for, dodges and the ringing screen.
-- `src/prepare.ts`: the squirrel. Gets a draft, outline or plan and two small steps ready before the ring.
+- `src/prepare.ts`: gets a draft, outline or plan and two small steps ready before the ring.
+- `src/plan.ts`, `public/plan.js`: the voice note. The rules sent to Dictate, the check of its answer, and the approval screen.
+  `quiet-test/plan.ts` holds made-up voice notes.
 - `src/ring.ts`, `public/push.js`, `public/sw.js`: rings a phone. `/ring` is the ringing test page. `.data/` holds the ring keys and
   bookings: never read, print or commit them.
 - `Dockerfile`, `.dockerignore`: how it is packed. Only listed files go in, so a new folder the app needs must be added to both.
@@ -46,7 +55,8 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
 - `src/dev.ts`: refreshes the page during `npm run dev`. Off everywhere else.
 - `src/server.ts`: serves the page and connects each browser to one call.
 - `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.
-- `quiet-test/moments.mjs`: made-up test moments. `quiet-test/prepare.ts`: made-up tasks for the squirrel.
+- `quiet-test/moments.mjs`: made-up test moments. `quiet-test/prepare.ts`: made-up tasks to prepare.
+- `public/bear.png`: Jambavan on the ringing screen, in notifications and on the home screen. `public/icon.svg`: his face, for the tab and the start screen.
 - `docs/architecture.drawio`: diagrams of what runs where, when it speaks, memory and learning.
 
 ## Rules

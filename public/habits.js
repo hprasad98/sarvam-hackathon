@@ -1,4 +1,6 @@
 // What it has learned about you. Lives only in this browser. Every change is small and can be undone.
+import { t } from "./words.js";
+
 const KEY = "stay-on-the-line.habits";
 /** The only check-in gaps it may use, in minutes. src/habits.ts has the same list. */
 export const CHECK_IN_MINUTES = [3, 5, 8, 12, 20];
@@ -46,14 +48,15 @@ export function learn(before, { stuckAt, checkIns = 0, useful = 0, feedback }) {
   const checkIn = CHECK_IN_MINUTES[CHECK_IN_MINUTES.indexOf(before.checkIn) + step] ?? before.checkIn;
   if (checkIn !== before.checkIn) {
     next.checkIn = checkIn;
-    const why = { more: "you wanted me to check on you more", less: "you said it was too much" }[feedback];
-    changes.push(`I'll check in after ${checkIn} quiet minutes, not ${before.checkIn}, because ${why ?? "you didn't need my check-ins"}.`);
+    const change = t("I'll check in after {after} quiet minutes, not {before}.", { after: checkIn, before: before.checkIn });
+    const why = { more: t("You wanted me to check on you more."), less: t("You said it was too much.") }[feedback] ?? t("You didn't need my check-ins.");
+    changes.push(`${change} ${why}`);
   }
   if (Number.isFinite(stuckAt)) {
     next.stuck = [...before.stuck, stuckAt].slice(-5);
     const now = pattern(next);
     if (now !== undefined && now !== pattern(before)) {
-      changes.push(`You often get stuck about ${now} minutes in, so I'll check on you just before that.`);
+      changes.push(t("You often get stuck about {n} minutes in, so I check on you just before that.", { n: now }));
     }
   }
   return { next, changes };

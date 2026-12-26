@@ -4,7 +4,7 @@ const MAX_NOTES = 20;
 
 // "Clean my desk" and "clean the desk" are the same task.
 const same = (task) =>
-  (task.toLowerCase().match(/[\p{L}\p{N}']+/gu) ?? []).filter((word) => !["a", "an", "the", "my"].includes(word)).join(" ");
+  (task.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) ?? []).filter((word) => !["a", "an", "the", "my"].includes(word)).join(" ");
 
 export function notes() {
   try {
@@ -27,6 +27,19 @@ function save(list) {
 export function remember(note) {
   const others = notes().filter((old) => same(old.task) !== same(note.task));
   save([{ id: `${Date.now()}`, ...note }, ...others]);
+}
+
+/** Tasks from a voice note, waiting to be started. The first one goes on top. */
+export function addWaiting(tasks) {
+  const saved = notes();
+  const added = [];
+  for (const { task, steps } of tasks) {
+    if (added.some((note) => same(note.task) === same(task))) continue;
+    const old = saved.find((note) => !note.finished && same(note.task) === same(task));
+    added.push({ id: `${Date.now()}-${added.length}`, task, done: old?.done ?? "", next: old?.next ?? "", finished: false, steps });
+  }
+  save([...added, ...saved.filter((old) => !added.some((note) => same(note.task) === same(old.task)))]);
+  return added;
 }
 
 /** The note to pick up from, if this task was left unfinished. */

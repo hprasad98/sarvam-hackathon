@@ -1,21 +1,32 @@
 // Everything that changes with the language of a call. Prism's questions stay in English for all of them.
 import { CHECK_IN_MINUTES, howToHelp, shift, type Feedback, type Helps } from "./habits.ts";
 import type { Note } from "./memory.ts";
+import { hi } from "./languages/hi.ts";
+import { bn } from "./languages/bn.ts";
+import { gu } from "./languages/gu.ts";
+import { mr } from "./languages/mr.ts";
+import { od } from "./languages/od.ts";
+import { pa } from "./languages/pa.ts";
+import { ta } from "./languages/ta.ts";
+import { te } from "./languages/te.ts";
+import { ml } from "./languages/ml.ts";
 
 export interface Situation {
   task: string;
   minutes: number;
   note?: Note | undefined;
   helps?: Helps | undefined;
-  /** What the squirrel put on their screen. */
+  /** What was prepared and is on their screen. */
   prepared?: string[] | undefined;
 }
 
 export interface Language {
   /** For Saaras and Bulbul. */
   code: string;
+  /** Only when live Saaras uses another code than Bulbul. */
+  hears?: string;
   voice: string;
-  /** Slower and deeper, because Jambavan is old. */
+  /** Both are usual speed and pitch. Changing them made him sound robotic. */
   pace: number;
   pitch: number;
   /** Tells Sarvam 105B how to talk. Written in the language itself, so replies are not translated English. */
@@ -28,7 +39,7 @@ export interface Language {
   tidy(reply: string): string;
   /** Finishes "Write in ..." for the note. */
   noteStyle: string;
-  /** How the squirrel gets a task ready before a ring. The task itself is the next message. */
+  /** How a task gets ready before a ring. The task itself is the next message. */
   prepare: { steps: string; message: string; outline: string; hands: string };
   /** The companion's name, as Saaras may write it. */
   name: RegExp;
@@ -36,33 +47,50 @@ export interface Language {
   calling: RegExp;
   areWeDone: string;
   checkIn: string;
+  /** Every second check-in, so he doesn't repeat himself. */
+  checkAgain: string;
+  /** Added when the reply he was about to give repeats himself. */
+  sayNew: string;
   hardMoment: string;
-  /** Jatayu's two offers: when someone sounds stuck, and when they have drifted away. */
+  /** The two offers nobody asked for: when someone sounds stuck, and when they have drifted away. */
   oneStep: string;
   comeBack: string;
   goodbye: string;
+  /** They are stopping before the task is done. The screen then asks when to call back. */
+  stopHere: string;
+  /** Added to every brief, so he never says he can't call back. */
+  canCall: string;
+  askWhen: string;
+  cantCall: string;
+  /** `time` is like "4" or "4:30". `reaches` is false when only the open page can ring. */
+  willCall: (time: string, reaches: boolean) => string;
   timeUp: string;
   /** For ringing someone at the time they chose. Each dodge gets the next, easier step. */
   ring: { calling: string; steps: string[] };
   /** What it says when someone wants more or less company, so they hear the change at once. */
   promise(before: number, after: number, feedback: Feedback): string;
+  /** Made-up, for quiet-test/speaks.ts: a task, being stuck, a first step, an earlier win, what was finished and what is left. */
+  sample: [task: string, stuck: string, first: string, win: string, done: string, next: string];
+  /** Made-up ways to call him, with his name or a hello. */
+  callsHim: string[];
 }
 
-const HELLO = "hello|hey|hi|are you (?:still )?there|can you hear me|you there";
+export const HELLO = "hello|hey|hi|are you (?:still )?there|can you hear me|you there";
 
 export const languages = {
   en: {
     code: "en-IN",
-    voice: "shubh_en_narration_gentle",
-    pace: 0.95,
-    pitch: -0.1,
+    voice: "rohan_en_recovery",
+    pace: 1,
+    pitch: 0,
     // What changes goes last, so Sarvam can reuse the start of the prompt.
     brief: ({ task, minutes, note, helps, prepared }) =>
       `You are Jambavan, a wise old bear on a phone call, keeping someone company while they do this task: "${task}".
 You are warm, unhurried and a little playful, like an old friend who believes in them. They are an adult, so no pet names such as "little one" or "dear". You never preach, tell old stories or talk about yourself.
 ${[note?.done && `Last time they finished: "${note.done}".`, note?.next && `Last time they stopped at: "${note.next}".`].filter(Boolean).join(" ")}${howToHelp(helps)}${prepared?.length ? `\nThis was prepared for them and is on their screen: "${prepared.join(" / ")}". Point them to one line of it when that helps. ___ marks what only they know. Never read it all out.` : ""}
 What they tell you they finished is true. Never guess at anything else they did before.
-Reply in one or two short spoken sentences, under 18 words in total, in plain English. No lists, no emoji.
+Talk the way a friend talks on the phone: relaxed, with contractions, in one or two short sentences. "Okay, how about you grab just the top sheet? We'll go from there." Not clipped orders such as "Pick up one sheet." Start differently each time.
+Stay under 18 words in total, in plain English. No lists, no emoji. Never repeat yourself or ask something you already asked.
 If they are stuck, give one very small next step they can do in two minutes. Never do the task for them.
 You only hear them. Never claim to see anything, and never talk as if you know what is in front of them. If they say you talk too much, agree briefly and go quiet.
 They have been at it for ${minutes < 1 ? "less than a minute" : minutes === 1 ? "one minute" : `${minutes} minutes`}.`,
@@ -97,25 +125,34 @@ You know nothing except the task, so use only things this job always needs. No _
     calling: new RegExp(`^(?:(?:${HELLO})[\\s,.!?]*)+$`, "i"),
     areWeDone: "Nice work. Are we done, or is there more?",
     checkIn: "Still here. How is it going?",
+    checkAgain: "Hey, I'm still around. Where have you got to?",
+    sayNew: " You already said that to me. Say something new, and don't ask the same question.",
     hardMoment: "This is often where it gets hard. How is it going?",
     oneStep: "That sounds tricky. Want one small step?",
     comeBack: "Still with me? Shall we do one small thing together?",
     goodbye: "You did it. I knew you could. Bye.",
+    stopHere: "Okay, we'll stop here. Pick a time and I'll call you back.",
+    canCall: "You can call them back later. If they ask for that and gave no time, ask what time. Never say you can't call or remind them.",
+    askWhen: "Sure. What time should I call you?",
+    cantCall: "I couldn't set that call up. After we hang up, pick a time on the screen.",
+    willCall: (time, reaches) => `Okay, I'll call you at ${time}.${reaches ? "" : " Keep this page open, or I can't ring you."}`,
     timeUp: "That's all the time we have. Good work today.",
     ring: {
-      calling: "Narada is calling",
+      calling: "Jambavan is calling",
       steps: ["You asked me to call. Let's start small.", "Just open it, or pick up one thing. I'll wait.", "Answer, and tell me what makes it hard."],
     },
     promise: (before, after, feedback) =>
       before === after
         ? `Okay. ${after} quiet minutes is the ${feedback === "less" ? "longest" : "shortest"} I can wait.`
         : `Okay. I'll check in after ${after} quiet minutes, not ${before}.`,
+    sample: ["clean my desk", "I'm stuck, there's too much paper.", "Pick up the top sheet", "fold the laundry", "the drawer", "the cables"],
+    callsHim: ["Jambavan, are you there?", "Hello, are you there?"],
   },
   kn: {
     code: "kn-IN",
     voice: "chetan_kn_conversation",
-    pace: 0.95,
-    pitch: -0.1,
+    pace: 1,
+    pitch: 0,
     brief: ({ task, minutes, note, helps, prepared }) =>
       `ನೀನು ಜಾಂಬವಂತ, ವಯಸ್ಸಾದ ಅನುಭವಿ ಕರಡಿ. ಫ್ರೆಂಡ್ ಒಬ್ರು "${task}" ಕೆಲಸ ಮಾಡ್ತಿದ್ದಾರೆ, ನೀನು ಫೋನ್‌ನಲ್ಲಿ ಜೊತೆಗಿದ್ದೀಯಾ.
 ಹಳೇ ಫ್ರೆಂಡ್ ಥರ ಪ್ರೀತಿ, ತಾಳ್ಮೆ, ಸ್ವಲ್ಪ ತಮಾಷೆ. ಅವರ ಮೇಲೆ ನಿನಗೆ ನಂಬಿಕೆ ಇದೆ. ಉಪದೇಶ ಬೇಡ, ಹಳೇ ಕಥೆ ಬೇಡ, ನಿನ್ನ ಬಗ್ಗೆ ಹೇಳ್ಕೋಬೇಡ.
@@ -161,13 +198,20 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
     calling: new RegExp(`^(?:(?:ಹಲೋ|ಹಾಯ್|ಹೇ|ಇದ್ದೀಯಾ|ಇದ್ದೀರಾ|ಕೇಳಿಸ್ತಿದೆಯಾ|ಕೇಳಿಸ್ತಾ ಇದೆಯಾ|${HELLO})[\\s,.!?]*)+$`, "iu"),
     areWeDone: "ಅಬ್ಬಾ, ಸೂಪರ್! ಎಲ್ಲಾ ಮುಗೀತಾ, ಇಲ್ಲಾ ಇನ್ನೂ ಸ್ವಲ್ಪ ಇದ್ಯಾ?",
     checkIn: "ಏನ್ ಸಮಾಚಾರ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
+    checkAgain: "ನಾನ್ ಇಲ್ಲೇ ಇದ್ದೀನಿ. ಹೇಗ್ ನಡೀತಿದೆ?",
+    sayNew: " ಇದನ್ನ ಆಗ್ಲೇ ಹೇಳಿದ್ದೀಯಾ. ಬೇರೆ ಏನಾದ್ರೂ ಹೇಳು, ಅದೇ ಪ್ರಶ್ನೆ ಮತ್ತೆ ಕೇಳ್ಬೇಡ.",
     hardMoment: "ಈ ಹೊತ್ತಿಗೇ ಸ್ವಲ್ಪ ಬೇಜಾರ್ ಶುರು ಆಗೋದಲ್ವಾ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
     oneStep: "ಸ್ವಲ್ಪ ಕಷ್ಟ ಆಗ್ತಿದೆ ಅನ್ಸುತ್ತೆ. ಒಂದ್ ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳ್ಲಾ?",
     comeBack: "ಇದ್ದೀಯಾ? ಬಾ, ಒಂದ್ ಸಣ್ಣ ಕೆಲಸದಿಂದ ಮತ್ತೆ ಶುರು ಮಾಡೋಣ್ವಾ?",
     goodbye: "ಮುಗಿಸ್ಬಿಟ್ಟೆ ನೋಡು! ನಿನ್ ಕೈಲಿ ಆಗುತ್ತೆ ಅಂತ ನಂಗೊತ್ತಿತ್ತು. ಮತ್ತೆ ಸಿಗೋಣ!",
+    stopHere: "ಸರಿ, ಇಲ್ಲಿಗ್ ನಿಲ್ಸೋಣ. ಮತ್ತೆ ಯಾವಾಗ ಕಾಲ್ ಮಾಡ್ಲಿ ಅಂತ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಹೇಳು.",
+    canCall: "ನೀನು ಅವರಿಗೆ ಆಮೇಲೆ ಕಾಲ್ ಮಾಡಬಹುದು. ಅವರು ಹಾಗೆ ಕೇಳಿ ಸಮಯ ಹೇಳದಿದ್ರೆ, ಎಷ್ಟು ಗಂಟೆಗೆ ಅಂತ ಕೇಳು. ಕಾಲ್ ಮಾಡೋಕೆ, ನೆನಪಿಸೋಕೆ ಆಗಲ್ಲ ಅಂತ ಯಾವತ್ತೂ ಹೇಳ್ಬೇಡ.",
+    askWhen: "ಆಯ್ತು, ಎಷ್ಟು ಗಂಟೆಗೆ ಕಾಲ್ ಮಾಡ್ಲಿ?",
+    cantCall: "ಆ ಕಾಲ್ ಸೆಟ್ ಆಗ್ಲಿಲ್ಲ. ಕಾಲ್ ಇಟ್ಮೇಲೆ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸಮಯ ಆರಿಸ್ಕೋ.",
+    willCall: (time, reaches) => `ಆಯ್ತು, ${time} ಗಂಟೆಗೆ ಕಾಲ್ ಮಾಡ್ತೀನಿ.${reaches ? "" : " ಈ ಪೇಜ್ ತೆರೆದಿಡು, ಇಲ್ಲಾಂದ್ರೆ ಕಾಲ್ ಬರಲ್ಲ."}`,
     timeUp: "ಇವತ್ತಿನ ಟೈಮ್ ಆಯ್ತು. ಚೆನ್ನಾಗ್ ಮಾಡ್ದೆ, ಮತ್ತೆ ಸಿಗೋಣ!",
     ring: {
-      calling: "ನಾರದ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾರೆ",
+      calling: "ಜಾಂಬವಂತ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾರೆ",
       steps: ["ಕಾಲ್ ಮಾಡು ಅಂದಿದ್ದೆ ಅಲ್ವಾ? ಸಣ್ಣದಾಗಿ ಶುರು ಮಾಡೋಣ.", "ಸುಮ್ನೆ ಓಪನ್ ಮಾಡು, ಇಲ್ಲಾ ಒಂದೇ ಒಂದು ವಸ್ತು ಎತ್ಕೋ. ನಾನು ಕಾಯ್ತೀನಿ.", "ಕಾಲ್ ಎತ್ತು, ಏನ್ ಕಷ್ಟ ಆಗ್ತಿದೆ ಅಂತ ಹೇಳು."],
     },
     promise: (before, after, feedback) => {
@@ -175,21 +219,39 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
         return feedback === "less" ? `ಆಯ್ತು, ${after} ನಿಮಿಷ ಸುಮ್ನೆ ಇರ್ತೀನಿ. ಅದಕ್ಕಿಂತ ಜಾಸ್ತಿ ಆಗಲ್ಲ.` : `ಈಗಾಗ್ಲೇ ${after} ನಿಮಿಷಕ್ಕೊಂದ್ಸಲ ಕೇಳ್ತಿದ್ದೀನಿ, ಅದಕ್ಕಿಂತ ಬೇಗ ಆಗಲ್ಲ.`;
       return feedback === "less" ? `ಆಯ್ತು, ಅಷ್ಟೊಂದ್ ಕೇಳಲ್ಲ. ಇನ್ಮೇಲೆ ${after} ನಿಮಿಷಕ್ಕೊಂದ್ಸಲ ಕೇಳ್ತೀನಿ.` : `ಆಯ್ತು, ಇನ್ಮೇಲೆ ${after} ನಿಮಿಷಕ್ಕೊಂದ್ಸಲ ಕೇಳ್ತಾ ಇರ್ತೀನಿ.`;
     },
+    sample: ["ಡೆಸ್ಕ್ ಕ್ಲೀನ್ ಮಾಡೋದು", "ತುಂಬಾ ಪೇಪರ್ ಇದೆ, ಏನು ಮಾಡ್ಬೇಕು ಗೊತ್ತಾಗ್ತಿಲ್ಲ.", "ಮೇಲಿರೋ ಒಂದು ಪೇಪರ್ ಎತ್ಕೋ", "ಬಟ್ಟೆ ಮಡಚೋದು", "ಡ್ರಾಯರ್ ಜೋಡಿಸಿದ್ದು", "ಕೇಬಲ್ ಜೋಡಿಸೋದು"],
+    callsHim: ["ಜಾಂಬವಂತ, ಇದ್ದೀಯಾ?", "ಹಲೋ, ಇದ್ದೀಯಾ?"],
   },
+  hi,
+  bn,
+  gu,
+  mr,
+  od,
+  pa,
+  ta,
+  te,
+  ml,
 } satisfies Record<string, Language>;
+
+export type Code = keyof typeof languages;
 
 /** The lines that never change, so their sound can be reused. They hold nothing about the person. */
 export const fixedLines = (language: Language): Set<string> =>
   new Set([
     language.areWeDone,
     language.checkIn,
+    language.checkAgain,
     language.hardMoment,
     language.oneStep,
     language.comeBack,
     language.goodbye,
+    language.stopHere,
+    language.askWhen,
+    language.cantCall,
     language.timeUp,
     ...CHECK_IN_MINUTES.flatMap((before) => (["less", "more"] as const).map((f) => language.promise(before, shift(before, f), f))),
   ]);
 
 /** Checks the language that came from the browser. */
-export const toLanguage = (value: unknown): Language => (value === "kn" ? languages.kn : languages.en);
+export const toCode = (value: unknown): Code => (typeof value === "string" && Object.hasOwn(languages, value) ? (value as Code) : "en");
+export const toLanguage = (value: unknown): Language => languages[toCode(value)];

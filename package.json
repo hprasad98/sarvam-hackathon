@@ -19,9 +19,13 @@
     "test:prepare:kannada": "node --env-file=.env quiet-test/prepare.ts realKannada",
     "test:jambavan": "node --env-file=.env quiet-test/jambavan.ts real",
     "test:jambavan:kannada": "node --env-file=.env quiet-test/jambavan.ts realKannada",
-    "test:jatayu": "node --env-file=.env quiet-test/jatayu.ts real",
-    "test:jatayu:kannada": "node --env-file=.env quiet-test/jatayu.ts realKannada",
-    "test:kannada": "node --env-file=.env quiet-test/run.mjs realKannada"
+    "test:stopping": "node --env-file=.env quiet-test/stopping.ts en",
+    "test:stopping:kannada": "node --env-file=.env quiet-test/stopping.ts kn",
+    "test:notice": "node --env-file=.env quiet-test/notice.ts real",
+    "test:notice:kannada": "node --env-file=.env quiet-test/notice.ts realKannada",
+    "test:kannada": "node --env-file=.env quiet-test/run.mjs realKannada",
+    "test:plan": "node --env-file=.env quiet-test/plan.ts",
+    "test:plan:kannada": "node --env-file=.env quiet-test/plan.ts kn"
   },
   "dependencies": {
     "web-push": "^4.0.0",

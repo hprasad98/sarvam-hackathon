@@ -2,7 +2,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { toLanguage } from "./language.ts";
+import { toCode, toLanguage, type Code } from "./language.ts";
 import type { Prepared } from "./prepare.ts";
 import { toAddress, type Address, type Send } from "./ring.ts";
 
@@ -11,7 +11,7 @@ export interface Booking {
   /** Only for counting. Never saved to the file. */
   person: string;
   task: string;
-  language: "en" | "kn";
+  language: Code;
   /** When it rings next. */
   at: number;
   /** How many times it has rung. */
@@ -19,12 +19,12 @@ export interface Booking {
   ringing: boolean;
   /** Missing when the person didn't allow notifications. Their open page rings instead. */
   address?: Address | undefined;
-  /** Missing until the squirrel is done, or when it couldn't. */
+  /** Missing until it is ready, or when that failed. */
   prepared?: Prepared | undefined;
 }
 /** What the person's own page may see. */
 export interface Shown {
-  language: "en" | "kn";
+  language: Code;
   task: string;
   at: number;
   ringing: boolean;
@@ -38,7 +38,8 @@ export const MOST_RINGS = 3;
 const LATER = 10 * MINUTE;
 const RING_FOR = 2 * MINUTE;
 const TOO_LATE = 60 * MINUTE;
-const FURTHEST = 24 * 60 * MINUTE;
+/** Any time tomorrow, and a little more in case the clocks differ. */
+const FURTHEST = 49 * 60 * MINUTE;
 const EACH_PERSON = 3;
 const EVERYBODY = 200;
 
@@ -66,7 +67,7 @@ export class Bookings {
     const mine = [...this.#all.values()].filter((booking) => booking.person === person);
     if (mine.length >= EACH_PERSON || this.#all.size >= EVERYBODY) return "full";
     const id = randomBytes(24).toString("base64url");
-    this.#all.set(id, { id, person, task, language: asked.language === "kn" ? "kn" : "en", at, rings: 0, ringing: false, address });
+    this.#all.set(id, { id, person, task, language: toCode(asked.language), at, rings: 0, ringing: false, address });
     this.#changed();
     return id;
   }
@@ -78,7 +79,7 @@ export class Bookings {
     return { language, task, at, ringing, step: stepFor(booking), last: rings >= MOST_RINGS, prepared };
   }
 
-  /** The squirrel is done. The booking may be gone by now. */
+  /** The task is ready. The booking may be gone by now. */
   ready(id: string, prepared: Prepared): void {
     const booking = this.#find(id);
     if (!booking) return;

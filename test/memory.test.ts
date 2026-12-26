@@ -11,6 +11,7 @@ function setup(overrides: Partial<Services> = {}, note?: { done: string; next: s
     "clean my desk",
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
+      stopsEarly: async () => false,
       confirmsDone: async () => false,
       chat: async (system, lines) => {
         asked.push({ system, first: lines[0]?.content ?? "" });
@@ -18,6 +19,8 @@ function setup(overrides: Partial<Services> = {}, note?: { done: string; next: s
       },
       speak: async () => Buffer.from("sound"),
       writeNote: async () => ({ done: "the drawer", next: "the cables" }),
+      when: async () => undefined,
+      book: async () => undefined,
       whatAbout: async () => ({ about: "other", switched: false }),
       nameTask: async () => "",
       watch: async () => "fine",

@@ -63,6 +63,16 @@ export function withCutoff({ choice, probabilities, reply = 0 }: Decision, cutof
   return choice === "finish" ? "finish" : "speak"; // it is going to talk anyway, so ask if they are done
 }
 
+/** They want to end the call. Is the task done, or are they leaving some of it for later? */
+export async function stopsEarly(task: string, said: string[], account: Account): Promise<boolean> {
+  const answers = await ask<{ early: { noul: number } }>(
+    `Task: ${task}\nThe person's last words before the call ends:\n${said.map((line) => `- "${line}"`).join("\n")}`,
+    { early: { type: "noul", instructions: "Is the person stopping while the task is still unfinished, for example because they had enough, have to go, or will do the rest later? Saying the task is complete is not stopping early." } },
+    account,
+  );
+  return answers.early.noul >= 0.5;
+}
+
 /** After "are we done?", did the person say yes? */
 export async function confirmsDone(heard: string, account: Account): Promise<boolean> {
   const answers = await ask<{ done: { noul: number } }>(

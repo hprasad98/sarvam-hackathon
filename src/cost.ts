@@ -1,6 +1,7 @@
 // Adds up what one call costs. Prices in rupees from docs.sarvam.ai, pay-as-you-go, checked 26 December 2026.
 const PRICE = {
   listenMinute: 0.49,
+  dictateMinute: 0.5,
   speakCharacter: 2 / 1000,
   chatIn: 10 / 1e6,
   chatCached: 0.25 / 1e6,
@@ -16,6 +17,10 @@ export class Meter {
 
   heard(bytes: number): void {
     this.listening += (bytes / BYTES_PER_MINUTE) * PRICE.listenMinute;
+  }
+  /** A voice note sent to Dictate. */
+  dictated(seconds: number): void {
+    this.listening += (seconds / 60) * PRICE.dictateMinute;
   }
   spoke(text: string): void {
     this.speaking += [...text].length * PRICE.speakCharacter;

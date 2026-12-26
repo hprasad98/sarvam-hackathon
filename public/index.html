@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stay on the line</title>
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/bear.png">
 <style>
 :root { --red: #ff4a1c; --black: #111; color-scheme: light; }
 * { box-sizing: border-box; }
@@ -13,6 +15,11 @@ main { min-height: 100dvh; display: grid; }
 section { width: min(100%, 720px); margin: auto; padding: 32px 20px; }
 h1, #word { font-weight: 800; line-height: 1; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
 h1 { font-size: clamp(40px, 9vw, 68px); }
+:root:not([lang=en]) :is(h1, #word) { line-height: 1.25; letter-spacing: 0; }
+:root:not([lang=en]) h1 { font-size: clamp(32px, 8vw, 56px); }
+:root:lang(ml) h1 { font-size: clamp(26px, 6vw, 44px); }
+h1, h2, button, summary, p { overflow-wrap: anywhere; }
+:root:not([lang=en]) #word { font-size: clamp(38px, 10vw, 72px); }
 p { max-width: 52ch; }
 label { display: block; font-weight: 600; margin: 32px 0 8px; }
 input, select { width: 100%; font: inherit; font-size: 20px; padding: 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); }
@@ -20,38 +27,127 @@ button { font: inherit; font-weight: 700; min-height: 48px; padding: 12px 22px; 
 button.plain { background: transparent; color: inherit; border-color: currentColor; }
 button:disabled { opacity: .6; cursor: wait; }
 :focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--black); }
-form button { margin-top: 16px; }
+summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+summary.button { list-style: none; text-align: center; font-weight: 700; padding: 12px 22px; border: 3px solid var(--black); border-radius: 12px; }
+summary.button::-webkit-details-marker { display: none; }
+.bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
+.bar img { display: block; }
+.bar select { width: auto; font-size: 16px; font-weight: 600; padding: 8px 10px; background: transparent; }
+form { display: grid; gap: 12px; margin-top: 28px; }
+#go { min-height: 60px; font-size: 20px; }
+#say { display: flex; gap: 12px; }
+#say input, #counting { flex: 1; min-width: 0; }
+#counting { padding: 14px; border: 3px solid var(--black); border-radius: 12px; background: var(--black); color: #fff; font-size: 20px; font-weight: 700; }
+#mic { width: 64px; flex: none; padding: 0; }
+#said { margin: 0; font-weight: 600; }
+#said:empty { display: none; }
+/* While listening there is only the recording. */
+#form.listening > :not(#say, #said) { display: none; }
+#approve, #pick { display: block; margin-top: 28px; }
+#approve h2, #pick h2 { margin-top: 0; font-size: 24px; }
+#heard { list-style: none; margin: 0 0 16px; padding: 0; }
+#heard > li { padding: 12px 0; border-top: 2px solid var(--black); }
+#heard .row { display: flex; align-items: center; gap: 8px; }
+#heard input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 0 4px 0 0; accent-color: var(--black); }
+#heard input[type=text] { flex: 1; min-width: 0; font-size: 16px; padding: 10px 8px; }
+#heard ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 40px; font-size: 15px; }
+#heard ul li { display: flex; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+#heard button { border: 0; padding: 0; width: 48px; flex: none; background: transparent; color: inherit; }
+#heard ul .icon { width: 18px; height: 18px; }
+#approve .buttons { gap: 8px; }
+#approve .buttons button { padding-inline: 16px; }
+#drop { width: 48px; }
+#approve #drop { padding: 0; }
+#pick .buttons { flex-direction: column; }
+#not-now { width: 48px; padding: 0; margin-top: 12px; }
+.fine { font-size: 15px; margin-top: 24px; }
+.fine summary { font-weight: 400; }
 #limits { margin: 16px 0 0; font-weight: 600; }
-small { display: block; margin-top: 20px; font-size: 15px; max-width: 56ch; }
 main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
-main:has(#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]):not([hidden])) { background: var(--red); color: var(--black); }
-.top { display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
-#word { font-size: clamp(64px, 17vw, 136px); margin-top: 48px; }
+/* Jambavan is the screen: the text sits on his chest. He is black on red when he talks, and on black you see only what is awake. */
+#call { width: 100%; min-width: 0; margin: 0; padding: 0; }
+#stage { --cut: #6a6a6a; position: relative; height: clamp(250px, 44dvh, 420px); overflow: hidden; }
+#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]) #stage { --cut: var(--red); background: linear-gradient(var(--red) calc(100% - 3px), var(--black) 0); color: var(--black); }
+#chest { width: min(100%, 720px); margin: auto; padding: 8px 20px 32px; }
+.top { position: relative; z-index: 1; width: min(100%, 720px); margin: auto; padding: 16px 20px; display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
+#task-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#word { font-size: clamp(52px, 12vw, 96px); margin: 8px 0 12px; }
+#bear { position: absolute; bottom: 0; left: 50%; height: 100%; aspect-ratio: 1; translate: -50% 0; overflow: visible; fill: var(--black); }
+#bear .line { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; }
+#bear .beard, #bear .brows, #bear .eyes-open { fill: #fff; }
+#bear .hair { stroke: var(--black); stroke-width: 3.5; }
+#bear .nose, #bear .talk { fill: var(--cut); }
+#bear .shut { stroke: var(--cut); stroke-width: 5; }
+#bear .rings { stroke: var(--black); }
+#bear .rim { fill: var(--red); stroke: var(--red); stroke-width: 11; }
+#bear .ear { fill: var(--red); }
+#bear .head { transform-origin: 160px 200px; rotate: 5deg; translate: 0 10px; }
+#bear :is(.rings, .rim, .ear, .talk, .eyes-open, .eyes-smile) { visibility: hidden; }
+#call:is([data-state=calling], [data-state=thinking], [data-state=hearing], [data-state=saving]) .eyes-open,
+#call[data-state=speaking] :is(.eyes-smile, .talk), #call[data-state=calling] .rings, #call[data-state=hearing] :is(.rim, .ear) { visibility: visible; }
+#call:is([data-state=calling], [data-state=thinking], [data-state=hearing], [data-state=saving], [data-state=speaking]) .eyes-closed, #call[data-state=speaking] .shut { visibility: hidden; }
+#call:is([data-state=calling], [data-state=thinking], [data-state=speaking]) .head { rotate: 0deg; translate: 0 -4px; }
+#call:is([data-state=calling], [data-state=thinking]) .brows { translate: 0 -9px; }
+#call[data-state=hearing] .head { rotate: -9deg; translate: 0 0; }
+#call[data-state=hearing] .shoulders { stroke: var(--red); stroke-width: 6; }
+#call[data-state=speaking] .beard { translate: 0 14px; }
+#call[data-state=paused] #bear { opacity: .45; }
 #detail { min-height: 3em; font-size: 20px; }
 button[aria-pressed=true] { background: var(--black); color: #fff; }
 #changes { margin: 0 0 16px; padding-left: 20px; }
-#again { margin-top: 40px; }
+#again { margin-top: 32px; }
+#ask, #why { margin-top: 28px; }
+#ask h2 { margin-top: 16px; }
 #learned select { font-size: 17px; padding: 10px; }
 #learned label { margin: 12px 0 4px; }
 #learned button { margin-top: 16px; }
-#book { margin-top: 28px; }
+#book .buttons { margin-top: 12px; }
 #book .buttons, #ringing .buttons { flex-wrap: nowrap; }
 #book input { flex: 1; min-width: 0; }
-form #book button { margin: 0; }
-#book-note { font-size: 15px; margin: 10px 0 0; }
-#booked { margin-top: 28px; padding: 16px; border: 3px solid var(--black); border-radius: 12px; overflow-wrap: anywhere; }
+#booked { padding: 16px; border: 3px solid var(--black); border-radius: 12px; overflow-wrap: anywhere; }
 #booked p { margin: 0; }
+#callback details { margin-top: 8px; }
+#callback input { width: auto; font-size: 17px; padding: 10px; }
+#callback p { margin-top: 4px; }
 main:has(#ringing:not([hidden])) { background: var(--black); color: #fff; }
 #ringing { text-align: center; }
+#ringing img { border-radius: 40px; }
 #ringing p { margin: 16px auto 0; font-size: 20px; overflow-wrap: anywhere; }
 #about { font-weight: 700; }
 #ringing .buttons { margin-top: 40px; }
 #ringing button { flex: 1; min-height: 64px; }
 #answer { background: var(--red); border-color: var(--red); color: var(--black); }
 @media (prefers-reduced-motion: no-preference) {
+  #bear .head { transition: rotate .5s, translate .5s; }
+  #bear .brows, #bear .beard { transition: translate .25s; }
+  #call[data-state=calling] .head { animation: ring 1.6s infinite; }
+  #call:is([data-state=quiet], [data-state=paused]) .head { animation: breathe 6s ease-in-out infinite; }
+  #call[data-state=speaking] .talk { transform-origin: 160px 204px; animation: talk .42s ease-in-out infinite alternate; }
+  #call[data-state=speaking] .beard { animation: chin .42s ease-in-out infinite alternate; }
+  @keyframes breathe { 50% { translate: 0 15px; } }
+  @keyframes talk { from { scale: 1 .35; } }
+  @keyframes chin { from { translate: 0 1px; } }
+  #bridge .stone.new { animation: drop .6s cubic-bezier(.3, 1.500, .6, 1) backwards; }
+  #bridge .walker { animation: hop .5s .55s ease-out 2; }
+  @keyframes drop { from { translate: 0 -90px; opacity: 0; } }
+  @keyframes hop { 50% { translate: 0 -12px; } }
   #ringing img { animation: ring 1.6s infinite; }
   @keyframes ring { 0%, 40%, 100% { rotate: 0deg; } 8%, 24% { rotate: -7deg; } 16%, 32% { rotate: 7deg; } }
 }
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round; }
+button:has(.icon), summary.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+summary.button { display: flex; }
+#chest .buttons { gap: 20px; }
+#pause, #hang-up { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
+#pause .icon, #hang-up .icon, #answer .icon { width: 30px; height: 30px; }
+#hang-up { background: var(--red); border-color: var(--red); color: var(--black); }
+#booked { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#cancel, #copy { padding: 0; width: 48px; flex: none; }
+#bridge { display: block; width: min(100%, 460px); margin-top: 20px; overflow: visible; }
+#bridge .stone { fill: var(--black); }
+#bridge .gap { fill: none; stroke: var(--black); stroke-width: 2; stroke-dasharray: 4 5; opacity: .55; }
+#bridge .water { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+#praise { margin: 8px 0 0; font-size: 20px; font-weight: 700; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 h2 { font-size: 17px; margin: 40px 0 8px; }
 #log { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
@@ -62,12 +158,14 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
 #notes li { padding: 14px 0; border-top: 2px solid var(--black); overflow-wrap: anywhere; }
 #notes strong { display: block; font-size: 20px; }
 #notes p { margin: 2px 0; }
-#notes .buttons { margin-top: 10px; }
+#notes .buttons { margin-top: 6px; align-items: center; }
+#notes .quiet { border: 0; padding: 0; width: 48px; background: transparent; color: inherit; }
+#forget { border: 0; padding: 0 6px; background: transparent; color: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 #notes label { margin: 10px 0 4px; }
 #notes input { font-size: 17px; padding: 10px; }
 @media (min-width: 900px) {
   #start:has(aside > :not([hidden])) { width: min(100%, 1160px); display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 72px; align-items: start; }
-  aside > :not([hidden]):first-child h2, aside > [hidden] + div h2 { margin-top: 0; }
+  aside > :first-child h2 { margin-top: 0; }
   #notes { max-height: 45dvh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--black) transparent; }
   #notes .buttons { gap: 8px; }
   #notes button { min-height: 44px; padding: 8px 14px; font-size: 16px; }
@@ -79,32 +177,68 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
 </style>
 </head>
 <body>
+<svg hidden>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.6 3.5 9.4 4l1.2 4-2 1.7a12 12 0 0 0 5.700 5.700l1.700-2 4 1.200.5 2.800c.1 1.400-1 2.600-2.400 2.600C10.500 20 4 13.500 4 5.900 4 4.500 5.200 3.400 6.600 3.500Z"/></symbol>
+  <symbol id="i-hang-up" viewBox="0 0 24 24"><path transform="rotate(135 12 12)" d="M6.6 3.5 9.4 4l1.2 4-2 1.7a12 12 0 0 0 5.700 5.700l1.700-2 4 1.200.5 2.800c.1 1.400-1 2.600-2.400 2.600C10.500 20 4 13.500 4 5.900 4 4.500 5.200 3.400 6.600 3.500Z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-mic-off" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M4 3l16 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1ZM14 7l3 3"/></symbol>
+  <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h3"/></symbol>
+</svg>
 <main>
   <section id="start">
     <div>
-    <h1>What do you keep putting off?</h1>
-    <p>Tell me, and Jambavan will stay on the line while you do it. He mostly keeps quiet.</p>
-    <form id="form">
-      <label for="task">The task</label>
-      <input id="task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
-      <label for="language">We'll talk in</label>
-      <select id="language">
-        <option value="en">English</option>
-        <option value="kn" lang="kn">ಕನ್ನಡ (Kannada)</option>
+    <div class="bar">
+      <img src="/icon.svg" alt="" width="64" height="64">
+      <select id="language" aria-label="We'll talk in">
       </select>
-      <button id="go">Call now</button>
-      <div id="book">
-        <label for="when">Or I'll ring you at</label>
-        <div class="buttons"><input id="when" type="time" required form="none"><button id="later" class="plain" type="button">Ring me</button></div>
-        <p id="book-note">Our server sends the task to Sarvam AI to get a first step ready. It keeps the task, that step, the time and your notification address until the ringing is over. I ring up to 3 times.</p>
+    </div>
+    <h1>What do you keep putting off?</h1>
+    <form id="form">
+      <div id="say">
+        <input id="task" aria-label="The task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
+        <div id="counting" role="timer" hidden></div>
+        <button id="mic" class="plain" type="button" aria-label="Say it instead" title="Say it instead" hidden><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
       </div>
+      <p id="said" role="status"></p>
+      <button id="go"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call me now</button>
+      <details id="book">
+        <summary class="button"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Call me later</summary>
+        <div class="buttons"><input id="when" aria-label="Time to call" type="time" required form="none"><button id="later" type="button" aria-label="Set the call" title="Set the call"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+      </details>
       <div id="booked" role="status" hidden>
         <p><strong id="booked-text"></strong> <span id="booked-ready"></span> <span id="booked-how"></span></p>
-        <button id="cancel" class="plain" type="button">Don't ring me</button>
+        <button id="cancel" class="plain" type="button" aria-label="Cancel this call" title="Cancel this call"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
     </form>
+    <form id="approve" hidden>
+      <h2>Is this right?</h2>
+      <ul id="heard"></ul>
+      <div class="buttons">
+        <button id="looks-good">Looks good</button>
+        <button id="say-again" class="plain" type="button">Say it again</button>
+        <button id="drop" class="plain" type="button" aria-label="Cancel" title="Cancel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+      </div>
+    </form>
+    <div id="pick" hidden>
+      <h2>Which one first?</h2>
+      <div class="buttons"></div>
+      <button id="not-now" class="plain" type="button" aria-label="Cancel" title="Cancel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
     <p id="limits" hidden></p>
-    <small>While you're on the call, speech near your microphone goes to Sarvam AI to be understood. This app saves no recordings. After a call it keeps a short note and what it learned about you in this browser. The next call sends the note, and up to two things you finished, to Sarvam so Jambavan can remind you. You can change or delete both. Headphones work best.</small>
+    <details class="fine">
+      <summary>What you say goes to Sarvam AI. No recordings are saved.</summary>
+      <p><strong>On a call:</strong> speech near your microphone is sent to Sarvam AI to be understood.</p>
+      <p><strong>After it:</strong> a short note and what I learned about you stay in this browser. The next call sends Sarvam the note, and up to two things you finished, so Jambavan can remind you. You can change or delete both.</p>
+      <p><strong>A voice note:</strong> its recording goes to Sarvam AI to become a list. We don't keep it, and the list stays in this browser.</p>
+      <p><strong>When I call you later:</strong> our server sends the task, and what's left of it, to Sarvam AI to get a first step ready. It keeps the task, that step, the time and your notification address until the ringing is over. I ring up to 3 times.</p>
+      <p>Headphones work best.</p>
+    </details>
     </div>
     <aside aria-label="What I know about you">
     <div id="memory" hidden>
@@ -112,8 +246,8 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <ul id="notes"></ul>
       <button id="forget" class="plain" type="button">Forget everything</button>
     </div>
-    <div id="learned" hidden>
-      <h2>What I've learned about you</h2>
+    <details id="learned" hidden>
+      <summary>What I've learned about you</summary>
       <p id="nothing-yet">Nothing yet. On a call, tell me if I check on you too much or not enough. You can also set it here.</p>
       <label for="check-in">When you're quiet, I check in after</label>
       <select id="check-in"></select>
@@ -121,46 +255,91 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <select id="helps"></select>
       <p id="pattern" hidden></p>
       <button id="unlearn" class="plain" type="button">Start learning again</button>
-    </div>
+    </details>
     </aside>
   </section>
   <section id="ringing" hidden>
-    <img src="/narada.svg" alt="" width="150" height="150">
+    <img src="/bear.png" alt="" width="180" height="180">
     <h1 id="caller"></h1>
     <p id="about"></p>
     <p id="step"></p>
     <div class="buttons">
-      <button id="answer" type="button">Answer</button>
-      <button id="snooze" class="plain" type="button">10 more minutes</button>
+      <button id="answer" type="button" aria-label="Answer" title="Answer"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg></button>
+      <button id="snooze" class="plain" type="button" aria-label="10 more minutes"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>10 min</button>
     </div>
   </section>
   <section id="call" hidden>
-    <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
+    <div id="stage">
+      <div class="top"><span id="task-name"></span><span id="clock">0:00</span></div>
+      <svg id="bear" viewBox="0 0 320 320" aria-hidden="true">
+        <defs><g id="bear-head"><circle cx="82" cy="82" r="33"/><circle cx="238" cy="82" r="33"/><path d="M160 54C222 54 254 96 256 148C258 204 218 246 160 246C102 246 62 204 64 148C66 96 98 54 160 54Z"/></g></defs>
+        <path class="rings line" d="M30 62Q18 88 26 116M290 62Q302 88 294 116"/>
+        <path class="shoulders" d="M-70 324C-40 250 50 222 160 222C270 222 360 250 390 324"/>
+        <g class="head">
+          <use class="rim" href="#bear-head"/>
+          <use href="#bear-head"/>
+          <circle class="ear" cx="82" cy="82" r="14"/>
+          <g class="beard">
+            <path d="M108 200C112 222 122 230 136 226C140 222 180 222 184 226C198 230 208 222 212 200C222 226 214 246 200 254C202 262 194 272 184 272C182 284 170 294 160 302C150 294 138 284 136 272C126 272 118 262 120 254C106 246 98 226 108 200Z"/>
+            <path class="hair line" d="M140 244Q142 258 150 268M160 246V280M180 244Q178 258 170 268"/>
+          </g>
+          <path class="nose" d="M138 170C138 160 182 160 182 170C182 182 170 190 160 190C150 190 138 182 138 170Z"/>
+          <path class="shut line" d="M160 190V200M136 202Q148 212 160 201Q172 212 184 202"/>
+          <path class="talk" d="M130 203C146 207 174 207 190 203C188 232 174 240 160 240C146 240 132 232 130 203Z"/>
+          <g class="eyes-open"><circle cx="121" cy="141" r="10"/><circle cx="199" cy="141" r="10"/></g>
+          <path class="eyes-smile line" d="M108 146Q121 131 134 146M186 146Q199 131 212 146"/>
+          <path class="eyes-closed line" d="M107 142Q121 153 135 142M185 142Q199 153 213 142"/>
+          <path class="brows" d="M97 124C102 109 120 103 141 112C130 113 122 117 116 124C112 119 104 119 97 124ZM223 124C218 109 200 103 179 112C190 113 198 117 204 124C208 119 216 119 223 124Z"/>
+        </g>
+      </svg>
+    </div>
+    <div id="chest">
     <div role="status"><p id="word">Calling</p><p id="detail"></p></div>
     <div class="buttons">
-      <button id="pause" class="plain" type="button">Pause listening</button>
-      <button id="hang-up" class="plain" type="button">Hang up</button>
+      <button id="pause" class="plain" type="button"></button>
+      <button id="hang-up" type="button" aria-label="Hang up" title="Hang up"><svg class="icon" aria-hidden="true"><use href="#i-hang-up"/></svg></button>
     </div>
     <div id="ready" hidden>
       <h2>Ready for you</h2>
       <p id="ready-text" tabindex="0"></p>
       <p id="ready-note"></p>
-      <button id="copy" class="plain" type="button">Copy</button>
+      <button id="copy" class="plain" type="button"></button>
     </div>
-    <h2 id="why">Why I spoke or stayed quiet</h2>
-    <ul id="log"></ul>
+    <details id="why"><summary>Why I spoke or stayed quiet</summary><ul id="log"></ul></details>
+    </div>
   </section>
   <section id="end" hidden>
     <h1 id="result-title">Good work.</h1>
     <p id="result"></p>
+    <div id="reward" hidden>
+      <svg id="bridge" viewBox="0 0 320 132" aria-hidden="true"></svg>
+      <p id="praise"></p>
+    </div>
     <p id="saved" hidden></p>
-    <p id="cost" hidden></p>
+    <div id="next" hidden>
+      <h2>While you're warm, what's next?</h2>
+      <div class="buttons" id="next-tasks"></div>
+    </div>
+    <div id="callback" hidden>
+      <h2>When should I call you back?</h2>
+      <div class="buttons">
+        <button type="button" data-minutes="10">In 10 minutes</button>
+        <button class="plain" type="button" data-minutes="60">In an hour</button>
+        <button class="plain" type="button" data-minutes="1440">Tomorrow</button>
+      </div>
+      <details>
+        <summary>Another time</summary>
+        <div class="buttons"><input id="back-at" aria-label="Time to call back" type="time"><button id="back-set" type="button" aria-label="Set the call back" title="Set the call back"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button></div>
+      </details>
+      <p class="fine">What's left goes to Sarvam AI to get a first step ready. Our server keeps the task, that step, the time and your notification address until the ringing is over.</p>
+    </div>
     <div id="lesson" role="status" hidden>
       <h2>What I learned</h2>
       <ul id="changes"></ul>
       <button id="undo" class="plain" type="button">Undo</button>
     </div>
-    <div id="ask" hidden>
+    <details id="ask" hidden>
+      <summary>Help me do better next time</summary>
       <h2>How much did I check on you?</h2>
       <div class="buttons" id="amount">
         <button class="plain" type="button" data-feedback="less">Too much</button>
@@ -169,8 +348,9 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       </div>
       <h2>What helped most?</h2>
       <div class="buttons" id="best"></div>
-    </div>
-    <button id="again" type="button">Start another</button>
+    </details>
+    <button id="again" class="plain" type="button">Start another</button>
+    <p id="cost" class="fine" hidden></p>
   </section>
   <p id="problem" role="alert" hidden></p>
 </main>

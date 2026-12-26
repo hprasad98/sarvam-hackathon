@@ -18,7 +18,7 @@ self.addEventListener("push", (event) => {
   const message = event.data.json();
   if (message.call) {
     const { title, body } = message;
-    return event.waitUntil(self.registration.showNotification(title, { body, tag: "call", renotify: true, vibrate: BUZZ, requireInteraction: true, data: "/?ring" }));
+    return event.waitUntil(self.registration.showNotification(title, { body, icon: "/bear.png", tag: "call", renotify: true, vibrate: BUZZ, requireInteraction: true, data: "/?ring" }));
   }
   const { ring, of, sentAt } = message;
   const late = Math.max(0, Math.round((Date.now() - sentAt) / 1000));

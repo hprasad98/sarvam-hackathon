@@ -1,44 +1,50 @@
-import { bookingFor, setUpBooking } from "./booking.js";
+import { clearBridge, drawBridge, lay, praise } from "./bridge.js";
+import { bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
+import { cancelRecording, setUpPlan } from "./plan.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
+import { LANGUAGES, choose, language, t, translatePage } from "./words.js";
 import { forTask, forget, forgetAll, notes, remember, update, wins } from "./notes.js";
 
 const $ = (id) => document.getElementById(id);
+translatePage();
 const player = new Audio();
 let call; // { socket, stream, context, paused, startedAt, clock, lock }
 
 const status = (word, detail = "") => {
-  $("word").textContent = word;
+  $("word").textContent = t(word);
   $("detail").textContent = detail;
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
   if (id === "call") for (const part of ["saved", "cost", "lesson", "ask"]) $(part).hidden = true;
+  if (id === "start") $("book").after($("booked"));
+  if (id !== "start") cancelRecording();
   for (const view of ["start", "ringing", "call", "end"]) $(view).hidden = view !== id;
 };
 const problem = (text) => {
   $("problem").textContent = text;
   $("problem").hidden = !text;
 };
-const resting = () => status("Quiet", "I'm here. Say \"Jambavan\" if you need me.");
+const resting = (why = "I'm here") => status("Quiet", t("{why}. Say \"Jambavan\" if you need me.", { why: t(why) }));
 
 function log(message) {
   const row = document.createElement("li");
   const words = document.createElement("q");
   const why = document.createElement("span");
   words.textContent = message.text;
-  why.textContent = `${message.action === "quiet" ? "Stayed quiet" : "Spoke"}: ${message.why}`;
+  why.textContent = `${message.action === "quiet" ? t("Stayed quiet") : t("Spoke")}: ${t(message.why)}`;
   row.className = message.action;
   row.append(words, why);
   $("log").prepend(row);
 }
 
-/** What the squirrel got ready. It stays on screen after the call too. */
+/** What was prepared. It stays on screen after the call too. */
 function showReady(prepared) {
   $("ready").hidden = !prepared?.lines.length;
   $("ready-text").textContent = prepared?.lines.join("\n") ?? "";
   $("ready-text").lang = $("language").value;
-  $("ready-note").textContent = prepared?.lines.some((line) => line.includes("___")) ? "Fill in the blanks. Only you know those." : "";
-  $("copy").textContent = "Copy";
+  $("ready-note").textContent = prepared?.lines.some((line) => line.includes("___")) ? t("Fill in the blanks. Only you know those.") : "";
+  icon($("copy"), "copy", t("Copy"));
   $("why").before($("ready"));
 }
 
@@ -57,6 +63,22 @@ function button(text, action, look = "plain") {
   return element;
 }
 
+/** A picture instead of words. The words stay for screen readers and as a tooltip. */
+function icon(element, name, words) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  use.setAttribute("href", `#i-${name}`);
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  svg.append(use);
+  element.replaceChildren(svg);
+  element.setAttribute("aria-label", words);
+  element.title = words;
+  return element;
+}
+
+const showPause = (paused) => icon($("pause"), paused ? "mic-off" : "mic", paused ? t("Listen again") : t("Pause listening"));
+
 function field(name, value) {
   const label = document.createElement("label");
   const input = document.createElement("input");
@@ -67,25 +89,25 @@ function field(name, value) {
 }
 
 function editNote(row, note) {
-  const done = field("Finished", note.done);
-  const next = field("Where you stopped", note.next);
+  const done = field(t("Finished"), note.done);
+  const next = field(t("Where you stopped"), note.next);
   const buttons = document.createElement("div");
   buttons.className = "buttons";
   const save = () => {
     update(note.id, { done: done.input.value.trim(), next: next.input.value.trim() });
     showNotes();
   };
-  buttons.append(button("Save", save, ""), button("Cancel", showNotes));
+  buttons.append(button(t("Save"), save, ""), button(t("Cancel"), showNotes));
   row.replaceChildren(done.label, next.label, buttons);
   done.input.focus();
 }
 
 const option = (value, text) => new Option(text, value);
-$("check-in").append(...CHECK_IN_MINUTES.map((minutes) => option(minutes, `${minutes} minutes`)));
-$("helps").append(option("", "Still finding out"), ...Object.entries(HELPS).map(([value, text]) => option(value, text)));
+$("check-in").append(...CHECK_IN_MINUTES.map((minutes) => option(minutes, t("{n} minutes", { n: minutes }))));
+$("helps").append(option("", t("Still finding out")), ...Object.entries(HELPS).map(([value, text]) => option(value, t(text))));
 $("best").append(
   ...Object.entries(HELPS).map(([value, text]) => {
-    const choice = button(text, () => answer("helps", value));
+    const choice = button(t(text), () => answer("helps", value));
     choice.dataset.helps = value;
     return choice;
   }),
@@ -100,7 +122,7 @@ function showHabits() {
   $("check-in").value = now.checkIn;
   $("helps").value = now.helps;
   $("pattern").hidden = minute === undefined;
-  $("pattern").textContent = `You often get stuck about ${minute} minutes in, so I check on you just before that.`;
+  $("pattern").textContent = t("You often get stuck about {n} minutes in, so I check on you just before that.", { n: minute });
 }
 
 let lesson; // what the last call taught it: { before, report, feedback, helps }
@@ -112,7 +134,7 @@ function applyLesson() {
   const { next, changes } = learn(before, { ...report, feedback });
   if (helps && helps !== before.helps) {
     next.helps = helps;
-    changes.push(`I'll go with ${HELPS[helps].toLowerCase()} next time, because that helped most.`);
+    changes.push(t("Next time I'll go with what helped most: {help}.", { help: t(HELPS[helps]) }));
   }
   saveHabits(next);
   $("changes").replaceChildren(
@@ -133,6 +155,9 @@ function answer(question, value) {
   applyLesson();
 }
 
+/** A task nobody has worked on yet, such as one from a voice note. */
+const isWaiting = (note) => Boolean(note && !note.finished && !note.done && !note.next);
+
 function showNotes() {
   const saved = notes();
   $("memory").hidden = saved.length === 0;
@@ -142,9 +167,10 @@ function showNotes() {
       const title = document.createElement("strong");
       title.textContent = note.task;
       const lines = [
-        note.finished ? "All done." : "",
-        note.done && `Finished: ${note.done}`,
-        !note.finished && note.next && `Stopped at: ${note.next}`,
+        note.finished ? t("All done.") : "",
+        isWaiting(note) && note.steps?.[0],
+        note.done && `${t("Finished")}: ${note.done}`,
+        !note.finished && note.next && `${t("Stopped at")}: ${note.next}`,
       ].filter(Boolean);
       const text = lines.map((line) => {
         const p = document.createElement("p");
@@ -153,13 +179,13 @@ function showNotes() {
       });
       const buttons = document.createElement("div");
       buttons.className = "buttons";
-      if (!note.finished) buttons.append(button("Pick up here", () => start(note.task, note), ""));
+      if (!note.finished) buttons.append(button(isWaiting(note) ? t("Call me now") : t("Pick up here"), () => start(note.task, note), ""));
       buttons.append(
-        button("Edit", () => editNote(row, note)),
-        button("Delete", () => {
+        icon(button("", () => editNote(row, note), "quiet"), "edit", t("Edit")),
+        icon(button("", () => {
           forget(note.id);
           showNotes();
-        }),
+        }, "quiet"), "delete", t("Delete")),
       );
       row.append(title, ...text, buttons);
       return row;
@@ -170,6 +196,13 @@ function showNotes() {
 async function start(task, note = forTask(task), prepared) {
   if (call || $("go").disabled) return;
   problem("");
+  cancelRecording();
+  // He hasn't seen them work on it, so it goes as a plan and not as where they stopped.
+  if (isWaiting(note)) {
+    const { steps = [] } = note;
+    if (steps.length) prepared ??= { kind: "hands", first: steps[0], smaller: steps[1] ?? steps[0], lines: steps };
+    note = undefined;
+  }
   $("go").disabled = true;
   const now = habits();
   const mine = { task };
@@ -185,8 +218,8 @@ async function start(task, note = forTask(task), prepared) {
     $("go").disabled = false;
     return problem(
       error.name === "NotAllowedError"
-        ? "I need the microphone to hear you. Allow it in your browser and try again."
-        : "I couldn't open the microphone. Check that one is connected and try again.",
+        ? t("I need the microphone to hear you. Allow it in your browser and try again.")
+        : t("I couldn't open the microphone. Check that one is connected and try again."),
     );
   }
   call = mine;
@@ -203,7 +236,7 @@ async function start(task, note = forTask(task), prepared) {
 
   mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value, prepared, wins: wins(task, note) }));
   mine.socket.onmessage = ({ data }) => receive(data);
-  mine.socket.onclose = () => finish("Start another when you're ready.", "The call dropped.");
+  mine.socket.onclose = () => finish(t("Start another when you're ready."), t("The call dropped."));
   mine.clock = setInterval(() => {
     const seconds = Math.floor((Date.now() - mine.startedAt) / 1000);
     $("clock").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -214,8 +247,8 @@ async function start(task, note = forTask(task), prepared) {
   showReady(prepared);
   $("clock").textContent = "0:00";
   $("task-name").textContent = task;
-  $("pause").textContent = "Pause listening";
-  status("Calling", "Jambavan is picking up…");
+  showPause(false);
+  status("Calling", t("Jambavan is picking up…"));
   show("call");
   return true;
 }
@@ -237,12 +270,12 @@ function receive(data) {
   if (message.type === "noticed") {
     const row = document.createElement("li");
     row.className = "speak";
-    row.append(Object.assign(document.createElement("span"), { textContent: `Jatayu noticed: ${message.why}` }));
+    row.append(Object.assign(document.createElement("span"), { textContent: `${t("Spoke")}: ${t(message.why)}` }));
     $("log").prepend(row);
   }
   if (message.type === "heard") {
     log(message);
-    if (message.action === "quiet") resting();
+    if (message.action === "quiet") resting(message.why);
     else status("Thinking");
   }
   if (message.type === "task") {
@@ -250,24 +283,33 @@ function receive(data) {
     $("task-name").textContent = message.task;
     showReady();
   }
+  if (message.type === "book") {
+    const { socket, task } = call;
+    void bookByVoice(message.when, task).then((booked) => socket.readyState === WebSocket.OPEN && socket.send(JSON.stringify({ type: "booked", ...booked })));
+  }
   if (message.type === "note") call.note = { done: message.done, next: message.next };
   if (message.type === "report") call.report = message;
   if (message.type === "error") {
-    problem(message.message);
+    problem(t(message.message));
     setTimeout(() => problem(""), 6000);
   }
-  if (message.type === "refused") return finish(message.message, "Not right now.");
+  if (message.type === "refused") {
+    call.refused = true;
+    call.finished = true; // nothing was started, so nothing to come back to
+    return finish(t(message.message), t("Not right now."));
+  }
   if (message.type === "ended") {
     keepNote(message.finished);
+    call.finished = message.finished;
     if (call.report) {
       lesson = { before: habits(), report: call.report };
       applyLesson();
     }
     $("ask").hidden = !call.report;
     $("cost").hidden = !message.cost;
-    $("cost").textContent = `This call used about ₹${Math.max(message.cost, 0.01).toFixed(2)} of Sarvam credits.`;
+    $("cost").textContent = t("This call used about ₹{cost} of Sarvam credits.", { cost: Math.max(message.cost, 0.01).toFixed(2) });
     const goodbye = !player.paused && player.src;
-    const text = message.minutes < 1 ? "You showed up. That counts." : `You stayed with it for ${message.minutes} minute${message.minutes === 1 ? "" : "s"}.`;
+    const text = message.minutes < 1 ? t("You showed up. That counts.") : message.minutes === 1 ? t("You stayed with it for a minute.") : t("You stayed with it for {n} minutes.", { n: message.minutes });
     if (goodbye) player.onended = () => finish(text);
     else finish(text);
     if (goodbye && call) call.socket.onclose = null;
@@ -280,8 +322,8 @@ function keepNote(finished) {
   if (!note && !finished) return;
   remember({ task, done: note?.done ?? "", next: note?.next ?? "", finished });
   $("saved").textContent = finished
-    ? "I'll remember that you finished this."
-    : `Next time we'll start from here: ${note.next || note.done}`;
+    ? t("I'll remember that you finished this.")
+    : `${t("Next time we'll start from here")}: ${note.next || note.done}`;
 }
 
 function played() {
@@ -289,7 +331,26 @@ function played() {
   if (call && !call.paused) resting();
 }
 
-function finish(text, title = "Good work.") {
+/** The reward comes at once, and only for something real. Then the next task is one tap away. */
+function reward(old) {
+  const kind = old.finished ? "s" : old.note?.done ? "p" : "";
+  $("reward").hidden = !kind || old.refused;
+  if (!$("reward").hidden) {
+    const all = lay(kind);
+    drawBridge($("bridge"), all);
+    $("praise").textContent = praise(all);
+  }
+  $("next").hidden = !old.finished || old.refused;
+  $("next-tasks").replaceChildren(
+    ...notes().filter((note) => !note.finished).slice(0, 2).map((note, n) => button(note.task, () => start(note.task, note), n ? "plain" : "")),
+    button(t("Something new"), () => $("again").click()),
+  );
+  $("again").hidden = !$("next").hidden;
+}
+
+let unfinished; // the task the last call left open: { task, left }
+
+function finish(text, title = t("Good work.")) {
   if (!call) return;
   const old = call;
   call = undefined;
@@ -305,6 +366,11 @@ function finish(text, title = "Good work.") {
   $("result-title").textContent = title;
   $("result").textContent = text;
   $("again").before($("ready"));
+  reward(old);
+  // He owns the task until it's done, so an unfinished one gets another call.
+  unfinished = old.finished ? undefined : { task: old.task, left: old.note?.next };
+  $("callback").after($("booked"));
+  $("callback").hidden = !unfinished || !$("booked").hidden;
   $("go").disabled = false;
   show("end");
 }
@@ -319,8 +385,8 @@ $("pause").addEventListener("click", () => {
   call.paused = !call.paused;
   silence();
   call.socket.send(JSON.stringify({ type: "pause", paused: call.paused }));
-  $("pause").textContent = call.paused ? "Listen again" : "Pause listening";
-  if (call.paused) status("Paused", "The microphone is off.");
+  showPause(call.paused);
+  if (call.paused) status("Paused", t("The microphone is off."));
   else resting();
   for (const track of call.stream.getTracks()) track.enabled = !call.paused;
 });
@@ -329,38 +395,39 @@ $("hang-up").addEventListener("click", () => {
     call.socket.send(JSON.stringify({ type: "end" }));
     call.paused = true;
     silence();
-    status("Saving", "Writing down where you stopped.");
-  } else finish("Start another when you're ready.", "The call ended.");
+    status("Saving", t("Writing down where you stopped."));
+  } else finish(t("Start another when you're ready."), t("The call ended."));
 });
 $("copy").addEventListener("click", async () => {
   try {
     await navigator.clipboard.writeText($("ready-text").textContent);
-    $("copy").textContent = "Copied";
+    icon($("copy"), "check", t("Copied"));
   } catch {
     getSelection().selectAllChildren($("ready-text"));
   }
 });
 $("forget").addEventListener("click", () => {
-  if (!confirm("Forget every note? This can't be undone.")) return;
+  if (!confirm(t("Forget every note and your bridge? This can't be undone."))) return;
   forgetAll();
+  clearBridge();
   showNotes();
 });
-try {
-  $("language").value = localStorage.getItem("stay-on-the-line.language") === "kn" ? "kn" : "en";
-} catch {
-  // Storage is turned off. English it is.
-}
+$("language").append(...Object.entries(LANGUAGES).map(([code, name]) => Object.assign(option(code, name), { lang: code })));
+$("language").value = language;
+$("task").value = sessionStorage.getItem("task") ?? "";
+sessionStorage.removeItem("task");
 $("language").addEventListener("change", (event) => {
-  try {
-    localStorage.setItem("stay-on-the-line.language", event.target.value);
-  } catch {
-    // It still works for this visit.
-  }
+  sessionStorage.setItem("task", $("task").value);
+  choose(event.target.value);
 });
 setUpBooking({ start, show, problem, busy: () => Boolean(call) });
+setUpPlan({ start, showNotes, busy: () => Boolean(call) || $("go").disabled });
 $("later").addEventListener("click", () => {
-  if ($("task").reportValidity() && $("when").reportValidity()) void bookingFor($("task").value.trim(), $("when").value, $("language").value);
+  if ($("task").reportValidity() && $("when").reportValidity()) void bookCall({ task: $("task").value.trim(), at: next($("when").value), language: $("language").value });
 });
+const callBack = (at) => void bookCall({ ...unfinished, at, language: $("language").value });
+for (const choice of $("callback").querySelectorAll("[data-minutes]")) choice.addEventListener("click", () => callBack(Date.now() + choice.dataset.minutes * 60_000));
+$("back-set").addEventListener("click", () => ($("back-at").value ? callBack(next($("back-at").value)) : $("back-at").focus()));
 showNotes();
 showHabits();
 for (const choice of $("amount").children) choice.addEventListener("click", () => answer("feedback", choice.dataset.feedback));
@@ -371,13 +438,14 @@ $("undo").addEventListener("click", () => {
 $("check-in").addEventListener("change", (event) => saveHabits({ ...habits(), checkIn: Number(event.target.value) }));
 $("helps").addEventListener("change", (event) => saveHabits({ ...habits(), helps: event.target.value }));
 $("unlearn").addEventListener("click", () => {
-  if (!confirm("Forget what I've learned about you? This can't be undone.")) return;
+  if (!confirm(t("Forget what I've learned about you? This can't be undone."))) return;
   resetHabits();
   showHabits();
 });
 $("again").addEventListener("click", () => {
   show("start");
-  $("task").select();
+  $("task").value = "";
+  $("task").focus();
 });
 
 // A shared link runs on the owner's credits, so say what a visitor can expect.
@@ -385,8 +453,7 @@ fetch("/limits")
   .then((response) => response.json())
   .then(({ callMinutes, callsPerPerson }) => {
     if (!callMinutes) return;
-    const count = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
-    $("limits").textContent = `This is a free demo. You get ${count(callsPerPerson, "call")} a day, up to ${count(callMinutes, "minute")} each.`;
+    $("limits").textContent = t("This is a free demo. Calls a day: {calls}. Minutes in each: {minutes}.", { calls: callsPerPerson, minutes: callMinutes });
     $("limits").hidden = false;
   })
   .catch(() => {});

@@ -16,10 +16,13 @@ function setup(sees: (muttered: string[]) => Seen, feedback?: Feedback) {
     "clean my desk",
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
+      stopsEarly: async () => false,
       confirmsDone: async () => true,
       chat: async (_, lines) => (asked.push(lines.at(-1)?.content ?? ""), "Start with the cups."),
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      when: async () => undefined,
+      book: async () => undefined,
       whatAbout: async (heard) => ({ about: heard === "too much" && feedback ? feedback : "other", switched: false }),
       nameTask: async () => "",
       watch: async (_, muttered) => sees(muttered),

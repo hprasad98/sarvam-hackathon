@@ -23,6 +23,27 @@ export async function ask<T>(state: string, questions: Record<string, unknown>, 
   return answers;
 }
 
+/** Dictate: a recording of up to 30 seconds in, and what `rules` asked for out. */
+export async function dictate(sound: Buffer, type: string, code: string, rules: string, { key, meter }: Account): Promise<string> {
+  const form = new FormData();
+  form.set("file", new Blob([new Uint8Array(sound)], { type }), `note.${type.split("/")[1]}`);
+  form.set("language_code", code);
+  form.set("output_rules", rules);
+  const response = await fetch(`${API}/v2/dictate`, { method: "POST", headers: { "api-subscription-key": key }, body: form, signal: AbortSignal.timeout(30_000) });
+  // Only the status, because the body could repeat what was said.
+  if (!response.ok) throw new Error(`Sarvam /v2/dictate returned ${response.status}`);
+  const data = (await response.json()) as {
+    transcript?: string;
+    output?: { text?: string | null; degraded?: string | null };
+    usage?: { audio_duration_s?: number };
+  };
+  meter?.dictated(data.usage?.audio_duration_s ?? 0);
+  const text = data.output?.text ?? "";
+  // Silence is an empty answer. Words with no finished answer is a failure.
+  if (data.output?.degraded || (!text && data.transcript?.trim())) throw new Error("Sarvam /v2/dictate did not finish");
+  return text;
+}
+
 export interface Line {
   role: "user" | "assistant";
   content: string;

@@ -57,8 +57,19 @@ getting you unstuck.
   fallback, but it sleeps after 15 quiet minutes and takes about a minute to wake.
 - **Jambavan is the voice on the call (26 December).** He replaces Tara. In the story he reminds Hanuman of his strength, so
   he reminds people of something they really finished: at the start, and once when stuck. Never more, so it doesn't become
-  nagging. The code picks the reminder and the model only words it. His voice is slower and deeper.
-- **Jatayu notices trouble nobody asks about (26 December).** Each sentence was judged alone, so a row of unhappy mutters was
+  nagging. The code picks the reminder and the model only words it. His voice was slowed and
+  deepened at first, but that sounded robotic. The owner then picked Rohan for English by ear. They liked a Bulbul v3 voice for Kannada, but v3 costs half as much again, so Kannada keeps Chetan.
+- **The screen is the bear (26 December).** The owner chose this over a leather shadow puppet and a wooden toy. A quiet companion
+  should look quiet, so on a silent call you see only closed eyes and a beard. He is also the ringing screen and the app icon.
+- **One main thing on each screen (26 December).** The owner found the page cluttered. The details, the log and the questions
+  after a call are folded away. That speech goes to Sarvam AI stays in plain sight.
+- **One owner, not four helpers (26 December).** The owner saw that splitting one task between Narada, the squirrel, Jambavan
+  and Jatayu left nobody responsible for it. Jambavan now does all of it, and the others are off the screen.
+- **He calls back.** Stopping before the task is done used to leave only a note. Now the end screen asks when to call back.
+  The person always picks. He never books a call by himself, so it can't turn into nagging.
+- **"Done" and "stopping for now" are different.** Both used to be saved as finished, which would lose the call-back and
+  later remind someone of a win they never had. If that check fails, the call counts as done.
+- **He notices trouble nobody asks about (26 December).** Each sentence was judged alone, so a row of unhappy mutters was
   ignored one by one. He reads the last few together.
 - **He offers, he doesn't advise.** "Want one small step?" is easy to ignore if he is wrong. He waits for a pause, offers twice a
   call at most, and stops when told it is too much. An ignored offer counts as an ignored check-in, so it learns from it.
@@ -68,13 +79,13 @@ getting you unstuck.
   ring keys live on a small Railway volume, so an update doesn't lose them.
 - **It will ring people (26 December, being built).** You say when to start, and it calls through a phone
   notification. A real phone call needs a paid service.
-- **The squirrel prepares the task before the ring (built 26 December):** a draft, an outline or a short plan, plus
+- **He prepares the task before the ring (built 26 December):** a draft, an outline or a short plan, plus
   two small steps. The person decides, finishes and sends. This replaces "it never does the task".
 - **Blanks instead of guesses.** It knows only the task, so it writes `___` for the rest. Prism scores each draft, and
   one it doesn't trust is dropped. Then only the first step is used.
 - **Small jobs, one at a time.** One long instruction to 105B gave muddled answers and leaked its own labels. Prism now picks
   the kind of help and 105B writes one thing at a time, which also stays under Sarvam's request limit.
-- **Four helpers, each with one job:** Narada rings, the Ram Setu squirrel prepares, Jambavan is the voice on the
+- **Replaced by "one owner", above. Four helpers, each with one job:** Narada rings, the Ram Setu squirrel prepares, Jambavan is the voice on the
   call, and Jatayu notices when someone is stuck. Ganesha, Hanuman and Garuda appear only as silent, respectful
   art, because people pray to them.
 - **A booked call rings up to 3 times,** 10 minutes apart, with an easier first step each time. Then it stops for
@@ -83,6 +94,18 @@ getting you unstuck.
   language and notification address. Answering or cancelling deletes it. This is the only thing
   it stores about people.
 - **Rings go only to known notification services.** The page supplies the address, so the server checks it.
+- **Ask him out loud (26 December).** "Call me at 4" or "remind me later" books a call. If there is no time, he asks once.
+  He promises only after the page says it is booked, and says so when only the open page can ring. Before, he said he couldn't.
+- **A reward for every finished task (26 December):** a stone on your own bridge, and a pebble for a part. Then "what's next?"
+  while the person is warm. Stones are never taken away and there are no streaks, so a bad day costs nothing.
+- **He never says or asks the same thing twice in a row.** A repeated reply is written once more, and his check-ins alternate.
+- **Eleven languages (26 December),** every one Bulbul can speak. The page changes too, not only the voice. Each has its own
+  instructions in that language. Native speakers still need to check them.
+- **Voice note (26 December):** say what is on your mind instead of typing it. Dictate, because one call gives a list.
+  Approval by tapping, and nothing is saved or started before it. The list holds only what the person said.
+- **Icons where they are clear, words where they aren't.** Each icon button keeps a spoken label.
+- **Spend little.** The cheaper voice model everywhere, and the paid live tests once before a commit, not after each edit.
+- **App icon (26 December):** Jambavan's face, black on orange, the same bear as on the call. The owner chose it from three.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 
 ## What we borrowed

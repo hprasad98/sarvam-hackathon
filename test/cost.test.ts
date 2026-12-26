@@ -20,3 +20,9 @@ test("reuses only lines that say nothing about the person", () => {
     assert.equal(lines.has("Start with the cups."), false);
   }
 });
+
+test("counts a voice note by its length", () => {
+  const meter = new Meter();
+  meter.dictated(30);
+  assert.equal(meter.total.toFixed(4), "0.2500");
+});

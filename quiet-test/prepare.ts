@@ -1,6 +1,6 @@
 // Usage: node --env-file=.env quiet-test/prepare.ts [practice|real|practiceKannada|realKannada]
 // Tune only on the practice sets.
-// Does the squirrel prepare made-up tasks well? Checks the form, then prints everything for a person to read.
+// Are made-up tasks prepared well? Checks the form, then prints everything for a person to read.
 import { Meter } from "../src/cost.ts";
 import { languages } from "../src/language.ts";
 import { helpersFor, prepare, type Helpers, type Kind } from "../src/prepare.ts";

@@ -19,6 +19,8 @@ export interface Heard {
   about: About;
   /** They say they are doing a different task now. */
   switched: boolean;
+  /** They ask to be called or reminded later. */
+  later?: boolean;
 }
 
 /** Checks habits that came from the browser. Anything odd falls back to the default. */
@@ -65,16 +67,24 @@ const switched = {
     "Does the person say that they themselves are now working on a different task, not the one named? The next part of the same task, a short distraction, a plan for later and talking to somebody else are not a different task.",
 };
 
+const LATER_CUTOFF = 0.7;
+const later = {
+  type: "noul",
+  instructions:
+    "Is the person asking the companion to call them, ring them or remind them at a later time? Saying they will call somebody else, or do something later themselves, is not asking the companion.",
+};
+
 export async function whatAbout(heard: string, task: string, account: Account): Promise<Heard> {
-  const answers = await ask<{ switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
+  const answers = await ask<{ later: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
     `Task they started with: "${task}"\nThe person said: "${heard}"`,
-    { about, switched },
+    { about, switched, later },
     account,
   );
   const { choice, probabilities } = answers.about;
   return {
     about: choice !== "elsewhere" && probabilities[choice] >= CUTOFF ? choice : "other",
     switched: choice !== "elsewhere" && answers.switched.noul >= SWITCH_CUTOFF,
+    later: choice !== "elsewhere" && answers.later.noul >= LATER_CUTOFF,
   };
 }
 

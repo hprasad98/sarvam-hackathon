@@ -1,20 +1,22 @@
 // Serves the page and connects each browser to one call. The Sarvam key never leaves this process.
 import { readFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer, type WebSocket } from "ws";
 import { Bookings, openFile } from "./booked.ts";
 import { Call } from "./call.ts";
 import { Meter, type Account } from "./cost.ts";
 import { devReload } from "./dev.ts";
-import { confirmsDone, decide } from "./decide.ts";
+import { confirmsDone, decide, stopsEarly } from "./decide.ts";
 import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
+import { toBooked, whenToCall, type Booked } from "./later.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
 import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
+import { RULES, toTasks } from "./plan.ts";
 import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
 import { loadKeys, readJson, RingTest, sender, toAddress } from "./ring.ts";
-import { chat, listen, speak } from "./sarvam.ts";
+import { chat, dictate, listen, speak } from "./sarvam.ts";
 import { sawTrouble, tookOffer, watch } from "./watch.ts";
 
 const key = process.env.SARVAM_API_KEY ?? "";
@@ -42,7 +44,7 @@ const AUDIO_BYTES_PER_MS = 32;
 const { callMinutes, callsPerPerson } = limits.rules;
 const REFUSED: Record<Refusal, string> = {
   busy: "All the lines are busy right now. Please try again in a few minutes.",
-  person: `You've had your ${callsPerPerson === 1 ? "call" : `${callsPerPerson} calls`} for today. Please come back tomorrow.`,
+  person: "You've had your calls for today. Please come back tomorrow.",
   day: "Today's free calls are used up. Please come back tomorrow.",
 };
 
@@ -51,31 +53,35 @@ const files: Record<string, [string, string]> = {
   "/app.js": ["app.js", "text/javascript; charset=utf-8"],
   "/habits.js": ["habits.js", "text/javascript; charset=utf-8"],
   "/notes.js": ["notes.js", "text/javascript; charset=utf-8"],
+  "/bridge.js": ["bridge.js", "text/javascript; charset=utf-8"],
   "/booking.js": ["booking.js", "text/javascript; charset=utf-8"],
+  "/plan.js": ["plan.js", "text/javascript; charset=utf-8"],
   "/push.js": ["push.js", "text/javascript; charset=utf-8"],
-  "/narada.svg": ["narada.svg", "image/svg+xml"],
+  "/bear.png": ["bear.png", "image/png"],
+  "/icon.svg": ["icon.svg", "image/svg+xml"],
   "/ring": ["ring.html", "text/html; charset=utf-8"],
   "/ring.js": ["ring.js", "text/javascript; charset=utf-8"],
   "/sw.js": ["sw.js", "text/javascript; charset=utf-8"],
   "/manifest.webmanifest": ["manifest.webmanifest", "application/manifest+json"],
   "/mic.js": ["mic.js", "text/javascript; charset=utf-8"],
 };
+for (const name of ["words", ...Object.keys(languages).filter((code) => code !== "en").map((code) => `words/${code}`)]) files[`/${name}.js`] = [`${name}.js`, "text/javascript; charset=utf-8"];
 /** Only this site's own page may open a call or ask for a ring. */
 const fromThisSite = (origin: string | undefined, host: string | undefined): boolean => origin !== undefined && URL.canParse(origin) && new URL(origin).host === host;
 
-/** The squirrel works while the person waits for the ring. Without it, the ring brings a ready-made step. */
-async function getReady(id: string, person: string | undefined): Promise<void> {
+/** Prepares the task while the person waits for the ring. Without it, the ring brings a ready-made step. `left` is used once, never kept. */
+async function getReady(id: string, person: string | undefined, left: string): Promise<void> {
   const booking = bookings.see(id);
   const meter = new Meter();
   if (!booking || (person !== undefined && !limits.prepare(person, meter))) return;
-  const prepared = await prepare(booking.task, toLanguage(booking.language).prepare, helpersFor({ key, meter }));
+  const prepared = await prepare(left ? `${booking.task}. ${left}` : booking.task, toLanguage(booking.language).prepare, helpersFor({ key, meter }));
   if (prepared) bookings.ready(id, prepared);
 }
 
 function book(path: string, asked: Record<string, unknown>, person: string | undefined): [number, object] {
   if (path === "/bookings/add") {
     const id = bookings.add(person ?? "owner", asked);
-    if (id !== "wrong" && id !== "full") getReady(id, person).catch((error: unknown) => console.error("Could not prepare:", error instanceof Error ? error.message.slice(0, 80) : "unknown"));
+    if (id !== "wrong" && id !== "full") getReady(id, person, toNote({ next: asked.left })?.next ?? "").catch((error: unknown) => console.error("Could not prepare:", error instanceof Error ? error.message.slice(0, 80) : "unknown"));
     return id === "wrong" ? [400, {}] : id === "full" ? [429, {}] : [200, { id }];
   }
   if (path === "/bookings/remove") {
@@ -86,6 +92,42 @@ function book(path: string, asked: Record<string, unknown>, person: string | und
   return shown ? [200, shown] : [404, {}];
 }
 
+const SOUNDS = ["audio/webm", "audio/ogg", "audio/mp4", "audio/mpeg", "audio/wav"];
+/** Half a minute of speech is far smaller than this. */
+const MOST_SOUND = 1024 * 1024;
+
+/** The whole recording, or undefined as soon as it is too big. Reading stops there. */
+function readSound(request: IncomingMessage): Promise<Buffer | undefined> {
+  return new Promise((resolve, reject) => {
+    const parts: Buffer[] = [];
+    let size = 0;
+    const read = (part: Buffer): void => {
+      size += part.length;
+      if (size <= MOST_SOUND) return void parts.push(part);
+      request.off("data", read).pause();
+      resolve(undefined);
+    };
+    request.on("data", read).once("end", () => resolve(Buffer.concat(parts))).once("error", reject);
+  });
+}
+
+/** A voice note in, a list of tasks out. The recording and the list are never saved or logged. */
+async function plan(request: IncomingMessage, response: ServerResponse, code: string | null): Promise<void> {
+  const answer = (status: number, body: object = {}): void =>
+    void response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store", ...(status === 413 && { Connection: "close" }) }).end(JSON.stringify(body));
+  const type = (request.headers["content-type"] ?? "").split(";")[0]!.trim().toLowerCase();
+  if (!SOUNDS.includes(type)) return answer(415);
+  const sound = await readSound(request);
+  if (!sound) return answer(413);
+  if (!sound.length) return answer(400);
+  const language = toLanguage(code);
+  const meter = new Meter();
+  const person = caller(request, onRailway);
+  if (person !== undefined && !limits.plan(person, meter)) return answer(429);
+  const text = await dictate(sound, type, language.hears ?? language.code, RULES, { key, meter });
+  answer(200, { tasks: toTasks(text) });
+}
+
 const server = createServer(async (request, response) => {
   const { pathname } = new URL(request.url ?? "/", "http://localhost");
   if (pathname === "/limits") {
@@ -94,6 +136,13 @@ const server = createServer(async (request, response) => {
   }
   if (pathname === "/ring/key") {
     return void response.writeHead(200, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify({ publicKey: ringKeys.publicKey }));
+  }
+  if (pathname === "/plan") {
+    if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
+    return void plan(request, response, new URL(request.url ?? "/", "http://localhost").searchParams.get("language")).catch((error: unknown) => {
+      console.error("Could not plan:", error instanceof Error ? error.message.slice(0, 80) : "unknown");
+      if (!response.headersSent) response.writeHead(502).end();
+    });
   }
   if (pathname === "/ring/test" || pathname.startsWith("/bookings/")) {
     if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
@@ -109,7 +158,8 @@ const server = createServer(async (request, response) => {
   if (dev && pathname === "/dev") return dev.connect(response);
   const file = files[pathname];
   if (!file) return void response.writeHead(404).end("Not found");
-  const body = await readFile(PUBLIC + file[0]);
+  const body = await readFile(PUBLIC + file[0]).catch(() => undefined);
+  if (!body) return void response.writeHead(404).end("Not found");
   response.writeHead(200, { "Content-Type": file[1], "Cache-Control": "no-cache" }).end(dev && file[0].endsWith(".html") ? dev.addTo(body) : body);
 });
 
@@ -166,21 +216,33 @@ function parse(text: string): Record<string, unknown> | undefined {
   }
 }
 
+/** How long to wait for the page to book a call. */
+const BOOKING_MS = 6_000;
+
 function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, note: Note | undefined, habits: Habits, language: Language, prepared: Prepared | undefined, wins: string[]): void {
   const startedAt = Date.now();
   const account = { key, meter };
   let paused = false;
+  let onBooked: ((booked: Booked | undefined) => void) | undefined;
   const call = new Call(
     task,
     {
       decide: (moment) => decide(moment, account),
       confirmsDone: (heard) => confirmsDone(heard, account),
+      stopsEarly: (about, said) => stopsEarly(about, said, account),
       chat: (system, lines) => chat(system, lines, account),
       speak: (text) => say(text, language, account),
       whatAbout: (heard, about) => whatAbout(heard, about, account),
       nameTask: (heard) => nameTask(heard, (system, lines) => chat(system, lines, account)),
       watch: async (about, muttered) => sawTrouble(await watch(about, muttered, account)),
       tookOffer: (offer, heard) => tookOffer(offer, heard, account),
+      when: (heard) => whenToCall(heard, (system, lines) => chat(system, lines, account)),
+      book: (when) =>
+        new Promise((resolve) => {
+          onBooked = resolve;
+          setTimeout(() => resolve(undefined), BOOKING_MS);
+          socket.send(JSON.stringify({ type: "book", when }));
+        }),
       writeNote: (about, lines) =>
         writeNote(about, lines, (system, asked) => chat(system, asked, account), (said, done) => saidDone(said, done, account), language.noteStyle),
     },
@@ -208,7 +270,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
         void call.end();
       },
     },
-    language.code,
+    language.hears ?? language.code,
     account,
   );
   const limit = setTimeout(() => void call.end(language.timeUp), (limited ? callMinutes : OWNER_CALL_MINUTES) * 60_000);
@@ -226,6 +288,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
     }
     const message = parse(data.toString());
     if (message?.type === "played") call.played();
+    if (message?.type === "booked") onBooked?.(toBooked(message));
     if (message?.type === "pause") call.pause((paused = message.paused === true));
     if (message?.type === "end") void call.end();
   });

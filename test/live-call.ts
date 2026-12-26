@@ -95,7 +95,7 @@ async function secondCall(): Promise<boolean> {
   return opened && kept;
 }
 
-/** Books a ring and waits for the squirrel, then answers with something it prepared. */
+/** Books a ring and waits until it is ready, then answers with something it prepared. */
 async function preparedCall(): Promise<boolean> {
   const origin = `http://localhost:${PORT}`;
   const post = async (action: string, body: object) => (await fetch(`${origin}/bookings/${action}`, { method: "POST", headers: { origin }, body: JSON.stringify(body) })).json() as Promise<{ id?: string; prepared?: { first: string } }>;
@@ -106,7 +106,7 @@ async function preparedCall(): Promise<boolean> {
     made = (await post("see", { id })).prepared;
   }
   await post("remove", { id });
-  console.log(`${made ? "ok  " : "MISS"} the squirrel prepared: ${made?.first ?? "nothing"}`);
+  console.log(`${made ? "ok  " : "MISS"} prepared: ${made?.first ?? "nothing"}`);
   const line = new WebSocket(`ws://localhost:${PORT}/call`, { origin });
   const first = kannada ? "ಒಂದು ಕಪ್ ಸಿಂಕ್‌ನಲ್ಲಿ ಇಡು" : "Put one cup in the sink";
   const said = await new Promise<string>((resolve, reject) => {
@@ -123,7 +123,7 @@ async function preparedCall(): Promise<boolean> {
   return Boolean(made) && right;
 }
 
-/** Mutters twice about something going wrong, never asking for help, then says yes to Jatayu's offer. */
+/** Mutters twice about something going wrong, never asking for help, then says yes to the offer. */
 async function watchedCall(): Promise<boolean> {
   const mutters = kannada ? ["ಛೇ, ಮತ್ತೆ ಬಿದ್ದೋಯ್ತು.", "ಥೂ, ಎಷ್ಟು ಕಸ."] : ["Ugh, this mess again.", "Ugh, there's more under here."];
   const sounds = await Promise.all([...mutters, kannada ? "ಹೂಂ, ಹೇಳು." : "Yes please."].map(voiceOf));
@@ -156,7 +156,7 @@ async function watchedCall(): Promise<boolean> {
   const helped = await until(() => said().length === 3, 12);
   line.close();
   console.log(`     third call heard: ${got.flatMap((m) => (m.type === "heard" ? [`${m.text} (${m.action})`] : [])).join(" / ")}`);
-  console.log(`${offered ? "ok  " : "MISS"} Jatayu noticed: ${said()[1] ?? "nothing"}`);
+  console.log(`${offered ? "ok  " : "MISS"} he noticed: ${said()[1] ?? "nothing"}`);
   console.log(`${helped ? "ok  " : "MISS"} after a yes: ${said()[2] ?? "nothing"}`);
   return offered && helped;
 }

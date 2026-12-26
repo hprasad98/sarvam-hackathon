@@ -52,3 +52,7 @@ test("waits when Sarvam is busy, but not after other errors", async () => {
   await assert.rejects(patient(async () => (tries++, Promise.reject(new Error("Sarvam /x returned 400: wrong"))), 1));
   assert.equal(tries, 1);
 });
+
+test("takes the numbers off lists in Indian scripts too", () => {
+  assert.deepEqual(toLines("१. पेपर उठाओ\n२) फ़ाइल खोलो"), ["पेपर उठाओ", "फ़ाइल खोलो"]);
+});

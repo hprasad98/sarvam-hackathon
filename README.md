@@ -12,7 +12,7 @@ Stop Procrastinating track.
 The goal is a companion that learns how you procrastinate and gets better at getting you unstuck.
 See [decisions and plan](docs/decisions.md) and the [diagrams](docs/architecture.md).
 
-**Status, 26 December 2026:** the first full voice call works in English and Kannada.
+**Status, 26 December 2026:** the first full voice call works in English and Kannada. Nine more Indian languages are new and not yet checked by native speakers.
 **Try it: [stay-on-the-line-production.up.railway.app](https://stay-on-the-line-production.up.railway.app)** (3 calls a day, 10 minutes each).
 It remembers where you stopped and adjusts how it helps you.
 
@@ -24,11 +24,26 @@ You need Node.js 22.18 or newer, a microphone and a
 1. Run `npm install`.
 2. Copy `.env.example` to `.env` and add your key.
 3. Run `npm start` and open http://localhost:3000.
-4. Type a task, choose English or Kannada, press **Call now** and allow the microphone.
+4. Type a task (or say it, see below), choose a language, press **Call me now** and allow the microphone.
 
 While changing the code, run `npm run dev` instead. It restarts the server and refreshes the page when you save a file.
 
 Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first.
+
+## Say it instead
+
+Tap the mic beside the task box and say what is on your mind, for up to 30 seconds. Sarvam Dictate turns it into a short
+list: up to 6 tasks, each with a small first step, or one task split into a few steps. You can untick, edit or remove
+anything. Nothing is saved or started until you press **Looks good**, and then you pick which one he calls about first.
+The others wait under **What I remember**.
+
+The recording goes to Sarvam AI. This app does not save or log the recording, the words or the list, and the approved list
+stays in your browser.
+
+On 3 made-up notes each in English and Kannada, spoken by Bulbul, the number of tasks was right every time and things
+already done or left to somebody else were left out. A list took 0.6 to 6 seconds. Real speech and the other nine languages
+are not tried. Steps are still weak at times: a step can repeat the task in other
+words, and one Kannada step said to "open the kitchen".
 
 ## How a call works
 
@@ -36,7 +51,7 @@ Say "Jambavan" or "hello" and he always answers. He never hangs up without askin
 2. Saaras turns the speech into text.
 3. Prism decides: stay quiet, speak or finish.
 4. If it should speak, Sarvam 105B writes one or two short sentences and Bulbul says them.
-5. If it stays quiet, Jatayu looks at your last few mutters together (see below).
+5. If it stays quiet, Prism also looks at your last few mutters together (see below).
 6. The screen lists what it heard and why it spoke or stayed quiet.
 
 In scripted calls with computer-made speech, replies mostly began 1 to 2 seconds after the speaker
@@ -44,13 +59,21 @@ stopped.
 
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 
-## Asking it to ring you
+## One bear, start to finish
 
-Type a task, pick a time and press **Ring me**. At that time it sends a notification, and the page shows a
+Jambavan owns the task you give him until it's done. He gets it ready, rings you, stays on the call and notices when
+you're stuck. If you stop before it's done, he asks when to call you back: in 10 minutes, in an hour, tomorrow or at a
+time you pick. Then he gets a first step ready from what's left, and rings. If you say it's done, he remembers the win.
+
+On 16 made-up endings, 10 in English and 6 in Kannada, he told "done" from "stopping for now" every time.
+
+## Asking him to ring you
+
+Type a task, press **Call me later**, pick a time and press **Set**. At that time it sends a notification, and the page shows a
 ringing screen. You can answer, or ask for 10 more minutes. Each time you put it off, the first step gets easier.
 After 3 rings it stops for the day.
 
-While you wait, the squirrel gets the task ready:
+While you wait, he gets the task ready:
 
 - For writing, a rough draft or outline. Blanks (`___`) mark what only you know.
 - For hands-on work, a short plan.
@@ -59,14 +82,14 @@ While you wait, the squirrel gets the task ready:
 The draft is on the screen during the call and after it, with a Copy button. It is not saved, so copy it if you want
 to keep it. If Prism thinks a draft makes something up, you get only the first step. It never sends anything.
 
-The task goes to Sarvam AI to be prepared. The server keeps the task, what was prepared, the time, language and notification address in a small file until you answer or cancel, or
+The task, and what was left when he calls back, go to Sarvam AI to be prepared. The server keeps the task, what was prepared, the time, language and notification address in a small file until you answer or cancel, or
 the ringing is over. If you don't allow notifications, it rings only while the page is open. On 26 December all 5
 test rings reached one locked phone. `/ring` is a page for testing yours.
 
 ## Jambavan, the voice on the call
 
 In the Ramayana, the old bear Jambavan reminds Hanuman of a strength he had forgotten. Here he reminds you of something
-you really finished before: as a new task starts (a task you left halfway starts from its note instead), and once if you get
+you really finished before: as a new task starts (a task you left halfway skips this), and once if you get
 stuck. Your browser picks up to two reminders from your notes, this same task first. If there is nothing true to say, he says nothing about it.
 
 On 14 made-up situations he had not seen, each tried at the start and at a hard moment, with and without a win:
@@ -76,20 +99,23 @@ On 14 made-up situations he had not seen, each tried at the start and at a hard 
 | English | 31 of 32 | 0 |
 | Kannada | 24 of 24 | 0 |
 
+He is also the call screen: a big black bear with the text on his chest. He tilts his head when he hears you and opens his
+mouth when he talks. When he stays quiet, only his closed eyes and white beard are left in the dark.
+
 Prism did the scoring. Reading the Kannada replies found one it missed: a true reminder with an untrue detail added.
 
-## Jatayu, who notices when you don't ask
+## Noticing when you don't ask
 
-Jatayu stepped in without being asked. One mutter says little, so he looks at the last few together:
+One mutter says little, so he looks at the last few together:
 
 | What he hears | What happens |
 |---|---|
-| The same thing keeps going wrong, or you're getting frustrated | In your next pause, Jambavan offers one small step |
-| You've turned to your phone, a video or a nap | Jambavan checks in sooner, after 2 to 8 minutes |
+| The same thing keeps going wrong, or you're getting frustrated | In your next pause, he offers one small step |
+| You've turned to your phone, a video or a nap | He checks in sooner, after 2 to 8 minutes |
 | You're working, counting, reading or talking to someone | Nothing |
 
 He offers at most twice a call, at least 5 minutes apart, and stops if you say it's too much. When he isn't sure, he stays quiet.
-You never hear him. The screen says what he noticed.
+The screen says what he noticed.
 
 On made-up mutters he had not seen:
 
@@ -150,6 +176,8 @@ A shared link spends the owner's credits, so visitors have limits. When one is r
 | `RUPEES_PER_DAY` | 20 | Sarvam credits a day, for everybody together |
 | `CALLS_AT_ONCE` | 3 | Calls at the same time |
 
+Each address can also sort 10 voice notes a day, which count towards `RUPEES_PER_DAY`. A voice note costs ₹0.50 a minute.
+
 Days change at midnight in India. On your own computer, at `localhost`, calls can last 45 minutes and are
 not counted. The counts are kept in memory, so restarting the app clears them. People who share an
 internet connection share the calls too.
@@ -192,6 +220,16 @@ Result on 30 made-up moments, such as muttering, phone calls, being stuck and fi
 The 70% bar was chosen on 12 separate practice moments. The test uses short, typed English
 sentences, so real speech in a noisy room will be harder.
 
+### Eleven languages
+
+English, Hindi, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil and Telugu. Choosing one changes his
+speech, what he listens for and all the text on the page. Each has its own instructions, written in that language, so replies
+are not translated English.
+
+- **Not checked by native speakers.** Only a short script (`node --env-file=.env quiet-test/speaks.ts hi`) has tried the nine new ones.
+- **Prepared drafts are the weakest part** in the new languages. Some lines are stiff or odd.
+- The tests of when to speak were done in English and Kannada only.
+
 ### In Kannada
 
 The same questions got 19 of 20 made-up Kannada moments right, with no needless interruptions and 1
@@ -228,15 +266,18 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | `npm run test:quiet` | Runs the 30 moments | Yes |
 | `npm run test:replies` | Runs the 26 follow-up moments | Yes |
 | `npm run test:jambavan`, `npm run test:jambavan:kannada` | Checks that he reminds people only of true wins | Yes |
-| `npm run test:jatayu`, `npm run test:jatayu:kannada` | Checks what he notices in made-up mutters | Yes |
+| `npm run test:notice`, `npm run test:notice:kannada` | Checks what he notices in made-up mutters | Yes |
+| `npm run test:stopping`, `npm run test:stopping:kannada` | Checks that he can tell "done" from "stopping for now" | Yes |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
-| `npm run test:live` | Makes four calls to Sarvam, including one Jatayu steps into | Yes |
+| `npm run test:plan`, `npm run test:plan:kannada` | Turns made-up voice notes into task lists and prints them to read | Yes |
+| `npm run test:live` | Makes four calls to Sarvam, including one where he offers help unasked | Yes |
 
 ## Sarvam products
 
 | Product | Used for | Code |
 |---|---|---|
 | Sarvam Prism | Deciding whether to speak, checking notes and drafts, noticing feedback | `src/decide.ts`, `src/watch.ts`, `src/memory.ts`, `src/habits.ts`, `src/prepare.ts` |
+| Sarvam Dictate | Turning a voice note into a list of tasks | `dictate` in `src/sarvam.ts`, `src/plan.ts` |
 | Saaras v4 | Hearing you, live | `listen` in `src/sarvam.ts` |
 | Sarvam 105B | Choosing what to say, writing notes, drafts and plans | `chat` in `src/sarvam.ts` |
 | Bulbul v4 Flash | Speaking | `speak` in `src/sarvam.ts` |

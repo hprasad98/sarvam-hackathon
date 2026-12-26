@@ -1,19 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { Call, isEcho, type Services, type ToBrowser } from "../src/call.ts";
+import { Call, isEcho, repeats, type Services, type ToBrowser } from "../src/call.ts";
 import { withCutoff, type Action } from "../src/decide.ts";
+import type { Note } from "../src/memory.ts";
+import type { Prepared } from "../src/prepare.ts";
 
-function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, minuteMs?: number) {
+function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, minuteMs?: number, more: { note?: Note; prepared?: Prepared } = {}) {
   const sent: ToBrowser[] = [];
   let sounds = 0;
   const call = new Call(
     "clean my desk",
     {
       decide: async () => ({ choice: action, probabilities: { quiet: 0, speak: 0, finish: 0, [action]: sure } }),
+      stopsEarly: async () => false,
       confirmsDone: async () => true,
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      when: async () => undefined,
+      book: async () => undefined,
       whatAbout: async () => ({ about: "other", switched: false }),
       nameTask: async () => "",
       watch: async () => "fine",
@@ -21,7 +26,7 @@ function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, m
       ...overrides,
     },
     { send: (m) => sent.push(m), audio: () => sounds++ },
-    { minuteMs },
+    { minuteMs, ...more },
   );
   const said = () => sent.flatMap((m) => (m.type === "say" ? [m.text] : []));
   return { call, sent, said, sounds: () => sounds };
@@ -77,10 +82,13 @@ test("treats words soon after its answer as part of the conversation, but not la
         const speak = moment.heard === "I'm stuck";
         return { choice: speak ? "speak" : "quiet", probabilities: { quiet: speak ? 0 : 1, speak: speak ? 1 : 0, finish: 0 } };
       },
+      stopsEarly: async () => false,
       confirmsDone: async () => false,
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      when: async () => undefined,
+      book: async () => undefined,
       whatAbout: async () => ({ about: "other", switched: false }),
       nameTask: async () => "",
       watch: async () => "fine",
@@ -119,6 +127,64 @@ test("asks before ending, then ends", async () => {
   await call.heard("yes");
   assert.equal(call.ended, true);
   assert.equal(sent.at(-1)?.type, "ended");
+});
+
+test("a call-back opens with the step the ring showed, not the old note's", async () => {
+  let asked = "";
+  const { call } = setup("quiet", 0.95, { chat: async (_, lines) => ((asked = lines[0]?.content ?? ""), "Pick one book.") }, undefined, {
+    note: { done: "the top shelf", next: "the books" },
+    prepared: { kind: "hands", first: "Pick up one book", smaller: "Touch a book", lines: [] },
+  });
+  await call.begin();
+  assert.match(asked, /Pick up one book/);
+  await call.end();
+});
+
+test("asks whether you're done only once in a row", async () => {
+  const { call, said } = setup("finish", 0.95, { confirmsDone: async () => false });
+  await call.heard("okay bye");
+  call.played();
+  await call.heard("no wait, that's not all");
+  assert.equal(said().filter((line) => /are we done/i.test(line)).length, 1);
+  assert.equal(said().length, 2);
+  await call.end();
+});
+
+test("says something new instead of repeating itself", async () => {
+  const replies = ["How about one cup?", "Sure. How about one cup?", "Okay, grab the pen then."];
+  const { call, said } = setup("speak", 0.95, { chat: async () => replies.shift() ?? "" });
+  await call.heard("I'm stuck");
+  call.played();
+  await call.heard("still stuck");
+  assert.deepEqual(said(), ["How about one cup?", "Okay, grab the pen then."]);
+  await call.end();
+});
+
+test("knows a repeat from a new line, in Kannada too", () => {
+  assert.equal(repeats("ಹಾಯ್! ಒಂದು ಕಪ್ ಎತ್ತಿಡ್ತೀಯಾ?", ["ಒಂದು ಕಪ್ ಎತ್ತಿಡ್ತೀಯಾ?"]), true);
+  assert.equal(repeats("ಒಂದು ಕಪ್ ಎತ್ತಿಡು", ["ಒಂದು ಪೆನ್ ಎತ್ತಿಡು"]), false);
+  assert.equal(repeats("Okay. Take the pen.", ["Okay. Take the cup."]), false);
+});
+
+test("offers to call back when you stop before it's done", async () => {
+  let asked: string[] = [];
+  const { call, sent, said } = setup("finish", 0.95, { stopsEarly: async (_, words) => ((asked = words), true) });
+  await call.heard("I have to go now");
+  call.played();
+  await call.heard("yes, I'll do the rest later");
+  assert.deepEqual(asked, ["I have to go now", "yes, I'll do the rest later"]);
+  assert.match(said().at(-1) ?? "", /call you back/i);
+  const over = sent.at(-1);
+  assert.equal(over?.type === "ended" && over.finished, false);
+});
+
+test("still says goodbye when it can't tell whether you're stopping early", async () => {
+  const { call, sent } = setup("finish", 0.95, { stopsEarly: async () => Promise.reject(new Error("down")) });
+  await call.heard("all done");
+  call.played();
+  await call.heard("yes");
+  const over = sent.at(-1);
+  assert.equal(over?.type === "ended" && over.finished, true);
 });
 
 test("keeps going when you say you're not done", async () => {
@@ -179,10 +245,13 @@ test("reminds of each earlier win once: at the start, then when stuck", async ()
     "clean my desk",
     {
       decide: async () => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 } }),
+      stopsEarly: async () => false,
       confirmsDone: async () => true,
-      chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), "Start with the cups."),
+      chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), `Start with cup ${systems.length}.`),
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      when: async () => undefined,
+      book: async () => undefined,
       whatAbout: async (heard) => ({ about: heard.includes("stuck") ? "stuck" : "other", switched: false }),
       nameTask: async () => "",
       watch: async () => "fine",
@@ -205,10 +274,13 @@ test("starts from the note when there is one, and keeps the win for a hard momen
     "clean my desk",
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
+      stopsEarly: async () => false,
       confirmsDone: async () => true,
       chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), "The cables are next."),
       speak: async () => Buffer.from("sound"),
       writeNote: async () => undefined,
+      when: async () => undefined,
+      book: async () => undefined,
       whatAbout: async () => ({ about: "other", switched: false }),
       nameTask: async () => "",
       watch: async () => "fine",

@@ -1,4 +1,4 @@
-// The squirrel: gets the way in ready before the ring. It prepares, and the person decides, finishes and sends.
+// Gets the way in ready before the ring. It prepares, and the person decides, finishes and sends.
 import type { Account } from "./cost.ts";
 import type { Language } from "./language.ts";
 import { ask, chat } from "./sarvam.ts";
@@ -12,7 +12,7 @@ export interface Prepared {
   smaller: string;
   lines: string[];
 }
-/** What the squirrel needs from Sarvam. */
+/** What preparing needs from Sarvam. */
 export interface Helpers {
   kindOf(task: string): Promise<Kind>;
   write(instructions: string, task: string): Promise<string>;
@@ -43,7 +43,7 @@ export function toPrepared(value: unknown): Prepared | undefined {
 export const toLines = (text: string): string[] =>
   text
     .split("\n")
-    .map((line) => tidy(line.replace(/^\s*(?:[-•*]\s+|\d+[.)]\s*)/, ""), 240))
+    .map((line) => tidy(line.replace(/^\s*(?:[-•*]\s+|\p{Nd}+[.)]\s*)/u, ""), 240))
     .filter((line) => /[\p{L}\p{N}_]/u.test(line))
     .slice(0, MOST_LINES);
 

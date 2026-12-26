@@ -97,11 +97,20 @@ test("answering or cancelling deletes everything", () => {
 
 test("turns down bad bookings and too many", () => {
   const { clock, book } = setUp();
-  for (const odd of [{ task: " " }, { at: "4" }, { at: NaN }, { at: clock.now - 5 * MINUTE }, { at: clock.now + 25 * 60 * MINUTE }, { address: { endpoint: "https://example.com" } }])
+  for (const odd of [{ task: " " }, { at: "4" }, { at: NaN }, { at: clock.now - 5 * MINUTE }, { at: clock.now + 50 * 60 * MINUTE }, { address: { endpoint: "https://example.com" } }])
     assert.equal(book(odd), "wrong", JSON.stringify(odd));
   for (let n = 0; n < 3; n++) assert.ok(book().length > 20);
   assert.equal(book(), "full");
   assert.ok(book({}, "someone else").length > 20);
+});
+
+test("can call back at the same time tomorrow", () => {
+  const { bookings, clock, book, pass, sent } = setUp();
+  const id = book({ at: clock.now + 24 * 60 * MINUTE + 30_000 });
+  pass(23 * 60);
+  assert.equal(sent.length, 0);
+  pass(61);
+  assert.equal(bookings.see(id)?.ringing, true);
 });
 
 test("rings in Kannada, and works without notifications", () => {
@@ -151,7 +160,7 @@ test("bookings survive a restart", async () => {
   }
 });
 
-test("rings with what the squirrel prepared, smaller after a dodge", () => {
+test("rings with what was prepared, smaller after a dodge", () => {
   const { bookings, book, pass, sent } = setUp();
   const id = book();
   const prepared = { kind: "hands" as const, first: "Open the file", smaller: "Find the file", lines: ["a", "b", "c"] };

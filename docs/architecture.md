@@ -21,4 +21,4 @@ changing that file, run `node docs/render-diagrams.mjs` to redraw them.
 
 ## Ringing you
 
-![The squirrel prepares the task, then a booked call rings up to three times, with an easier step each time, and is then deleted](diagrams/5-ringing-you.png)
+![Jambavan prepares the task and rings up to three times, with an easier step each time. If the task isn't finished, he asks when to call back](diagrams/5-ringing-you.png)

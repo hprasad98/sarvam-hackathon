@@ -1,4 +1,4 @@
-// Jatayu. Looks at the last few mutters together, because one alone rarely shows that somebody needs help.
+// Notices trouble nobody asks about. Looks at the last few mutters together, because one alone rarely shows that somebody needs help.
 import type { Account } from "./cost.ts";
 import { ask } from "./sarvam.ts";
 
