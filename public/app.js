@@ -1,4 +1,4 @@
-import { clearBridge, drawBridge, lay, praise } from "./bridge.js";
+import { bear, clearBridge, drawBridge, land, lay, listen, praise, quiet, stepFor, unname } from "./bridge.js";
 import { bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
 import { cancelRecording, setUpPlan } from "./plan.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
@@ -7,6 +7,35 @@ import { forTask, forget, forgetAll, notes, remember, update, wins } from "./not
 
 const $ = (id) => document.getElementById(id);
 translatePage();
+document.querySelector(".bar img").replaceWith(bear({ width: 64, height: 64, "aria-hidden": "true" }));
+
+const root = document.documentElement.style;
+const HUES = [25, 55, 80, 150, 195, 250, 305, 350]; // coral, orange, turmeric, green, teal, blue, lavender, pink
+function showHues() {
+  const now = Number(root.getPropertyValue("--hue") || 80);
+  [...$("hues").children].forEach((dot, n) => dot.setAttribute("aria-pressed", String(HUES[n] === now)));
+}
+$("hues").append(
+  ...HUES.map((hue, n) => {
+    const dot = button("", () => {
+      root.setProperty("--hue", hue);
+      showHues();
+      try {
+        localStorage.setItem("stay-on-the-line.hue", hue);
+      } catch {
+        // Changed for now, just not kept.
+      }
+    });
+    dot.style.setProperty("--dot", hue);
+    dot.setAttribute("aria-label", t("Colour {n}", { n: n + 1 }));
+    return dot;
+  }),
+);
+showHues();
+$("colour").addEventListener("click", () => {
+  $("hues").hidden = !$("hues").hidden;
+  $("colour").setAttribute("aria-expanded", String(!$("hues").hidden));
+});
 const player = new Audio();
 let call; // { socket, stream, context, paused, startedAt, clock, lock }
 
@@ -184,6 +213,7 @@ function showNotes() {
         icon(button("", () => editNote(row, note), "quiet"), "edit", t("Edit")),
         icon(button("", () => {
           forget(note.id);
+          unname(note.task);
           showNotes();
         }, "quiet"), "delete", t("Delete")),
       );
@@ -204,6 +234,7 @@ async function start(task, note = forTask(task), prepared) {
     note = undefined;
   }
   $("go").disabled = true;
+  listen(); // now, while this is still the tap
   const now = habits();
   const mine = { task };
   try {
@@ -215,6 +246,7 @@ async function start(task, note = forTask(task), prepared) {
   } catch (error) {
     mine.stream?.getTracks().forEach((track) => track.stop());
     mine.context?.close();
+    quiet();
     $("go").disabled = false;
     return problem(
       error.name === "NotAllowedError"
@@ -249,6 +281,7 @@ async function start(task, note = forTask(task), prepared) {
   $("task-name").textContent = task;
   showPause(false);
   status("Calling", t("Jambavan is picking up…"));
+  $("done").disabled = false;
   show("call");
   return true;
 }
@@ -334,15 +367,22 @@ function played() {
 /** The reward comes at once, and only for something real. Then the next task is one tap away. */
 function reward(old) {
   const kind = old.finished ? "s" : old.note?.done ? "p" : "";
-  $("reward").hidden = !kind || old.refused;
-  if (!$("reward").hidden) {
-    const all = lay(kind);
-    drawBridge($("bridge"), all);
-    $("praise").textContent = praise(all);
-  }
+  const earned = Boolean(kind) && !old.refused;
+  const open = notes().filter((note) => !note.finished);
+  $("reward").hidden = !earned;
+  if (earned) {
+    const all = lay(kind, old.task);
+    const [first] = open;
+    const next = first && { task: first.task, step: stepFor(first), go: () => start(first.task, first) };
+    drawBridge($("bridge"), all, { task: old.task, next });
+    // Said as it lands, which also lets a screen reader hear it once the screen is up.
+    $("praise").textContent = "";
+    setTimeout(() => ($("praise").textContent = praise(all)), land(kind) + 100);
+  } else quiet();
   $("next").hidden = !old.finished || old.refused;
+  // The first unfinished task is already the glowing stone above.
   $("next-tasks").replaceChildren(
-    ...notes().filter((note) => !note.finished).slice(0, 2).map((note, n) => button(note.task, () => start(note.task, note), n ? "plain" : "")),
+    ...open.slice(1, 2).map((note) => button(note.task, () => start(note.task, note))),
     button(t("Something new"), () => $("again").click()),
   );
   $("again").hidden = !$("next").hidden;
@@ -373,6 +413,7 @@ function finish(text, title = t("Good work.")) {
   $("callback").hidden = !unfinished || !$("booked").hidden;
   $("go").disabled = false;
   show("end");
+  scrollTo(0, 0);
 }
 
 player.onended = played;
@@ -389,6 +430,13 @@ $("pause").addEventListener("click", () => {
   if (call.paused) status("Paused", t("The microphone is off."));
   else resting();
   for (const track of call.stream.getTracks()) track.enabled = !call.paused;
+});
+$("done").addEventListener("click", () => {
+  if (call.socket.readyState !== WebSocket.OPEN) return;
+  call.paused = true;
+  silence();
+  call.socket.send(JSON.stringify({ type: "done" }));
+  $("done").disabled = true;
 });
 $("hang-up").addEventListener("click", () => {
   if (call.socket.readyState === WebSocket.OPEN) {

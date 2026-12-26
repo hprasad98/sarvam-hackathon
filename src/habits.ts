@@ -21,6 +21,8 @@ export interface Heard {
   switched: boolean;
   /** They ask to be called or reminded later. */
   later?: boolean;
+  /** They say the whole task is complete. */
+  finished?: boolean;
 }
 
 /** Checks habits that came from the browser. Anything odd falls back to the default. */
@@ -71,13 +73,21 @@ const LATER_CUTOFF = 0.7;
 const later = {
   type: "noul",
   instructions:
-    "Is the person asking the companion to call them, ring them or remind them at a later time? Saying they will call somebody else, or do something later themselves, is not asking the companion.",
+    'Does the person want the companion to phone them or remind them later, not now? "Call me at 4" and "remind me later" do. Asking what the next step is or was, even with the word remind, calling somebody else, or doing something later themselves do not.',
+};
+
+/** High, because it ends the call. Real ones score above 0.9 and "the plates are done" near 0. */
+const FINISHED_CUTOFF = 0.85;
+const finished = {
+  type: "noul",
+  instructions:
+    'Does the person tell the companion that the whole named task is now complete? "I\'m done", "it\'s done" and "finished!" do. Finishing one part or one item of it, being nearly done, stopping or giving up with some of it left, asking a question, or talking to somebody else do not.',
 };
 
 export async function whatAbout(heard: string, task: string, account: Account): Promise<Heard> {
-  const answers = await ask<{ later: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
+  const answers = await ask<{ later: { noul: number }; finished: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
     `Task they started with: "${task}"\nThe person said: "${heard}"`,
-    { about, switched, later },
+    { about, switched, later, finished },
     account,
   );
   const { choice, probabilities } = answers.about;
@@ -85,6 +95,7 @@ export async function whatAbout(heard: string, task: string, account: Account): 
     about: choice !== "elsewhere" && probabilities[choice] >= CUTOFF ? choice : "other",
     switched: choice !== "elsewhere" && answers.switched.noul >= SWITCH_CUTOFF,
     later: choice !== "elsewhere" && answers.later.noul >= LATER_CUTOFF,
+    finished: choice !== "elsewhere" && answers.finished.noul >= FINISHED_CUTOFF,
   };
 }
 

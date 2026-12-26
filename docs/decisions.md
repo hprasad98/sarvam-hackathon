@@ -96,8 +96,20 @@ getting you unstuck.
 - **Rings go only to known notification services.** The page supplies the address, so the server checks it.
 - **Ask him out loud (26 December).** "Call me at 4" or "remind me later" books a call. If there is no time, he asks once.
   He promises only after the page says it is booked, and says so when only the open page can ring. Before, he said he couldn't.
+  Once it is booked he says bye and hangs up: asking for a later call means they are going. Before, he stayed, and asked
+  "are we done?" when they said bye.
 - **A reward for every finished task (26 December):** a stone on your own bridge, and a pebble for a part. Then "what's next?"
   while the person is warm. Stones are never taken away and there are no streaks, so a bad day costs nothing.
+- **He takes your word for "done" (26 December).** "I'm done" used to get "are we done, or is there more?", and "it's done" was
+  often ignored. A separate question now asks if the whole task is complete, and above 85% he says bye and the stone goes in.
+  He still asks when it is unclear. A Done button does the same without talking. Hanging up means unfinished.
+- **Turmeric instead of orange-red (26 December),** because the first colour was too loud. A dot by the language box
+  opens eight colours. Only the hue differs, so none is too loud and black text stays readable. The choice stays in this browser. The icon is always turmeric.
+- **A finish you can feel (26 December):** the stone falls with a thud, a splash and a buzz, Jambavan hops onto it, and it
+  carries the task's name. A pebble only plops. The next place glows with your next task, one tap from a call. Every
+  seventh stone reaches a place nobody is told about beforehand: a temple, a mango grove, a mountain at sunrise. The sound
+  is made in the browser, so it costs nothing. Names of the last seven stones stay in this browser, and deleting a note
+  takes its name off the stone.
 - **He never says or asks the same thing twice in a row.** A repeated reply is written once more, and his check-ins alternate.
 - **Eleven languages (26 December),** every one Bulbul can speak. The page changes too, not only the voice. Each has its own
   instructions in that language. Native speakers still need to check them.

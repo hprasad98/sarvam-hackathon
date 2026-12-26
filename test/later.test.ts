@@ -31,13 +31,13 @@ function setup(overrides: Partial<Services> = {}) {
   return { call, sent, asked, said: () => sent.flatMap((m) => (m.type === "say" ? [m.text] : [])) };
 }
 
-test("books a call asked for out loud, and carries on with this one", async () => {
-  const { call, asked, said } = setup();
+test("books a call asked for out loud, then hangs up without asking anything", async () => {
+  const { call, sent, asked, said } = setup();
   await call.heard("call me at 4");
   assert.deepEqual(asked, [AT_FOUR]);
-  assert.deepEqual(said(), ["Okay, I'll call you at 4."]);
-  assert.equal(call.ended, false);
-  await call.end();
+  assert.deepEqual(said(), ["Okay, I'll call you at 4. Talk to you then."]);
+  assert.equal(call.ended, true);
+  assert.equal(sent.some((m) => m.type === "ended" && m.finished), false);
 });
 
 test("asks what time once, then books it", async () => {
@@ -46,7 +46,7 @@ test("asks what time once, then books it", async () => {
   assert.deepEqual(said(), [languages.en.askWhen]);
   await call.heard("at 4");
   assert.deepEqual(asked, [AT_FOUR]);
-  await call.end();
+  assert.equal(call.ended, true);
 });
 
 test("doesn't ask for the time twice in a row", async () => {
@@ -61,13 +61,14 @@ test("promises nothing when the call couldn't be booked", async () => {
   const { call, said } = setup({ book: async () => undefined });
   await call.heard("call me at 4");
   assert.deepEqual(said(), [languages.en.cantCall]);
+  assert.equal(call.ended, false);
   await call.end();
 });
 
 test("ends after booking when they were leaving", async () => {
   const { call, sent, said } = setup({ decide: async () => ({ choice: "finish", probabilities: { quiet: 0, speak: 0, finish: 1 } }) });
   await call.heard("I have to go, call me at 4");
-  assert.deepEqual(said(), ["Okay, I'll call you at 4."]);
+  assert.deepEqual(said(), ["Okay, I'll call you at 4. Talk to you then."]);
   assert.equal(call.ended, true);
   assert.equal(sent.some((m) => m.type === "ended" && m.finished), false);
 });

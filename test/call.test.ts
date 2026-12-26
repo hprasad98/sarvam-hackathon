@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Call, isEcho, repeats, type Services, type ToBrowser } from "../src/call.ts";
 import { withCutoff, type Action } from "../src/decide.ts";
+import { languages } from "../src/language.ts";
 import type { Note } from "../src/memory.ts";
 import type { Prepared } from "../src/prepare.ts";
 
@@ -46,6 +47,22 @@ test("stays quiet for muttering and says why", async () => {
   assert.deepEqual(said(), []);
   assert.equal(sent[0]?.type === "heard" && sent[0].action, "quiet");
   await call.end();
+});
+
+test("takes their word that it's done, without asking", async () => {
+  // Even when Prism alone would have stayed quiet, as it did for "it's done".
+  const { call, sent, said } = setup("quiet", 0.95, { whatAbout: async () => ({ about: "other", switched: false, finished: true }) });
+  await call.heard("it's done");
+  assert.deepEqual(said(), [languages.en.goodbye]);
+  assert.equal(sent.some((m) => m.type === "ended" && m.finished), true);
+});
+
+test("the Done button finishes the task, even while paused, and only once", async () => {
+  const { call, sent, said } = setup("quiet");
+  call.pause(true);
+  await Promise.all([call.done(), call.done()]);
+  assert.deepEqual(said(), []);
+  assert.deepEqual(sent.filter((m) => m.type === "ended").map((m) => m.type === "ended" && m.finished), [true]);
 });
 
 test("stays quiet when unsure", async () => {

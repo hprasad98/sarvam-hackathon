@@ -294,6 +294,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
     if (message?.type === "booked") onBooked?.(toBooked(message));
     if (message?.type === "pause") call.pause((paused = message.paused === true));
     if (message?.type === "end") void call.end();
+    if (message?.type === "done") void call.done();
   });
   socket.on("close", () => {
     limits.stop(meter);

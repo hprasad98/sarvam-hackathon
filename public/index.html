@@ -6,11 +6,13 @@
 <title>Stay on the line</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/bear.png">
+<script>try { const hue = parseInt(localStorage.getItem("stay-on-the-line.hue")); if (hue >= 0) document.documentElement.style.setProperty("--hue", hue); } catch {} // before anything shows</script>
 <style>
-:root { --red: #ff4a1c; --black: #111; color-scheme: light; }
+:root { --sun: #f2b84b; --black: #111; color-scheme: light; }
+:root[style*="--hue"] { --sun: oklch(.79 .13 var(--hue)); } /* any hue, always this light and this soft, so black text stays easy to read */
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: var(--black); background: var(--red); }
+body { margin: 0; font: 17px/1.5 system-ui, sans-serif; color: var(--black); background: var(--sun); }
 main { min-height: 100dvh; display: grid; }
 section { width: min(100%, 720px); margin: auto; padding: 32px 20px; }
 h1, #word { font-weight: 800; line-height: 1; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
@@ -31,7 +33,13 @@ summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 summary.button { list-style: none; text-align: center; font-weight: 700; padding: 12px 22px; border: 3px solid var(--black); border-radius: 12px; }
 summary.button::-webkit-details-marker { display: none; }
 .bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; }
-.bar img { display: block; }
+.bar > :first-child { display: block; margin-right: auto; }
+#colour { width: 48px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
+#colour::before { content: ""; width: 28px; height: 28px; border: 3px solid var(--black); border-radius: 50%; background: conic-gradient(in oklch longer hue, oklch(.79 .13 0), oklch(.79 .13 360)); }
+#hues { display: flex; justify-content: space-between; margin: -12px 0 20px; }
+#hues button { width: 40px; min-height: 48px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
+#hues button::before { content: ""; width: 32px; height: 32px; border: 3px solid var(--black); border-radius: 50%; background: oklch(.79 .13 var(--dot)); }
+#hues button[aria-pressed=true]::before { outline: 3px solid var(--black); outline-offset: 2px; }
 .bar select { width: auto; font-size: 16px; font-weight: 600; padding: 8px 10px; background: transparent; }
 form { display: grid; gap: 12px; margin-top: 28px; }
 #go { min-height: 60px; font-size: 20px; }
@@ -69,7 +77,7 @@ main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 /* Jambavan is the screen: the text sits on his chest. He is black on red when he talks, and on black you see only what is awake. */
 #call { width: 100%; min-width: 0; margin: 0; padding: 0; }
 #stage { position: relative; height: clamp(250px, 44dvh, 420px); overflow: hidden; }
-#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]) #stage { background: linear-gradient(var(--red) calc(100% - 3px), var(--black) 0); color: var(--black); }
+#call:is([data-state=speaking], [data-state=thinking], [data-state=calling]) #stage { background: linear-gradient(var(--sun) calc(100% - 3px), var(--black) 0); color: var(--black); }
 #chest { width: min(100%, 720px); margin: auto; padding: 8px 20px 32px; }
 .top { position: relative; z-index: 1; width: min(100%, 720px); margin: auto; padding: 16px 20px; display: flex; justify-content: space-between; gap: 16px; font-weight: 600; }
 #task-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -84,8 +92,8 @@ main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 #bear .nose, #bear .talk { fill: var(--black); }
 #bear .face .shut { stroke: var(--black); }
 #bear .rings { stroke: var(--black); }
-#bear .rim { fill: var(--red); stroke: var(--red); stroke-width: 11; }
-#call[data-state=hearing] .ear { fill: var(--red); }
+#bear .rim { fill: var(--sun); stroke: var(--sun); stroke-width: 11; }
+#call[data-state=hearing] .ear { fill: var(--sun); }
 #bear .head { transform-origin: 160px 200px; rotate: 5deg; translate: 0 10px; }
 #bear :is(.rings, .rim, .talk, .eyes-open, .eyes-smile) { visibility: hidden; }
 #call:is([data-state=calling], [data-state=thinking], [data-state=hearing], [data-state=saving]) .eyes-open,
@@ -94,7 +102,7 @@ main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 #call:is([data-state=calling], [data-state=thinking], [data-state=speaking]) .head { rotate: 0deg; translate: 0 -4px; }
 #call:is([data-state=calling], [data-state=thinking]) .brows { translate: 0 -9px; }
 #call[data-state=hearing] .head { rotate: -9deg; translate: 0 0; }
-#call[data-state=hearing] .shoulders { stroke: var(--red); stroke-width: 6; }
+#call[data-state=hearing] .shoulders { stroke: var(--sun); stroke-width: 6; }
 #call[data-state=speaking] .beard { translate: 0 14px; }
 #call[data-state=paused] #bear { opacity: .45; }
 #detail { min-height: 3em; font-size: 20px; }
@@ -121,7 +129,7 @@ main:has(#ringing:not([hidden])) { background: var(--black); color: #fff; }
 #about { font-weight: 700; }
 #ringing .buttons { margin-top: 40px; }
 #ringing button { flex: 1; min-height: 64px; }
-#answer { background: var(--red); border-color: var(--red); color: var(--black); }
+#answer { background: var(--sun); border-color: var(--sun); color: var(--black); }
 @media (prefers-reduced-motion: no-preference) {
   #bear .head { transition: rotate .5s, translate .5s; }
   #bear .brows, #bear .beard { transition: translate .25s; }
@@ -132,10 +140,18 @@ main:has(#ringing:not([hidden])) { background: var(--black); color: #fff; }
   @keyframes breathe { 50% { translate: 0 15px; } }
   @keyframes talk { from { scale: 1 .35; } }
   @keyframes chin { from { translate: 0 1px; } }
-  #bridge .stone.new { animation: drop .6s cubic-bezier(.3, 1.500, .6, 1) backwards; }
-  #bridge .walker { animation: hop .5s .55s ease-out 2; }
-  @keyframes drop { from { translate: 0 -90px; opacity: 0; } }
-  @keyframes hop { 50% { translate: 0 -12px; } }
+  /* The stone lands at .45s, as LAND in bridge.js says. Then he hops across. */
+  #bridge :is(.stone.new, .pebble, .drop) { animation: drop .45s cubic-bezier(.5, 0, 1, .6) backwards; }
+  #bridge .splash { animation: splash .5s .45s ease-out; }
+  #bridge .spot .hop { animation: across .6s .6s ease-in-out backwards; }
+  #bridge .shore .hop { animation: along .6s .6s ease-in-out backwards; }
+  #bridge .next-stone::after { animation: glow 2.4s ease-in-out infinite; }
+  @keyframes drop { from { translate: 0 -130px; opacity: 0; } 20% { opacity: 1; } }
+  @keyframes splash { from { opacity: 1; scale: .4; } 70% { opacity: 1; } to { opacity: 0; scale: 1.250; } }
+  /* One place to the left is its own width and the space between. */
+  @keyframes across { from { translate: calc(-100% - 8px) 0; } 50% { translate: calc(-50% - 4px) -34px; } }
+  @keyframes along { from { translate: -30px 9px; } 50% { translate: -15px -24px; } }
+  @keyframes glow { 50% { opacity: .15; } }
   #ringing img { animation: ring 1.6s infinite; }
   @keyframes ring { 0%, 40%, 100% { rotate: 0deg; } 8%, 24% { rotate: -7deg; } 16%, 32% { rotate: 7deg; } }
 }
@@ -145,14 +161,47 @@ summary.button { display: flex; }
 #chest .buttons { gap: 20px; }
 #pause, #hang-up { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
 #pause .icon, #hang-up .icon, #answer .icon { width: 30px; height: 30px; }
-#hang-up { background: var(--red); border-color: var(--red); color: var(--black); }
+#done { min-height: 72px; flex: 1; border-radius: 36px; font-size: 20px; background: #fff; border-color: #fff; color: var(--black); }
+#hang-up { background: var(--sun); border-color: var(--sun); color: var(--black); }
 #booked { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #cancel, #copy { padding: 0; width: 48px; flex: none; }
-#bridge { display: block; width: min(100%, 460px); margin-top: 20px; overflow: visible; }
-#bridge .stone { fill: var(--black); }
-#bridge .gap { fill: none; stroke: var(--black); stroke-width: 2; stroke-dasharray: 4 5; opacity: .55; }
-#bridge .water { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
-#praise { margin: 8px 0 0; font-size: 20px; font-weight: 700; }
+#bridge { width: min(100%, 460px); margin-top: 16px; }
+/* Close up, so the names on the stones can be read. */
+#bridge.close { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 8px; align-items: end; padding-top: 8px; }
+#bridge .spot { position: relative; min-width: 0; padding-top: 58px; }
+#bridge .spot svg { display: block; }
+#bridge .walker { overflow: visible; }
+#bridge .spot .walker { position: absolute; bottom: calc(100% - 64px); left: 0; z-index: 1; width: 100%; height: 64px; pointer-events: none; }
+#bridge :is(.stone, .gap) { display: grid; place-items: center; height: 92px; padding: 8px 0; text-align: center; border-radius: 38% 30% 26% 34% / 40% 36% 28% 30%; }
+#bridge .stone { background: var(--black); color: #fff; border: 3px solid var(--black); }
+#bridge .stone.new { border-color: #fff; border-radius: 28% 40% 32% 24% / 32% 42% 26% 34%; }
+#bridge .gap { border: 3px dashed var(--black); }
+#bridge .bank { height: 92px; background: #ffb089; border: 3px solid var(--black); border-radius: 0 44% 20% 0 / 0 36% 20% 0; }
+#bridge .pebble { width: 44px; height: 30px; margin: 62px auto 0; background: var(--black); border: 3px solid #fff; border-radius: 48% 52% 40% 60% / 60% 55% 45% 40%; }
+#bridge .name, #bridge .step { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; width: 100%; padding-inline: 7px; }
+#bridge .name { font-size: 14px; font-weight: 800; line-height: 1.4; }
+#bridge .step { -webkit-line-clamp: 3; font-size: 13px; font-weight: 500; line-height: 1.4; }
+#bridge .splash { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; pointer-events: none; }
+#bridge .spot .splash { position: absolute; bottom: -18px; left: -14%; width: 128%; z-index: 1; }
+#bridge .water { display: block; grid-column: 1 / -1; width: 100%; height: 14px; margin-top: 4px; }
+#bridge :is(.water path, .waves) { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+#bridge .next-stone { position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; min-width: 0; min-height: 92px; padding: 10px 0; background: #ffb089; color: var(--black); border-radius: 26px 34px 22px 30px / 30px 26px 32px 24px; text-align: center; }
+/* The glow is an outline of its own, so the focus ring still shows. */
+#bridge .next-stone::after { content: ""; position: absolute; inset: -9px; border: 3px solid #fff; border-radius: inherit; pointer-events: none; }
+#bridge .next-stone:focus-visible { outline-offset: 10px; }
+#bridge .next-stone .label { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 13px; font-weight: 600; line-height: 1.3; }
+#bridge .next-stone .icon { width: 16px; height: 16px; }
+#bridge .shore { display: block; width: 100%; overflow: visible; }
+#bridge .shore .ink { fill: var(--black); }
+#bridge .shore .edge { stroke: #fff; stroke-width: 2.5; stroke-linejoin: round; }
+#bridge .shore .white { fill: #fff; }
+#bridge .shore .peach { fill: #ffb089; }
+#bridge .shore .trim { stroke: #fff; stroke-width: 4; stroke-linecap: round; }
+#bridge .shore .trim.peach { stroke: var(--black); stroke-width: 3; }
+#bridge .shore .trim.white { stroke: var(--black); stroke-width: 2; }
+#bridge .shore .land { fill: #ffb089; stroke: var(--black); stroke-width: 3; }
+#bridge.arrived .next-stone { width: calc(100% - 20px); margin: 16px 10px 0; min-height: 64px; }
+#praise { margin: 14px 0 0; min-height: 1.5em; font-size: 20px; font-weight: 700; }
 .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
 h2 { font-size: 17px; margin: 40px 0 8px; }
 #log { list-style: none; margin: 0; padding: 0; max-height: 34dvh; overflow-y: auto; }
@@ -200,9 +249,11 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div>
     <div class="bar">
       <img src="/icon.svg" alt="" width="64" height="64">
+      <button id="colour" type="button" aria-label="Change the colour" title="Change the colour" aria-expanded="false" aria-controls="hues"></button>
       <select id="language" aria-label="We'll talk in">
       </select>
     </div>
+    <div id="hues" hidden></div>
     <h1>What do you keep putting off?</h1>
     <form id="form">
       <div id="say">
@@ -307,6 +358,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div id="chest">
     <div role="status"><p id="word">Calling</p><p id="detail"></p></div>
     <div class="buttons">
+      <button id="done" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Done</button>
       <button id="pause" class="plain" type="button"></button>
       <button id="hang-up" type="button" aria-label="Hang up" title="Hang up"><svg class="icon" aria-hidden="true"><use href="#i-hang-up"/></svg></button>
     </div>
@@ -323,8 +375,8 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <h1 id="result-title">Good work.</h1>
     <p id="result"></p>
     <div id="reward" hidden>
-      <svg id="bridge" viewBox="0 0 320 132" aria-hidden="true"></svg>
-      <p id="praise"></p>
+      <div id="bridge"></div>
+      <p id="praise" role="status"></p>
     </div>
     <p id="saved" hidden></p>
     <div id="next" hidden>

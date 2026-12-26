@@ -135,7 +135,7 @@ You know nothing except the task, so use only things this job always needs. No _
     canCall: "You can call them back later. If they ask for that and gave no time, ask what time. Never say you can't call or remind them.",
     askWhen: "Sure. What time should I call you?",
     cantCall: "I couldn't set that call up. After we hang up, pick a time on the screen.",
-    willCall: (time, reaches) => `Okay, I'll call you at ${time}.${reaches ? "" : " Keep this page open, or I can't ring you."}`,
+    willCall: (time, reaches) => `Okay, I'll call you at ${time}.${reaches ? "" : " Keep this page open, or I can't ring you."} Talk to you then.`,
     timeUp: "That's all the time we have. Good work today.",
     ring: {
       calling: "Jambavan is calling",
@@ -208,7 +208,7 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
     canCall: "ನೀನು ಅವರಿಗೆ ಆಮೇಲೆ ಕಾಲ್ ಮಾಡಬಹುದು. ಅವರು ಹಾಗೆ ಕೇಳಿ ಸಮಯ ಹೇಳದಿದ್ರೆ, ಎಷ್ಟು ಗಂಟೆಗೆ ಅಂತ ಕೇಳು. ಕಾಲ್ ಮಾಡೋಕೆ, ನೆನಪಿಸೋಕೆ ಆಗಲ್ಲ ಅಂತ ಯಾವತ್ತೂ ಹೇಳ್ಬೇಡ.",
     askWhen: "ಆಯ್ತು, ಎಷ್ಟು ಗಂಟೆಗೆ ಕಾಲ್ ಮಾಡ್ಲಿ?",
     cantCall: "ಆ ಕಾಲ್ ಸೆಟ್ ಆಗ್ಲಿಲ್ಲ. ಕಾಲ್ ಇಟ್ಮೇಲೆ ಸ್ಕ್ರೀನ್‌ನಲ್ಲಿ ಸಮಯ ಆರಿಸ್ಕೋ.",
-    willCall: (time, reaches) => `ಆಯ್ತು, ${time} ಗಂಟೆಗೆ ಕಾಲ್ ಮಾಡ್ತೀನಿ.${reaches ? "" : " ಈ ಪೇಜ್ ತೆರೆದಿಡು, ಇಲ್ಲಾಂದ್ರೆ ಕಾಲ್ ಬರಲ್ಲ."}`,
+    willCall: (time, reaches) => `ಆಯ್ತು, ${time} ಗಂಟೆಗೆ ಕಾಲ್ ಮಾಡ್ತೀನಿ.${reaches ? "" : " ಈ ಪೇಜ್ ತೆರೆದಿಡು, ಇಲ್ಲಾಂದ್ರೆ ಕಾಲ್ ಬರಲ್ಲ."} ಆವಾಗ ಮಾತಾಡೋಣ!`,
     timeUp: "ಇವತ್ತಿನ ಟೈಮ್ ಆಯ್ತು. ಚೆನ್ನಾಗ್ ಮಾಡ್ದೆ, ಮತ್ತೆ ಸಿಗೋಣ!",
     ring: {
       calling: "ಜಾಂಬವಂತ ಕಾಲ್ ಮಾಡ್ತಿದ್ದಾರೆ",

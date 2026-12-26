@@ -3,7 +3,7 @@ const KEY = "stay-on-the-line.notes";
 const MAX_NOTES = 20;
 
 // "Clean my desk" and "clean the desk" are the same task.
-const same = (task) =>
+export const same = (task) =>
   (task.toLowerCase().match(/[\p{L}\p{M}\p{N}']+/gu) ?? []).filter((word) => !["a", "an", "the", "my"].includes(word)).join(" ");
 
 export function notes() {

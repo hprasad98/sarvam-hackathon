@@ -28,7 +28,8 @@ You need Node.js 22.18 or newer, a microphone and a
 
 While changing the code, run `npm run dev` instead. It restarts the server and refreshes the page when you save a file.
 
-Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first.
+Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first,
+unless you say the whole task is done, press Done, or ask him to call you back later. Hanging up keeps the task for next time.
 
 ## Say it instead
 

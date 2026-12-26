@@ -213,7 +213,7 @@ export class Call {
         asked: this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
       });
       const offer = this.#now() - this.#spokeAt < CHECK_IN_REPLY_MS ? this.#offer : "";
-      const [decision, { about, switched, later }, took] = await Promise.all([
+      const [decision, { about, switched, later, finished }, took] = await Promise.all([
         deciding,
         this.#services.whatAbout(text, this.#task).catch((): Heard => ({ about: "other", switched: false })),
         offer ? this.#services.tookOffer(offer, text).catch(() => false) : false,
@@ -222,6 +222,10 @@ export class Call {
       if (later) {
         this.#noteRequest(text);
         return await this.#wantsCall(text, withCutoff(decision) === "finish", leaving !== undefined);
+      }
+      if (finished) {
+        this.#browser.send({ type: "heard", text, action: "finish", why: "You said you're done" });
+        return await this.done();
       }
       const feedback = about === "less" || about === "more" ? about : undefined;
       const named = this.#language.name.test(text) || this.#language.calling.test(text.trim());
@@ -274,12 +278,12 @@ export class Call {
     await this.#say(this.#language.askWhen);
   }
 
-  /** Promises a call only once it is really booked. */
+  /** Promises a call only once it is really booked. Then this call is over: asking for a later one means they are going. */
   async #callLater(when: When | undefined, leaving: boolean): Promise<void> {
     const booked = when && (await this.#services.book(when).catch(() => undefined));
     if (this.#ending) return;
     const line = booked ? this.#language.willCall(booked.time, booked.reaches) : this.#language.cantCall;
-    if (leaving) await this.end(line);
+    if (booked || leaving) await this.end(line);
     else await this.#say(line);
   }
 
@@ -341,6 +345,13 @@ export class Call {
       this.#hush();
       this.#stopWaiting();
     } else this.#resetTimer();
+  }
+
+  /** They said the whole task is done, or pressed Done. No more questions. */
+  async done(): Promise<void> {
+    if (this.#ending) return;
+    this.#hush();
+    await this.end(this.#language.goodbye, true);
   }
 
   /** Says goodbye if asked to, hands the browser a note for next time, and ends. */

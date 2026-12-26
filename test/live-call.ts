@@ -18,14 +18,12 @@ const script: [string, string][] = kannada ? [
   ["ಜಾಂಬವಂತ, ಎಷ್ಟು ಹೊತ್ತಾಯ್ತು?", "speak"],
   ["ನೀನು ತುಂಬಾ ಸಲ ಚೆಕ್ ಮಾಡ್ತಿದ್ದೀಯಾ.", "speak"],
   ["ಡೆಸ್ಕ್ ಪೂರ್ತಿ ಕ್ಲೀನ್ ಆಯ್ತು, ಮುಗೀತು.", "finish"],
-  ["ಹೌದು, ಮುಗೀತು.", "finish"],
 ] : [
   ["Where did this even come from?", "quiet"],
   ["I'm stuck. There is just too much paper.", "speak"],
   ["Jambavan, how long have I been doing this?", "speak"],
   ["You're checking on me too much.", "speak"],
   ["That's it, the whole desk is clean.", "finish"],
-  ["Yes, we are done.", "finish"],
 ];
 /** The made-up speaker sounds different from Jambavan. */
 const speaker = { code: language.code, voice: kannada ? "chaitra_kn_conversation" : "simran_en_customer" };

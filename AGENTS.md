@@ -17,6 +17,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:jambavan`, `npm run test:jambavan:kannada` | Whether he reminds people only of true wins, uses credits. Read the output too |
 | `npm run test:notice`, `npm run test:notice:kannada` | What he notices in mutters, uses credits |
 | `npm run test:stopping`, `npm run test:stopping:kannada` | Whether a call ends done or only stopped, uses credits |
+| `npm run test:done` | Whether "I'm done" ends the call and "the plates are done" doesn't, in English, Kannada and Hindi, uses credits. Run it after changing `src/habits.ts` |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | What gets prepared, uses credits. Read the output, passing is not enough |
 | `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
 | `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one where he offers help unasked, uses credits |
@@ -39,7 +40,7 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
 - `src/languages/`: one file for each newer language. `public/words/`: the page's text in each language, with the English line as the key.
   Add new page text to `public/words/english.js` and every language. `quiet-test/speaks.ts <code>` tries one language, uses credits.
 - `src/later.ts`: works out when to call from "call me at 4".
-- `public/bridge.js`: the reward for a finished task.
+- `public/bridge.js`: the reward for a finished task: stones and their names, the places a bridge reaches, and the sound.
 - `src/language.ts`: voice, instructions and fixed lines for each language, written in that language.
 - `src/cost.ts`: Sarvam prices and the cost of a call.
 - `src/limits.ts`: who is calling, and the limits on a shared link.
@@ -65,7 +66,7 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
 - Do not save or log audio or what people say.
 - When unsure, the companion stays quiet. It may prepare a task (a draft, outline or plan), but the
   person decides, finishes and sends. Nothing it prepares may state facts the person did not give.
-- It never ends a call without asking first. Its name, Jambavan, or a hello always gets an answer.
+- It never ends a call without asking first, except when they clearly say the whole task is done, press Done, or a later call they asked for is booked. Its name, Jambavan, or a hello always gets an answer.
 - It reminds people only of things their own notes say they finished. The code picks the reminder, never the model.
 - Write the expected answer for a test moment before running it. Tune only on the practice sets, and
   report misses honestly.
