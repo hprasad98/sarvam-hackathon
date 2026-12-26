@@ -13,7 +13,7 @@ The recording goes to Sarvam AI. This app does not save or log the recording, th
 stays in your browser.
 
 Things you say belong together stay together: "I have the coding contest, and I also need to finish checkpoint two" is one task.
-On 5 made-up notes in English and 4 in Kannada, spoken by Bulbul, all 9 lists were right on the last run. Twice before,
+On 5 made-up notes in English and 4 in Kannada, spoken by Bulbul, 8 of 9 lists were right on the last run. That time and twice before,
 "water the plants" was heard as "what are the plans", which you can see on screen and correct. The rules were tuned on these same notes. A list takes
 about a second. The other nine languages are not tried, and steps are still odd at times.
 
@@ -32,6 +32,27 @@ On 6 tries with 4 made-up pages it had never seen, in 5 languages, all 6 lists w
 tuning, 17 of 19 tries were: a dentist's letter was split into two tasks, "call" and "pay at the desk". No date, amount or
 job was made up in those 25 tries. The handwritten pages used handwriting fonts, so real handwriting is not tested yet. A
 page takes 1 to 3 seconds and costs about ₹0.50. Each person gets 5 a day.
+
+## His part, your part
+
+After a voice note or a photo, the list has two halves. **My part** is what a written message can finish, such as telling the owner about
+a leaking tap. **Your part** is everything else, and he stays on the line for that. You can move a task to the other half.
+
+1. Sarvam 105B writes the message in your language, from the task and what you said about it.
+2. You check it and change anything. A blank, ___, marks what you never told him, and nothing can be sent while one is left.
+3. Pick another language and Sarvam Translate converts it. Below it, **What it says** is that text translated back into yours.
+4. WhatsApp or email opens with the message filled in. You choose the person and send it. **I've sent it** finishes the task.
+
+- **He never sends anything.** He has no access to your accounts or contacts, and the message isn't saved.
+- **Nothing made up.** Prism checks each draft, and one that adds a fact or mentions another task is never shown.
+- **Read "What it says".** Prism blocks a translation with a changed day, number or meaning, but it can miss a wrong word. In one
+  test a Kannada message about a leaking tap came out as "a leak in the kitchen".
+
+On 14 made-up tasks not used for tuning, in English, Kannada and Hindi, he sorted all 14 correctly. Of 6 messages he had not seen, 5 were
+right the first time: one left out "Monday". After fixing that, 6 of 6 new ones were right, in three languages and translated into six others.
+The translations were checked only by their "What it says" line. Native speakers have not checked them yet.
+
+Each person can have 20 messages written or translated a day. Translating a 100-character message and back costs about ₹0.40.
 
 ## How a call works
 
@@ -279,6 +300,7 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | `npm run test:stopping`, `npm run test:stopping:kannada` | Checks that he can tell "done" from "stopping for now" | Yes |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
 | `npm run test:plan`, `npm run test:plan:kannada` | Turns made-up voice notes into task lists and prints them to read | Yes |
+| `npm run test:message` | Checks which tasks he offers to write, and the messages. Add `-- practice` or `-- fresh`, and read the output | Yes |
 | `npm run test:requests` | Checks that he answers a request made without his name. Add `-- writing` for the hardest kind | Yes |
 | `npm run test:grumble` | Checks that he asks before giving advice when someone only grumbles | Yes |
 | `npm run test:paper` | Turns made-up letters and notes into task lists and prints them to read. Add `-- practice` for the pages it was tuned on | Yes |

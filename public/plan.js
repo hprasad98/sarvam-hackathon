@@ -1,4 +1,5 @@
 // The voice note: say what's on your mind, check the list, then pick one. Nothing is kept before "Looks good".
+import { dropMessage, setUpMessage, showMessage } from "./message.js";
 import { addWaiting } from "./notes.js";
 import { language, t } from "./words.js";
 
@@ -7,13 +8,14 @@ const SECONDS = 60;
 let page; // what app.js lends us: { start, showNotes, busy }
 let turn = 0; // goes up to drop whatever is still on its way
 let again; // what "Say it again" does: another voice note, or another photo
+let words = ""; // what they said in the voice note, only until their messages are written
 let recording; // { stream, context, socket, clock }: from the tap until the list is back
 
 const say = (text = "") => ($("said").textContent = text);
 
 /** One view at a time, in the same place: "form", "approve" or "pick". */
 function view(name) {
-  for (const id of ["form", "approve", "pick"]) $(id).hidden = id !== name;
+  for (const id of ["form", "approve", "message", "pick"]) $(id).hidden = id !== name;
 }
 
 /** The button and the box beside it: "idle", "listening" or "sorting". */
@@ -44,8 +46,9 @@ export function cancelRecording() {
   release(recording);
   recording?.socket?.close();
   recording = undefined;
+  dropMessage();
   if (!$("counting").hidden) say();
-  if (!$("pick").hidden) view("form"); // its tasks are already saved
+  if (!$("pick").hidden || !$("message").hidden) view("form"); // its tasks are already saved
   state("idle");
 }
 
@@ -72,6 +75,7 @@ async function record() {
     );
   }
   if (now !== turn) return release(mine);
+  words = "";
   recording = mine;
   listen(mine, now);
 }
@@ -82,6 +86,7 @@ export function begin(text) {
   const now = turn;
   view("form");
   say();
+  words = "";
   state("sorting");
   $("counting").textContent = text;
   return (problem, tasks, retry) => {
@@ -124,6 +129,7 @@ function listen(mine, now) {
     if (now !== turn) return;
     const message = JSON.parse(data);
     if (message.type === "words") {
+      words = message.text;
       $("live").textContent = message.text;
       $("live").scrollTop = $("live").scrollHeight;
     }
@@ -155,6 +161,14 @@ function remove(label, action) {
   return button;
 }
 
+/** Puts a task on his side or theirs. */
+function give(item, his) {
+  item.his = his;
+  item.querySelector(".swap").textContent = his ? t("I'll do this myself") : t("Write a message for me");
+  $(his ? "his" : "yours").append(item);
+  for (const id of ["his", "yours"]) $(id).previousElementSibling.hidden = !$("his").children.length || !$(id).children.length;
+}
+
 function row({ task, steps, by, amount }) {
   const item = document.createElement("li");
   item.due = [by && `${t("Due")}: ${by}`, amount].filter(Boolean).join(" · ");
@@ -179,37 +193,69 @@ function row({ task, steps, by, amount }) {
       return one;
     }),
   );
+  const swap = Object.assign(document.createElement("button"), { type: "button", className: "swap" });
+  swap.addEventListener("click", () => {
+    give(item, !item.his);
+    swap.focus();
+  });
   line.append(tick, name, remove(t("Delete"), () => {
     item.remove();
     ($("heard").querySelector("input") ?? $("say-again")).focus();
+    for (const id of ["his", "yours"]) $(id).previousElementSibling.hidden = !$("his").children.length || !$(id).children.length;
   }));
-  item.append(line, ...(item.due ? [Object.assign(document.createElement("p"), { className: "due", textContent: item.due })] : []), list);
+  item.append(line, ...(item.due ? [Object.assign(document.createElement("p"), { className: "due", textContent: item.due })] : []), list, swap);
   return item;
 }
 
 function approve(tasks, retry) {
   again = retry?.go ?? record;
   $("say-again").textContent = retry?.label ?? t("Say it again");
-  $("heard").replaceChildren(...tasks.map(row));
+  empty();
+  for (const one of tasks) give(row(one), one.his === true);
   view("approve");
   $("looks-good").focus();
 }
 
+function empty() {
+  for (const id of ["his", "yours"]) $(id).replaceChildren();
+}
+
 function close() {
   view("form");
-  $("heard").replaceChildren();
+  empty();
   $("mic").focus();
 }
 
 function keep() {
-  const ticked = [...$("heard").children]
+  const ticked = [...$("his").children, ...$("yours").children]
     .filter((item) => item.querySelector("[type=checkbox]").checked)
-    .map((item) => ({ task: item.querySelector("[type=text]").value.trim(), steps: [...item.querySelectorAll("li span")].map((step) => step.textContent), due: item.due }))
+    .map((item) => ({ task: item.querySelector("[type=text]").value.trim(), steps: [...item.querySelectorAll("li span")].map((step) => step.textContent), due: item.due, his: item.his }))
     .filter(({ task }) => task);
   if (!ticked.length) return close();
   const added = addWaiting(ticked);
   page.showNotes();
   close();
+  const isHis = (note) => ticked.some((one) => one.his && one.task === note.task);
+  void write(added.filter(isHis), added, added.filter((note) => !isHis(note)));
+}
+
+/** His part first, one message at a time. Then theirs. */
+async function write([note, ...rest], all, yours) {
+  if (!note) return choose(yours);
+  view("message");
+  await showMessage(note, words, all.filter((one) => one !== note).map((one) => one.task), (sent) => {
+    if (sent) page.sent(note);
+    void write(rest, all, yours);
+  });
+}
+
+function choose(added) {
+  words = "";
+  if (!added.length) {
+    view("form");
+    return $("mic").focus();
+  }
+  view("form");
   // The first one is ready in the box either way, in case the call can't start.
   $("task").value = added[0].task;
   if (added.length === 1) return $("go").focus();
@@ -230,6 +276,7 @@ function keep() {
 
 export function setUpPlan(lent) {
   page = lent;
+  setUpMessage();
   if (!window.AudioWorkletNode || !navigator.mediaDevices?.getUserMedia) return;
   $("mic").hidden = false;
   $("mic").addEventListener("click", () => (recording ? recording.stop?.() : void record()));

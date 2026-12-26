@@ -124,6 +124,10 @@ getting you unstuck.
   The code, not the model, drops other people's jobs and any date or amount that isn't on the page. If the list comes back
   empty, without a first step or in the wrong language, it asks again, up to three times.
   Left for later: photos during a call, several pages at once, and booking a call from the due date.
+- **His part, your part (26 December).** He writes what a message can finish, and stays on the line for the rest. He opens WhatsApp or
+  email with it filled in, but never sends, pays or signs in: the person always sends.
+- **Written in the person's language first, then translated and translated back.** They can't check a language they don't read, and Prism
+  missed "tank" for "tap". Sarvam Translate is formal, which suits an owner or a school.
 - **He works out who the words are for (26 December).** While somebody writes, "can you give me the first line?" sounds like a line of
   the letter. One more question in the same request asks whether it is for him, somebody nearby or the reader. Only a clear request
   makes him speak. Agreeing with him does not count as one.

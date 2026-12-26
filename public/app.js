@@ -471,7 +471,14 @@ $("language").addEventListener("change", (event) => {
   choose(event.target.value);
 });
 setUpBooking({ start, show, problem, busy: () => Boolean(call) });
-setUpPlan({ start, showNotes, busy: () => Boolean(call) || $("go").disabled });
+/** They sent a message he wrote. That finishes the task, so it gets its stone. */
+function sent(note) {
+  update(note.id, { finished: true });
+  lay("s", note.task);
+  showNotes();
+  $("said").textContent = t("Sent. That's one thing off your list.");
+}
+setUpPlan({ start, showNotes, sent, busy: () => Boolean(call) || $("go").disabled });
 setUpPaper(() => Boolean(call) || $("go").disabled);
 $("later").addEventListener("click", () => {
   if ($("task").reportValidity() && $("when").reportValidity()) void bookCall({ task: $("task").value.trim(), at: next($("when").value), language: $("language").value });

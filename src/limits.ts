@@ -34,6 +34,8 @@ const PREPARED_PER_PERSON = 10;
 const PLANNED_PER_PERSON = 10;
 /** How many photos are read for one person in a day. */
 const PHOTOS_PER_PERSON = 5;
+/** How many messages are written or translated for one person in a day. */
+const MESSAGES_PER_PERSON = 20;
 const INDIA = 5.5 * 60 * 60_000;
 
 export class Limits {
@@ -44,6 +46,7 @@ export class Limits {
   #prepared = new Map<string, number>();
   #planned = new Map<string, number>();
   #photos = new Map<string, number>();
+  #messages = new Map<string, number>();
   #meters = new Set<Meter>();
   #active = new Set<Meter>();
 
@@ -80,6 +83,11 @@ export class Limits {
     return this.#count(this.#photos, PHOTOS_PER_PERSON, person, meter);
   }
 
+  /** Counts one message being written or translated, or says no. */
+  message(person: string, meter: Meter): boolean {
+    return this.#count(this.#messages, MESSAGES_PER_PERSON, person, meter);
+  }
+
   #count(counts: Map<string, number>, most: number, person: string, meter: Meter): boolean {
     this.#newDay();
     const done = counts.get(person) ?? 0;
@@ -109,6 +117,7 @@ export class Limits {
     this.#prepared.clear();
     this.#planned.clear();
     this.#photos.clear();
+    this.#messages.clear();
     this.#meters = new Set(this.#active);
   }
 }

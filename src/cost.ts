@@ -8,6 +8,7 @@ const PRICE = {
   chatOut: 25 / 1e6,
   prismIn: 4 / 1e6,
   page: 0.5,
+  translateCharacter: 20 / 10_000,
 };
 const BYTES_PER_MINUTE = 16_000 * 2 * 60;
 
@@ -32,6 +33,9 @@ export class Meter {
   }
   decided(input: number): void {
     this.thinking += input * PRICE.prismIn;
+  }
+  translated(text: string): void {
+    this.thinking += [...text].length * PRICE.translateCharacter;
   }
   /** One page read by Document AI. */
   readPage(): void {

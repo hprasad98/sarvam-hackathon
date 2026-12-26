@@ -13,6 +13,7 @@ import { fixedLines, languages, toLanguage, type Language } from "./language.ts"
 import { toBooked, whenToCall, type Booked } from "./later.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
 import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
+import { LONGEST, split, toAsked, translate, writeMessage } from "./message.ts";
 import { readPaper, readPhoto } from "./paper.ts";
 import { rules, toTasks } from "./plan.ts";
 import { helpersFor, prepare, toPrepared, type Prepared } from "./prepare.ts";
@@ -58,6 +59,7 @@ const files: Record<string, [string, string]> = {
   "/booking.js": ["booking.js", "text/javascript; charset=utf-8"],
   "/plan.js": ["plan.js", "text/javascript; charset=utf-8"],
   "/paper.js": ["paper.js", "text/javascript; charset=utf-8"],
+  "/message.js": ["message.js", "text/javascript; charset=utf-8"],
   "/push.js": ["push.js", "text/javascript; charset=utf-8"],
   "/bear.png": ["bear.png", "image/png"],
   "/icon.svg": ["icon.svg", "image/svg+xml"],
@@ -102,9 +104,30 @@ async function paper(request: IncomingMessage, language: Language): Promise<[num
   const person = caller(request, onRailway);
   if (person !== undefined && !limits.photo(person, meter)) return [429, {}];
   try {
-    return [200, { tasks: await readPaper(photo, language.code, { key, meter }) }];
+    return [200, { tasks: await split(await readPaper(photo, language.code, { key, meter }), { key, meter }) }];
   } catch (error) {
     console.error("Could not read a page:", error instanceof Error ? error.message.slice(0, 80) : "unknown");
+    return [502, {}];
+  }
+}
+
+/** Writes a message, or puts one the person has checked in another language. Nothing is saved, logged or sent to anybody. */
+async function message(path: string, request: IncomingMessage, language: Language): Promise<[number, object]> {
+  const asked = await readJson(request, 12_000).catch(() => undefined);
+  const write = path === "/message/write" ? toAsked(asked) : undefined;
+  const { text, to } = (asked ?? {}) as Record<string, unknown>;
+  const known = typeof to === "string" && Object.hasOwn(languages, to) ? toLanguage(to) : undefined;
+  if (!write && (path !== "/message/translate" || !known || typeof text !== "string" || !text.trim() || text.length > LONGEST)) return [400, {}];
+  const meter = new Meter();
+  const person = caller(request, onRailway);
+  if (person !== undefined && !limits.message(person, meter)) return [429, {}];
+  try {
+    if (write) return [200, { text: (await writeMessage(write.task, write.said, write.others, language.code, { key, meter })) ?? "" }];
+    const done = await translate(String(text), language.code, known?.code ?? language.code, { key, meter });
+    return done ? [200, done] : [502, {}];
+  } catch (error) {
+    // Only the start, which never holds the person's words.
+    console.error("Could not write a message:", error instanceof Error ? error.message.slice(0, 60) : "unknown");
     return [502, {}];
   }
 }
@@ -132,6 +155,11 @@ const server = createServer(async (request, response) => {
   if (pathname === "/paper") {
     if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
     const [status, answer] = await paper(request, toLanguage(searchParams.get("language")));
+    return void response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(answer));
+  }
+  if (pathname.startsWith("/message/")) {
+    if (request.method !== "POST" || !fromThisSite(request.headers.origin, request.headers.host)) return void response.writeHead(403).end();
+    const [status, answer] = await message(pathname, request, toLanguage(searchParams.get("language")));
     return void response.writeHead(status, { "Content-Type": "application/json", "Cache-Control": "no-store" }).end(JSON.stringify(answer));
   }
   if (dev && pathname === "/dev") return dev.connect(response);
@@ -195,7 +223,7 @@ notes.on("connection", (socket, request) => {
     done = true;
     note
       .finish()
-      .then((text) => send({ type: "tasks", tasks: toTasks(text) }))
+      .then(async (text) => send({ type: "tasks", tasks: await split(toTasks(text), { key, meter }) }))
       .catch((error: unknown) => {
         console.error("Could not plan:", error instanceof Error ? error.message.slice(0, 80) : "unknown");
         send({ type: "failed" });

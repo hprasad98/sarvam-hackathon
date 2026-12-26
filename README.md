@@ -29,10 +29,12 @@ Jambavan is the old bear who reminded Hanuman of his own strength. Here he takes
 
 1. **Finds the task.** Type it, say it, or photograph a letter, a bill or your meeting notes. He lists what you have to do,
    with the due dates and amounts printed on the page.
-2. **Gets it ready.** Ask him to call later, and he prepares a rough draft, an outline or a short plan, and one small first step.
-3. **Calls you.** Put it off and he calls again with an easier step, up to 3 rings a day.
-4. **Stays on the line, mostly quiet.** He answers when you ask, checks in now and then, and offers one small step if you sound stuck.
-5. **Remembers.** He knows where you stopped, what helps you and what you've finished. Each finished task is a stone in your bridge.
+2. **Does his part.** If a task is only a message, he writes it, in the other person's language if you like. You check it and
+   send it from your own WhatsApp or email.
+3. **Gets yours ready.** Ask him to call later, and he prepares a rough draft, an outline or a short plan, and one small first step.
+4. **Calls you.** Put it off and he calls again with an easier step, up to 3 rings a day.
+5. **Stays on the line, mostly quiet.** He answers when you ask, checks in now and then, and offers one small step if you sound stuck.
+6. **Remembers.** He knows where you stopped, what helps you and what you've finished. Each finished task is a stone in your bridge.
 
 He doesn't send, pay or submit anything. You check the draft, fill in the blanks and finish.
 
@@ -41,7 +43,7 @@ He doesn't send, pay or submit anything. You check the draft, fill in the blanks
 **He knows when not to talk.** Sarvam Prism decides, for each thing he hears, whether it was meant for him. If it's less than
 70% sure, he stays quiet. He got 27 of 30 made-up moments right. [All the results, including the misses](docs/details.md).
 
-## Six Sarvam products
+## Seven Sarvam products
 
 | Product | What it does here | Code |
 |---|---|---|
@@ -51,6 +53,7 @@ He doesn't send, pay or submit anything. You check the draft, fill in the blanks
 | **Bulbul v4 Flash** | Gives him his voice | `speak` in `src/sarvam.ts` |
 | **Dictate** | Turns a voice note into a list of tasks | `dictate` in `src/sarvam.ts`, `src/plan.ts` |
 | **Document AI** | Reads a photo of a letter or notes | `readPage` in `src/sarvam.ts`, `src/paper.ts` |
+| **Translate** | Puts a message in the other person's language, and back in yours to check | `translate` in `src/sarvam.ts`, `src/message.ts` |
 
 ![The browser sends speech to our server, which asks Sarvam](docs/diagrams/1-architecture.png)
 

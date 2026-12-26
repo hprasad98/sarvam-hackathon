@@ -10,7 +10,7 @@ const english = (await load("english")) as string[];
 const blanks = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join();
 
 test("the list has every line the app shows", async () => {
-  const code = (await Promise.all(["app.js", "booking.js", "bridge.js", "habits.js", "paper.js", "plan.js"].map(read))).join("\n");
+  const code = (await Promise.all(["app.js", "booking.js", "bridge.js", "habits.js", "message.js", "paper.js", "plan.js"].map(read))).join("\n");
   const used = [...code.matchAll(/\bt\(("(?:[^"\\]|\\.)*")/g)].map((match) => JSON.parse(match[1]!) as string);
   assert.ok(used.length > 50);
   for (const line of used) assert.ok(english.includes(line), `add to public/words/english.js: ${line}`);

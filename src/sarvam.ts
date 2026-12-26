@@ -44,6 +44,15 @@ export async function readPage(photo: Buffer, { key, meter }: Account): Promise<
   return (documents ?? []).flatMap((one) => one.pages ?? []).flatMap((page) => page.blocks ?? []).map((block) => block.text ?? "").join("\n");
 }
 
+/** Sarvam Translate: up to 2,000 characters, in a formal style. "Male" gives Hindi the usual polite form for somebody you don't know. Without it, it picked the form for a woman. */
+export async function translate(text: string, from: string, to: string, { key, meter }: Account): Promise<string> {
+  const body = { input: text, source_language_code: from, target_language_code: to, model: "sarvam-translate:v1", speaker_gender: "Male" };
+  const { translated_text: translated } = (await (await post("/translate", body, key)).json()) as { translated_text?: string };
+  if (!translated?.trim()) throw new Error("Sarvam Translate returned no text");
+  meter?.translated(text);
+  return translated.trim();
+}
+
 /** Sarvam Prism: typed questions in, probabilities out. */
 export async function ask<T>(state: string, questions: Record<string, unknown>, { key, meter }: Account): Promise<T> {
   const response = await post("/v2/systemone", { model: "sarvam-prism", state, questions }, key);

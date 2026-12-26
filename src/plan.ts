@@ -6,6 +6,8 @@ export interface Task {
   /** Only from a page, and only when printed on it. */
   by?: string;
   amount?: string;
+  /** A message he can write for them. */
+  his?: boolean;
 }
 
 const MOST_TASKS = 6;

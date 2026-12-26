@@ -57,17 +57,25 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #form.listening > :not(#say, #said, #live) { display: none; }
 #live { margin: 4px 0 0; font-size: 24px; font-weight: 700; line-height: 1.35; max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
 #live:empty { display: none; }
-#approve, #pick { display: block; margin-top: 28px; }
-#approve h2, #pick h2 { margin-top: 0; font-size: 24px; }
-#heard { list-style: none; margin: 0 0 16px; padding: 0; }
-#heard > li { padding: 12px 0; border-top: 2px solid var(--black); }
+#approve, #pick, #message { display: block; margin-top: 28px; }
+#approve h2, #pick h2, #message h2 { margin-top: 0; font-size: 24px; }
+#heard { margin: 0 0 16px; }
+#heard > ul { list-style: none; margin: 0; padding: 0; }
+#heard h3 { margin: 20px 0 8px; font-size: 18px; }
+#heard > ul > li { padding: 12px 0; border-top: 2px solid var(--black); }
 #heard .row { display: flex; align-items: center; gap: 8px; }
 #heard input[type=checkbox] { width: 28px; height: 28px; flex: none; margin: 0 4px 0 0; accent-color: var(--black); }
 #heard input[type=text] { flex: 1; min-width: 0; font-size: 16px; padding: 10px 8px; }
-#heard ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 40px; font-size: 15px; }
-#heard ul li { display: flex; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
+#heard ul ul { list-style: none; margin: 4px 0 0; padding: 0 0 0 40px; font-size: 15px; }
+#heard ul ul li { display: flex; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 #heard button { border: 0; padding: 0; width: 48px; flex: none; background: transparent; color: inherit; }
-#heard ul .icon { width: 18px; height: 18px; }
+#heard ul ul .icon { width: 18px; height: 18px; }
+#heard .swap { width: auto; min-height: 44px; margin-left: 40px; font-size: 15px; font-weight: 600; text-decoration: underline; }
+#message textarea { width: 100%; font: inherit; padding: 12px 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); resize: vertical; }
+#message-theirs { margin-top: 12px; }
+#message-back { margin: 8px 0 0; font-weight: 600; }
+#message .buttons { margin-top: 16px; }
+#message label { margin: 18px 0 6px; }
 #approve .buttons { gap: 8px; }
 #approve .buttons button { padding-inline: 16px; }
 #drop { width: 48px; }
@@ -162,6 +170,8 @@ main:has(#ringing:not([hidden])) { background: var(--black); color: #fff; }
 .icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.200; stroke-linecap: round; stroke-linejoin: round; }
 button:has(.icon), summary.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 summary.button { display: flex; }
+a.button { display: inline-flex; align-items: center; min-height: 48px; padding: 12px 22px; font-weight: 700; text-decoration: none; border: 3px solid var(--black); border-radius: 12px; background: var(--black); color: #fff; }
+a.button.plain { background: transparent; color: inherit; }
 #chest .buttons { gap: 20px; }
 #pause, #hang-up { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
 #pause .icon, #hang-up .icon, #answer .icon { width: 30px; height: 30px; }
@@ -286,13 +296,38 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     </form>
     <form id="approve" hidden>
       <h2>Is this right?</h2>
-      <ul id="heard"></ul>
+      <div id="heard">
+        <h3 hidden>My part: I'll write these</h3>
+        <ul id="his"></ul>
+        <h3 hidden>Your part: I'll stay on the line</h3>
+        <ul id="yours"></ul>
+      </div>
       <div class="buttons">
         <button id="looks-good">Looks good</button>
         <button id="say-again" class="plain" type="button">Say it again</button>
         <button id="drop" class="plain" type="button" aria-label="Cancel" title="Cancel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
     </form>
+    <div id="message" hidden>
+      <h2 id="message-title" tabindex="-1"></h2>
+      <label for="message-text">Check it and change anything</label>
+      <textarea id="message-text" rows="4" maxlength="1200"></textarea>
+      <label for="message-to">Send it in</label>
+      <select id="message-to"></select>
+      <textarea id="message-theirs" rows="4" maxlength="2000" aria-label="The message in their language" hidden></textarea>
+      <p id="message-back" hidden></p>
+      <p id="message-said" role="status"></p>
+      <p id="message-blanks" hidden>Fill in the blanks. Only you know those.</p>
+      <div id="message-send" class="buttons" hidden>
+        <a id="message-whatsapp" class="button" target="_blank" rel="noopener noreferrer">Open in WhatsApp</a>
+        <a id="message-email" class="button plain">Open in email</a>
+        <button id="message-copy" class="plain" type="button">Copy</button>
+      </div>
+      <div class="buttons">
+        <button id="message-sent" class="plain" type="button">I've sent it</button>
+        <button id="message-later" class="plain" type="button">Not now</button>
+      </div>
+    </div>
     <div id="pick" hidden>
       <h2>Which one first?</h2>
       <div class="buttons"></div>
@@ -305,6 +340,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <p><strong>After it:</strong> a short note and what I learned about you stay in this browser. The next call sends Sarvam the note, and up to two things you finished, so Jambavan can remind you. You can change or delete both.</p>
       <p><strong>A voice note:</strong> its recording goes to Sarvam AI to become a list. We don't keep it, and the list stays in this browser.</p>
       <p><strong>A photo of a page:</strong> it goes to Sarvam AI to be read, and they may keep it for up to 45 days. We don't keep it, and the list stays in this browser.</p>
+      <p><strong>A message he writes:</strong> the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.</p>
       <p><strong>When I call you later:</strong> our server sends the task, and what's left of it, to Sarvam AI to get a first step ready. It keeps the task, that step, the time and your notification address until the ringing is over. I ring up to 3 times.</p>
       <p>Headphones work best.</p>
     </details>

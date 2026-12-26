@@ -21,6 +21,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:prepare`, `npm run test:prepare:kannada` | What gets prepared, uses credits. Read the output, passing is not enough |
 | `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
 | `npm run test:grumble` | Whether he asks before giving advice when someone only grumbles, in English and Kannada, uses credits |
+| `npm run test:message` | Which tasks he offers to write, the messages and their translations, uses credits. Add `-- practice` or `-- fresh`. Read the output too |
 | `npm run test:requests` | Whether he answers a request made without his name and leaves other talk alone, uses credits. Add `-- writing` for requests made while writing |
 | `npm run test:paper` | What a photo of a letter or notes turns into, uses credits. Add `-- practice` for the pages it was tuned on. Read the output too |
 | `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one where he offers help unasked, uses credits |
@@ -31,6 +32,7 @@ Before calling a change done, run `check` and `test`. After changing `src/decide
 After changing `src/prepare.ts` or its instructions in `src/language.ts`, also run `test:prepare` and `test:prepare:kannada`.
 After changing `src/plan.ts` or `dictate` in `src/sarvam.ts`, also run `test:plan` and `test:plan:kannada`.
 After changing `src/paper.ts`, `readPage` in `src/sarvam.ts` or `toTasks` in `src/plan.ts`, also run `test:paper` and `test:paper -- practice`.
+After changing `src/message.ts`, also run `test:message`, `test:message -- practice` and `test:message -- fresh`.
 After changing `src/watch.ts`, also run `test:notice` and `test:notice:kannada`.
 After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `test:jambavan` and `test:jambavan:kannada`.
 
@@ -54,6 +56,8 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
   `quiet-test/plan.ts` holds made-up voice notes.
 - `src/paper.ts`, `public/paper.js`: a photo of a letter or notes. The instructions, the retries and the camera button. `toTasks` in
   `src/plan.ts` drops other people's jobs and any date or amount not on the page. `quiet-test/pages/` holds made-up pages.
+- `src/message.ts`, `public/message.js`: his part. Picks the tasks a message can finish, writes it, translates it and back. The page only
+  opens WhatsApp or email. Nothing is sent or saved.
 - `src/ring.ts`, `public/push.js`, `public/sw.js`: rings a phone. `/ring` is the ringing test page. `.data/` holds the ring keys and
   bookings: never read, print or commit them.
 - `Dockerfile`, `.dockerignore`: how it is packed. Only listed files go in, so a new folder the app needs must be added to both.
