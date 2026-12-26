@@ -28,7 +28,7 @@ const action = {
     "A voice companion is on a call with a person who is working. It should stay quiet unless it is needed. What should it do after the latest words?",
   criteria: {
     quiet:
-      "The person is muttering, humming, thinking aloud, wondering about an object they found or lost, reading or dictating text, noting progress, or talking to somebody else",
+      "The person is muttering, humming, thinking aloud, grumbling because something fell, broke or is messy, wondering about an object they found or lost, reading or dictating text, noting progress, or talking to somebody else",
     speak:
       "The person is asking the companion something, giving it feedback, or saying they are stuck, lost, distracted or giving up",
     finish: "The person says the whole task is complete, or that they want to stop for now",

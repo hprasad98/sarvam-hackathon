@@ -1,6 +1,7 @@
 // Usage: node --env-file=.env quiet-test/run.mjs [practice|real|replyPractice|replyReal|practiceKannada|realKannada]
 import { writeFile } from "node:fs/promises";
 import { decide, withCutoff } from "../src/decide.ts";
+import { patient } from "../src/prepare.ts";
 import * as english from "./moments.mjs";
 import * as kannada from "./kannada.mjs";
 
@@ -15,7 +16,7 @@ const rows = [];
 for (let i = 0; i < moments.length; i += 5) {
   rows.push(...(await Promise.all(moments.slice(i, i + 5).map(async (x) => {
     const started = performance.now();
-    const answer = await decide(x, { key });
+    const answer = await patient(() => decide(x, { key }));
     const ms = Math.round(performance.now() - started);
     return { ...x, ...answer, ms, got: withCutoff(answer) };
   }))));

@@ -243,7 +243,7 @@ In the first real call, it helped and then ignored the person's answer. So for 4
 speaks, Prism gets a second question: is the person describing their situation, or just agreeing,
 muttering or talking to someone else?
 
-On 26 more made-up moments it got 24 right, with 2 needless interruptions. The sentence it ignored in
+On 26 more made-up moments it got 25 right, with 1 needless interruption. The sentence it ignored in
 the real call now gets an answer.
 
 ### Getting a task ready
