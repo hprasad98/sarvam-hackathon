@@ -44,7 +44,7 @@ tries.push(
     console.log(`${got === want ? "ok  " : "MISS"} ${got} ${heard}`);
     return got === want;
   }),
-  ...([["I have done the pile up.", false], ["The first shelf is done.", false], ["Yes.", true], ["Yes, everything's done.", true], ["No, still going.", false], ["There's still work, let's stop now.", true], ["ಇನ್ನೂ ಕೆಲಸ ಇದೆ, ಈಗ ನಿಲ್ಲಿಸೋಣ.", true], ["अभी थोड़ा बाकी है, कर रहा हूँ।", false]] as const).map(async ([heard, want]) => {
+  ...([["I have done the pile up.", false], ["The first shelf is done.", false], ["Yes.", true], ["No, I think we are good.", true], ["No, that's all.", true], ["नहीं, बस इतना ही।", true], ["ಇಲ್ಲ, ಅಷ್ಟೇ.", true], ["No.", false], ["No, there's more.", false], ["Yes, there's more.", false], ["Yes, everything's done.", true], ["No, still going.", false], ["There's still work, let's stop now.", true], ["ಇನ್ನೂ ಕೆಲಸ ಇದೆ, ಈಗ ನಿಲ್ಲಿಸೋಣ.", true], ["अभी थोड़ा बाकी है, कर रहा हूँ।", false]] as const).map(async ([heard, want]) => {
     const got = await confirmsDone(heard, "clean my desk", account);
     console.log(`${got === want ? "ok  " : "MISS"} ${got ? "ends" : "goes on"}, after "are we done?": ${heard}`);
     return got === want;

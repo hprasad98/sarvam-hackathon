@@ -119,12 +119,16 @@ export const stopping = {
   instructions: "Does the person say they want to stop now or end the call, even with work left? Carrying on, or only saying that some of it is left, is not that.",
 };
 
-/** After "are we done?", did the person say yes? */
+/**
+ * After "are we done, or is there more?", did the person say they are done? "No, we're good" only means that with the whole
+ * question, and a plain "yes" is clearer with the short one, so it asks both ways.
+ */
 export async function confirmsDone(heard: string, task: string, account: Account): Promise<boolean> {
-  const answers = await ask<{ done: { noul: number }; stopping: { noul: number } }>(
-    `Task: "${task}"\nCompanion asked: "Are we done?"\nPerson answered: "${heard}"`,
+  const after = (question: string) => ask<{ done: { noul: number }; stopping: { noul: number } }>(
+    `Task: "${task}"\nCompanion asked: "${question}"\nPerson answered: "${heard}"`,
     { done: { type: "noul", instructions: "Did the person confirm that they are done and want to end the call? Saying only that one step or part is done, such as a pile, a shelf or a paragraph, does not confirm it." }, stopping },
     account,
   );
-  return Math.max(answers.done.noul, answers.stopping.noul) >= CUTOFF;
+  const answers = await Promise.all([after("Are we done?"), after("Are we done, or is there more?")]);
+  return Math.max(...answers.flatMap(({ done, stopping }) => [done.noul, stopping.noul])) >= CUTOFF;
 }
