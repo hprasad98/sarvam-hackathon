@@ -101,6 +101,10 @@ short plain fact, read out right after he asked for one, taken as a finished ste
 A voice note can lose a task now and then: "reply to my landlord, and water the plants" came back without the plants in 2 test runs out of 2, then
 it and two similar notes came back whole in the next 10 tries with the same rules. The list is always shown for approval first.
 
+While filming the demo, "the dishes are piling up" was filed under the message to the owner. A complaint like that is now its own task. He also
+answered "No, the blue towel is in the other room. Go and look there", said to somebody else just after he spoke. That one isn't fixed: it sounds too
+much like an answer to him, and staying quiet there would also ignore people who need him.
+
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 
 ## One bear, start to finish

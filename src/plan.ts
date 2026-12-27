@@ -28,6 +28,8 @@ First group. A project, event, course or goal is one task, and everything they s
 Never add tasks they did not say, and never invent names, amounts, dates or details.
 Example. "I have the science fair, and I also have to finish the poster, and buy milk" -> {"tasks":[{"task":"science fair","parts":["finish the poster"],"steps":[]},{"task":"buy milk","parts":[],"steps":["take a shopping bag"]}]}
 Example. "I have to paint the fence" -> {"tasks":[{"task":"paint the fence","parts":[],"steps":["take out the brush and paint","wipe the fence clean","paint one panel","paint the rest"]}]}
+Something that is piling up, dirty, broken or waiting is its own task, even when they only complain about it. Never put it under another task.
+Example. "I must tell the watchman the gate is stuck, and the laundry is a mountain" -> {"tasks":[{"task":"tell the watchman the gate is stuck","parts":[],"steps":["open your messages"]},{"task":"do the laundry","parts":[],"steps":["pick up one shirt"]}]}
 Example. "that cupboard needs sorting, I keep putting it off" -> {"tasks":[{"task":"sort the cupboard","parts":[],"steps":["open the cupboard","take out one item","sort one shelf"]}]}
 The examples are in English only to show the form. The speaker speaks ${name}. Write every task, part and step in ${name}, in its own script${name === "English" ? "" : ", never in English"}.`;
 }

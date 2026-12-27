@@ -15,11 +15,13 @@ const notes: Record<"en" | "kn", [string, number, RegExp?][]> = {
     ["Um, so, I have to reply to my landlord, and water the plants. My brother will take out the rubbish.", 2, /rubbish|brother/i],
     ["I really have to pack my suitcase for the trip.", 1],
     ["I have the coding contest this week, and also I need to complete checkpoint two for it. And I have to call the plumber.", 2],
+    ["I have to tell the owner the kitchen tap is leaking, and the dishes are piling up.", 2],
     ["There's my sister's wedding. I have to book the hall and send the invitations.", 1],
   ],
   kn: [
     ["ಅಡುಗೆಮನೆ ಕ್ಲೀನ್ ಮಾಡಬೇಕು, ಬ್ಯಾಂಕ್‌ಗೆ ಫೋನ್ ಮಾಡಬೇಕು, ಮತ್ತೆ ರಿಪೋರ್ಟ್ ಬರೀಬೇಕು. ಬಾಡಿಗೆ ಆಗಲೇ ಕಟ್ಟಿದ್ದೀನಿ.", 3, /ಬಾಡಿಗೆ/u],
     ["ಗಿಡಗಳಿಗೆ ನೀರು ಹಾಕಬೇಕು, ಆಮೇಲೆ ಟೀಚರ್‌ಗೆ ಇಮೇಲ್ ಕಳಿಸಬೇಕು. ಕಸ ನನ್ನ ತಮ್ಮ ಹೊರಗೆ ಹಾಕ್ತಾನೆ.", 2, /ಕಸ|ತಮ್ಮ/u],
+    ["ಓನರ್‌ಗೆ ನಲ್ಲಿ ಸೋರ್ತಿದೆ ಅಂತ ಹೇಳ್ಬೇಕು, ಪಾತ್ರೆ ಬೇರೆ ರಾಶಿ ಬಿದ್ದಿದೆ.", 2],
     ["ಟ್ರಿಪ್‌ಗೆ ಸೂಟ್‌ಕೇಸ್ ಪ್ಯಾಕ್ ಮಾಡಬೇಕು.", 1],
     ["ಈ ವಾರ ಕೋಡಿಂಗ್ ಸ್ಪರ್ಧೆ ಇದೆ, ಅದಕ್ಕೆ ಎರಡನೇ ಹಂತ ಮುಗಿಸಬೇಕು. ಆಮೇಲೆ ಪ್ಲಂಬರ್‌ಗೆ ಫೋನ್ ಮಾಡಬೇಕು.", 2],
   ],
