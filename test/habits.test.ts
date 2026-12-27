@@ -22,6 +22,7 @@ function setup(about: About, habits: Habits = { checkIn: 8 }, minuteMs = 60_000)
   const services: Services = {
     decide: async () => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 } }),
     stopsEarly: async () => false,
+    repeats: async () => false,
     confirmsDone: async () => false,
     chat: async () => "Start with the cups.",
     speak: async () => Buffer.from("sound"),

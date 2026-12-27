@@ -29,6 +29,8 @@ export default {
   "In 10 minutes": "10 நிமிஷத்துல",
   "In an hour": "ஒரு மணி நேரத்துல",
   "Tomorrow": "நாளைக்கு",
+  "Same time tomorrow?": "நாளைக்கும் இதே நேரத்துல?",
+  "Yes, call me": "ஆமா, கால் பண்ணு",
   "Another time": "வேற டைம்",
   "What's left goes to Sarvam AI to get a first step ready. Our server keeps the task, that step, the time and your notification address until the ringing is over.": "முதல் ஸ்டெப்ப ரெடி பண்ண, பாக்கி இருக்கற வேலை Sarvam AI-க்கு போகும். ரிங் பண்றது முடியற வரைக்கும் எங்க சர்வர் அந்த வேலை, ஸ்டெப், டைம், உன் நோட்டிஃபிகேஷன் அட்ரஸ் எல்லாம் வெச்சிருக்கும்.",
   "What I learned": "நான் கத்துக்கிட்டது",

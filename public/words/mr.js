@@ -29,6 +29,8 @@ export default {
   "In 10 minutes": "10 मिनिटांनी",
   "In an hour": "एका तासाने",
   "Tomorrow": "उद्या",
+  "Same time tomorrow?": "उद्या याच वेळी?",
+  "Yes, call me": "हो, कॉल कर",
   "Another time": "दुसऱ्या वेळी",
   "What's left goes to Sarvam AI to get a first step ready. Our server keeps the task, that step, the time and your notification address until the ringing is over.": "पहिली पायरी तयार करण्यासाठी उरलेलं काम Sarvam AI कडे जातं. रिंग संपेपर्यंत आमचा सर्व्हर काम, ती पायरी, वेळ आणि तुझा नोटिफिकेशन पत्ता ठेवतो.",
   "What I learned": "मी काय शिकलो",

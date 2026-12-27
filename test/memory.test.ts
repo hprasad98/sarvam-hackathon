@@ -12,6 +12,7 @@ function setup(overrides: Partial<Services> = {}, note?: { done: string; next: s
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => false,
       chat: async (system, lines) => {
         asked.push({ system, first: lines[0]?.content ?? "" });

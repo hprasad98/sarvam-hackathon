@@ -258,6 +258,7 @@ async function start(task, note = forTask(task), prepared) {
     );
   }
   call = mine;
+  $("again-tomorrow").hidden = true;
   mine.paused = false;
   mine.startedAt = Date.now();
   mine.socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/call`);
@@ -350,6 +351,7 @@ function receive(data) {
   if (message.type === "ended") {
     keepNote(message.finished);
     call.finished = message.finished;
+    call.repeats = message.repeats;
     if (call.report) {
       lesson = { before: habits(), report: call.report };
       applyLesson();
@@ -426,6 +428,12 @@ function finish(text, title = t("Good work.")) {
   unfinished = old.finished ? undefined : { task: old.task, left: old.note?.next };
   $("callback").after($("booked"));
   $("callback").hidden = !unfinished || !$("booked").hidden;
+  $("again-tomorrow").hidden = !old.finished || !old.repeats || !$("booked").hidden;
+  if (!$("again-tomorrow").hidden) {
+    const { task, startedAt } = old;
+    const at = startedAt + 24 * 60 * 60_000;
+    $("yes-tomorrow").onclick = () => void bookCall({ task, at, language: $("language").value });
+  }
   $("go").disabled = false;
   show("end");
   scrollTo(0, 0);
