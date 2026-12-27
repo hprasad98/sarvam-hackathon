@@ -166,6 +166,7 @@ export default {
   "Take a photo of a letter or your notes": "પત્ર કે તારી નોંધનો ફોટો લે",
   "Sarvam AI reads the photo and may keep it for up to 45 days. Don't send IDs, passwords, medical papers or confidential notes.": "ફોટો Sarvam AI વાંચે છે અને 45 દિવસ સુધી રાખી શકે છે. ઓળખપત્ર, પાસવર્ડ, સારવારના કાગળ કે ખાનગી નોંધ ન મોકલતો.",
   "Take a photo": "ફોટો લે",
+  "Choose a photo": "ફોટો પસંદ કર",
   "Reading it…": "વાંચું છું…",
   "I couldn't find anything for you to do on that page. Try a closer, clearer photo?": "એ પાના પર તારે કરવાનું કંઈ મળ્યું નહીં. નજીકથી, વધુ સ્પષ્ટ ફોટો લઈ જોઈએ?",
   "That's enough photos for today. You can still type your task.": "આજ માટે આટલા ફોટા બસ. કામ ટાઇપ કરી શકાય છે.",

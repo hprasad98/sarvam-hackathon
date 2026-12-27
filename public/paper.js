@@ -3,16 +3,7 @@ import { begin } from "./plan.js";
 import { language, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
-const TOLD = "stay-on-the-line.photo-told";
 const LONGEST = 2000; // px. Enough to read small print, and quick to send.
-
-const told = () => {
-  try {
-    return localStorage.getItem(TOLD) === "yes";
-  } catch {
-    return false;
-  }
-};
 
 /** Drawn again as a smaller JPEG, which also leaves out hidden details such as where it was taken. */
 async function shrink(file) {
@@ -35,7 +26,7 @@ async function read(file) {
     if (!response.ok) throw new Error(`${response.status}`);
     const { tasks } = await response.json();
     if (!tasks.length) return finish(t("I couldn't find anything for you to do on that page. Try a closer, clearer photo?"));
-    finish("", tasks, { label: t("Take a photo"), go: () => $("photo").click() });
+    finish("", tasks, { label: $("photo").hasAttribute("capture") ? t("Take a photo") : t("Choose a photo"), go: () => $("photo").click() });
   } catch {
     finish(t("I couldn't read that photo. Please try again."));
   }
@@ -46,22 +37,22 @@ export function setUpPaper(busy) {
     $("photo-note").hidden = !open;
     $("snap").setAttribute("aria-expanded", String(open));
   };
+  // "image/*" alone opens the saved photos on newer Android phones. Only `capture` opens the camera, and computers ignore it.
+  const get = (camera) => {
+    note(false);
+    $("photo").toggleAttribute("capture", camera);
+    if (camera) $("photo").setAttribute("capture", "environment");
+    $("photo").click();
+  };
   $("snap").hidden = false;
+  $("take").hidden = !matchMedia("(any-pointer: coarse)").matches;
   $("snap").addEventListener("click", () => {
     if (busy()) return;
-    if (told()) return $("photo").click();
     note($("photo-note").hidden);
-    if (!$("photo-note").hidden) $("take").focus();
+    if (!$("photo-note").hidden) $($("take").hidden ? "choose" : "take").focus();
   });
-  $("take").addEventListener("click", () => {
-    try {
-      localStorage.setItem(TOLD, "yes");
-    } catch {
-      // It will be said again next time.
-    }
-    note(false);
-    $("photo").click();
-  });
+  $("take").addEventListener("click", () => get(true));
+  $("choose").addEventListener("click", () => get(false));
   $("photo").addEventListener("change", () => {
     const [file] = $("photo").files;
     $("photo").value = ""; // so the same photo can be picked again
