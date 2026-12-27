@@ -23,14 +23,15 @@ Tap the camera beside the task box and take a photo of a letter, a bill or your 
 reads the page and Sarvam 105B lists what you have to do, each with a small first step. You check the list
 the same way as a voice note, and he knows the due date when he calls.
 
+- **His messages use the page's own words.** "Tell the plumber the tap is leaking" was once shortened to "Tell the plumber", which lost the reason.
 - **Only your jobs.** In meeting notes, jobs with somebody else's name on them are left out.
 - **Dates and amounts are copied, never worked out.** One that isn't printed on the page is dropped.
 - **Privacy.** The photo goes to Sarvam AI, which may keep it for up to 45 days. Don't send IDs, medical papers or
   confidential notes. This app doesn't save or log the photo or its words.
 
 On 6 tries with 4 made-up pages it had never seen, in 5 languages, all 6 lists were right. On the 14 pages used for
-tuning, 17 of 19 tries were: a dentist's letter was split into two tasks, "call" and "pay at the desk". No date, amount or
-job was made up in those 25 tries. The handwritten pages used handwriting fonts, so real handwriting is not tested yet. A
+tuning, 16 of 19 tries were on 27 December: a day was left out of one Kannada list, and a dentist's letter was split into two tasks, "call" and "pay at the desk". A later run the same day got 5 of 6 and 17 of 19: a warranty letter also became two tasks. No date, amount or
+job was made up in those tries. The handwritten test pages use handwriting fonts. One real handwritten list of five lines was read correctly on a phone. A
 page takes 1 to 3 seconds and costs about ₹0.50. Each person gets 5 a day.
 
 ## His part, your part

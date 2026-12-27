@@ -6,6 +6,8 @@ export interface Task {
   /** Only from a page, and only when printed on it. */
   by?: string;
   amount?: string;
+  /** Only from a page: the words on it that give the job. */
+  line?: string;
   /** A message he can write for them. */
   his?: boolean;
   /** Not clearly a message, but the person may want one. */
@@ -88,6 +90,7 @@ export function toTasks(value: unknown, page?: string): Task[] {
     const kept: Task = { task, steps: steps.slice(0, MOST_STEPS) };
     const by = tidy(raw.by, 60);
     const amount = tidy(raw.amount, 40);
+    if (page !== undefined) kept.line = tidy(raw.line, 200).replace(/^(?:\p{N}+[.)]|[-•*])\s*/u, "");
     if (printed(by)) kept.by = by;
     if (/\p{N}/u.test(amount) && printed(amount)) kept.amount = amount;
     if (parts.length) own.add(kept);

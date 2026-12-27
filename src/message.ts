@@ -38,7 +38,10 @@ export async function split(tasks: Task[], account: Account): Promise<Task[]> {
   );
   return tasks.map((one, i) => {
     const sure = answers[i] ?? 0;
-    return sure >= HIS ? { ...one, his: true } : sure >= MAYBE ? { ...one, maybe: true } : one;
+    const { line, ...rest } = one;
+    // "Tell the plumber" on its own lost why, so his part shows the page's own words, and the message is written from them.
+    if (sure >= HIS) return { ...rest, ...(line && { steps: [line] }), his: true };
+    return sure >= MAYBE ? { ...rest, maybe: true } : rest;
   });
 }
 

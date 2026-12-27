@@ -10,7 +10,7 @@ const job = (change: object = {}) => ({ line: "return two books by 5 January 202
 const list = (...jobs: object[]) => JSON.stringify({ tasks: jobs });
 
 test("keeps a task with its date, amount and first step", () => {
-  assert.deepEqual(toTasks(list(job()), PAGE), [{ task: "return two books", steps: ["put them by the door"], by: "5 January 2027", amount: "Rs 1,240" }]);
+  assert.deepEqual(toTasks(list(job()), PAGE), [{ task: "return two books", steps: ["put them by the door"], by: "5 January 2027", amount: "Rs 1,240", line: "return two books by 5 January 2027" }]);
 });
 
 test("drops a date or amount that isn't on the page", () => {

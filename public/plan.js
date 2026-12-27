@@ -244,7 +244,7 @@ function keep() {
 async function write([note, ...rest], all, yours) {
   if (!note) return choose(yours);
   view("message");
-  await showMessage(note, words, all.filter((one) => one !== note).map((one) => one.task), (sent) => {
+  await showMessage(note, words || (note.steps?.[0] ?? ""), all.filter((one) => one !== note).map((one) => one.task), (sent) => {
     if (sent) page.sent(note);
     void write(rest, all, yours);
   });
