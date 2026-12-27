@@ -167,6 +167,7 @@ export default {
   "Sarvam AI reads the photo and may keep it for up to 45 days. Don't send IDs, passwords, medical papers or confidential notes.": "ছবিটা Sarvam AI পড়ে, আর 45 দিন পর্যন্ত রাখতে পারে। পরিচয়পত্র, পাসওয়ার্ড, চিকিৎসার কাগজ বা গোপন নোট পাঠিও না।",
   "Take a photo": "ছবি তোলো",
   "Choose a photo": "ছবি বেছে নাও",
+  "I couldn't open the camera. You can choose a photo instead.": "ক্যামেরা চালু করতে পারলাম না। তার বদলে একটা ছবি বেছে নিতে পারো।",
   "Reading it…": "পড়ছি…",
   "I couldn't find anything for you to do on that page. Try a closer, clearer photo?": "ওই পাতায় তোমার করার মতো কিছু পেলাম না। কাছ থেকে আরও পরিষ্কার ছবি তুলে দেখবে?",
   "That's enough photos for today. You can still type your task.": "আজকের মতো ছবি শেষ। কাজটা টাইপ করতে পারো।",

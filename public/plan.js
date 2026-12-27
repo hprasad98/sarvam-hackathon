@@ -40,6 +40,17 @@ function release(mine) {
   if (mine?.context?.state !== "closed") void mine?.context?.close();
 }
 
+let letGo = () => {}; // closes the camera
+/** `close` runs whenever a call, a ring or a newer note takes over. */
+export const onCancel = (close) => (letGo = close);
+
+/** Back to the empty form, dropping whatever was going on. */
+export function restart() {
+  cancelRecording();
+  view("form");
+  say();
+}
+
 /** A call or a ring comes first. */
 export function cancelRecording() {
   turn++;
@@ -47,6 +58,7 @@ export function cancelRecording() {
   recording?.socket?.close();
   recording = undefined;
   dropMessage();
+  letGo();
   if (!$("counting").hidden) say();
   if (!$("pick").hidden || !$("message").hidden) view("form"); // its tasks are already saved
   state("idle");

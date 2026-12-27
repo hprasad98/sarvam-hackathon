@@ -167,6 +167,7 @@ export default [
   "Sarvam AI reads the photo and may keep it for up to 45 days. Don't send IDs, passwords, medical papers or confidential notes.",
   "Take a photo",
   "Choose a photo",
+  "I couldn't open the camera. You can choose a photo instead.",
   "Reading it…",
   "I couldn't find anything for you to do on that page. Try a closer, clearer photo?",
   "That's enough photos for today. You can still type your task.",

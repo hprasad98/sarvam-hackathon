@@ -19,7 +19,7 @@ about a second. The other nine languages are not tried, and steps are still odd 
 
 ## Photograph it instead
 
-Tap the camera beside the task box, then take a photo of a letter, a bill or your notes from a meeting, or choose one you already have. Sarvam Document AI
+Tap the camera beside the task box, then take a photo of a letter, a bill or your notes from a meeting, or choose one you already have. On a computer, the camera's picture shows on the page. It turns off as soon as the photo is taken. Sarvam Document AI
 reads the page and Sarvam 105B lists what you have to do, each with a small first step. You check the list
 the same way as a voice note, and he knows the due date when he calls.
 

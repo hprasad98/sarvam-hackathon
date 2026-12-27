@@ -1,5 +1,5 @@
 // A photo of a letter, a bill or handwritten notes, turned into tasks to check. The photo is never kept here.
-import { begin } from "./plan.js";
+import { begin, onCancel, restart } from "./plan.js";
 import { language, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
@@ -18,7 +18,8 @@ async function shrink(file) {
   return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("No picture"))), "image/jpeg", 0.85));
 }
 
-async function read(file) {
+/** `again` is the button that gets another photo. */
+async function read(file, again) {
   const finish = begin(t("Reading it…"));
   try {
     const response = await fetch(`/paper?language=${language}`, { method: "POST", headers: { "Content-Type": "image/jpeg" }, body: await shrink(file) });
@@ -26,36 +27,87 @@ async function read(file) {
     if (!response.ok) throw new Error(`${response.status}`);
     const { tasks } = await response.json();
     if (!tasks.length) return finish(t("I couldn't find anything for you to do on that page. Try a closer, clearer photo?"));
-    finish("", tasks, { label: $("photo").hasAttribute("capture") ? t("Take a photo") : t("Choose a photo"), go: () => $("photo").click() });
+    finish("", tasks, again);
   } catch {
     finish(t("I couldn't read that photo. Please try again."));
   }
 }
 
+/** Phones have a camera app that a page can open. Newer iPads say they are Macs. */
+const onPhone = /Android|iPhone|iPad/.test(navigator.userAgent) || (navigator.userAgent.includes("Mac") && navigator.maxTouchPoints > 1);
+
 export function setUpPaper(busy) {
-  const note = (open) => {
-    $("photo-note").hidden = !open;
-    $("snap").setAttribute("aria-expanded", String(open));
+  let stream; // the computer's camera, only while its picture shows
+  let turn = 0;
+  const close = () => {
+    turn++;
+    stream?.getTracks().forEach((track) => track.stop());
+    stream = undefined;
+    $("camera").srcObject = null;
+    $("camera").hidden = true;
+    $("take").disabled = false;
+    $("photo-note").hidden = true;
+    $("snap").setAttribute("aria-expanded", "false");
+  };
+  const open = () => {
+    $("photo-note").hidden = false;
+    $("snap").setAttribute("aria-expanded", "true");
   };
   // "image/*" alone opens the saved photos on newer Android phones. Only `capture` opens the camera, and computers ignore it.
-  const get = (camera) => {
-    note(false);
-    $("photo").toggleAttribute("capture", camera);
+  const pick = (camera) => {
+    close();
     if (camera) $("photo").setAttribute("capture", "environment");
+    else $("photo").removeAttribute("capture");
     $("photo").click();
   };
+  /** A computer has no camera app to open, so its picture shows here. */
+  const look = async () => {
+    restart();
+    open();
+    const now = turn;
+    $("take").disabled = true;
+    const mine = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } } }).catch(() => undefined);
+    if (now !== turn) return mine?.getTracks().forEach((track) => track.stop());
+    $("take").disabled = false;
+    if (!mine) {
+      $("said").textContent = t("I couldn't open the camera. You can choose a photo instead.");
+      return $("choose").focus();
+    }
+    stream = mine;
+    $("camera").srcObject = mine;
+    $("camera").hidden = false;
+    await $("camera").play().catch(() => {});
+    $("take").focus();
+  };
+  const shoot = () => {
+    const video = $("camera");
+    if (!video.videoWidth) return; // no picture yet
+    const canvas = Object.assign(document.createElement("canvas"), { width: video.videoWidth, height: video.videoHeight });
+    canvas.getContext("2d").drawImage(video, 0, 0);
+    close();
+    void read(canvas, { label: t("Take a photo"), go: look });
+  };
+  onCancel(close);
   $("snap").hidden = false;
-  $("take").hidden = !matchMedia("(any-pointer: coarse)").matches;
+  $("take").hidden = !onPhone;
+  if (!onPhone) void navigator.mediaDevices?.enumerateDevices().then((all) => ($("take").hidden = !all.some((one) => one.kind === "videoinput")), () => {});
   $("snap").addEventListener("click", () => {
     if (busy()) return;
-    note($("photo-note").hidden);
-    if (!$("photo-note").hidden) $($("take").hidden ? "choose" : "take").focus();
+    if (!$("photo-note").hidden) return close();
+    open();
+    $($("take").hidden ? "choose" : "take").focus();
   });
-  $("take").addEventListener("click", () => get(true));
-  $("choose").addEventListener("click", () => get(false));
+  $("take").addEventListener("click", () => {
+    if (busy()) return;
+    if (onPhone) pick(true);
+    else if (stream) shoot();
+    else void look();
+  });
+  $("choose").addEventListener("click", () => pick(false));
   $("photo").addEventListener("change", () => {
     const [file] = $("photo").files;
+    const camera = $("photo").hasAttribute("capture");
     $("photo").value = ""; // so the same photo can be picked again
-    if (file && !busy()) void read(file);
+    if (file && !busy()) void read(file, { label: camera ? t("Take a photo") : t("Choose a photo"), go: () => pick(camera) });
   });
 }
