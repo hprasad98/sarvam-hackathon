@@ -200,7 +200,7 @@ export class Call {
         this.#askedDone = false;
         const [done, early, wish] = await Promise.all([
           this.#services.confirmsDone(text, this.#task),
-          this.#services.stopsEarly(this.#task, [this.#lastWords, text]).catch(() => false),
+          this.#services.stopsEarly(this.#task, [this.#lastWords, text]).catch(() => true), // unsure, so nothing is called finished
           this.#services.whatAbout(text, this.#task, "").catch(() => undefined),
         ]);
         if (done && wish?.later) {

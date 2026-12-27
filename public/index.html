@@ -181,7 +181,10 @@ a.button.plain { background: transparent; color: inherit; }
 #chest .buttons { gap: 20px; }
 #pause, #hang-up { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
 #pause .icon, #hang-up .icon, #answer .icon { width: 30px; height: 30px; }
-#done { white-space: nowrap; min-width: 0; min-height: 72px; flex: 1; border-radius: 36px; font-size: 20px; background: #fff; border-color: #fff; color: var(--black); }
+#done { min-width: 0; padding: 8px 12px; line-height: 1.2; min-height: 72px; flex: 1; border-radius: 36px; font-size: 20px; background: #fff; border-color: #fff; color: var(--black); }
+:root:not([lang=en]) #done { font-size: 18px; }
+@media (max-width: 480px) { #chest .buttons { gap: 12px; } :root:is(:lang(ml), :lang(ta), :lang(te)) #done { font-size: 16px; } :root:is(:lang(ml), :lang(ta), :lang(te)) #done .icon { display: none; } }
+@media (max-width: 350px) { #pause, #hang-up { width: 60px; height: 60px; } #done { min-height: 60px; padding-inline: 6px; } #done .icon { display: none; } }
 #hang-up { background: var(--sun); border-color: var(--sun); color: var(--black); }
 #booked { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #cancel, #copy { padding: 0; width: 48px; flex: none; }

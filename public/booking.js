@@ -153,15 +153,26 @@ const givenUp = () => {
 /** Asks the server what's happening, once the time has come. `tapped` means they came from the notification. */
 async function look(tapped = false) {
   if (!booking || page.busy() || (!tapped && Date.now() < booking.at)) return;
-  const { id } = booking;
-  const answer = await post("see", { id }).catch(() => undefined);
-  if (!answer || booking?.id !== id || page.busy()) return;
+  const asked = booking; // any change to it makes the answer out of date
+  const answer = await post("see", { id: asked.id }).catch(() => undefined);
+  if (!answer || booking !== asked || page.busy()) return;
   if (answer.status === 404) return tapped ? ringing() : givenUp();
   if (!answer.ok) return;
   const now = await answer.json();
+  if (booking !== asked || page.busy()) return;
   keep({ ...booking, at: now.at, prepared: now.prepared, step: now.step });
   if (now.ringing || tapped) ringing(now.step);
   else if (now.at > Date.now()) stopRinging();
+}
+
+/** All lines were busy, or the call never started. He tries again later, like after a dodge. */
+async function tryLater(id) {
+  keep({ ...booking, at: Date.now() + 60_000 });
+  const answer = await post("later", { id }).catch(() => undefined);
+  const at = answer?.ok ? (await answer.json()).at : undefined;
+  if (booking?.id !== id) return; // cancelled meanwhile
+  if (at) keep({ ...booking, at });
+  else if (answer?.status === 404) keep(undefined);
 }
 
 export function setUpBooking(lent) {
@@ -179,9 +190,14 @@ export function setUpBooking(lent) {
     $("language").value = language;
     // After a dodge, start from the smaller step. The last ring has no step of its own.
     const first = prepared && (step === prepared.first ? prepared.first : prepared.smaller);
-    if (!(await page.start(task, undefined, prepared && { ...prepared, first }))) return;
-    keep(undefined);
-    void post("remove", { id }).catch(() => {});
+    const call = await page.start(task, undefined, prepared && { ...prepared, first });
+    if (!call) return;
+    call.onSettled = (pickedUp) => {
+      if (booking?.id !== id) return;
+      if (!pickedUp) return void tryLater(id);
+      keep(undefined);
+      void post("remove", { id }).catch(() => {});
+    };
   });
   $("snooze").addEventListener("click", async () => {
     hush();

@@ -61,6 +61,7 @@ export async function showMessage(note, said, others, done) {
   $("message-text").value = "";
   $("message-text").disabled = true;
   $("message-to").value = language;
+  $("message-to").disabled = true; // changing it now would drop what is being written
   $("message-said").textContent = t("Writing it…");
   links();
   $("message-title").focus();
@@ -73,7 +74,7 @@ export async function showMessage(note, said, others, done) {
     problem = error.message === "429" ? t("That's enough messages for today. You can still write your own.") : t("I couldn't write this one well. Please write it yourself.");
   }
   if (now !== turn) return;
-  $("message-text").disabled = false;
+  $("message-text").disabled = $("message-to").disabled = false;
   $("message-text").value = text;
   $("message-said").textContent = problem;
   links();

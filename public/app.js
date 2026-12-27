@@ -240,6 +240,11 @@ async function start(task, note = forTask(task), prepared) {
   listen(); // now, while this is still the tap
   const now = habits();
   const mine = { task };
+  // Says once, and at once, whether he picked up. A booked call is only over when he did.
+  mine.settle = (pickedUp) => {
+    mine.settle = () => {};
+    mine.onSettled?.(pickedUp);
+  };
   try {
     mine.stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 },
@@ -272,7 +277,10 @@ async function start(task, note = forTask(task), prepared) {
 
   mine.socket.onopen = () => mine.socket.send(JSON.stringify({ type: "start", task, note: note && { done: note.done, next: note.next }, habits: { ...now, stuckAt: pattern(now) }, language: $("language").value, prepared, wins: wins(task, note) }));
   mine.socket.onmessage = ({ data }) => receive(data);
-  mine.socket.onclose = () => finish(t("Start another when you're ready."), t("The call dropped."));
+  mine.socket.onclose = () => {
+    mine.settle(false);
+    finish(t("Start another when you're ready."), t("The call dropped."));
+  };
   mine.clock = setInterval(() => {
     const seconds = Math.floor((Date.now() - mine.startedAt) / 1000);
     $("clock").textContent = `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
@@ -287,7 +295,7 @@ async function start(task, note = forTask(task), prepared) {
   status("Calling", t("Jambavan is picking up…"));
   $("done").disabled = false;
   show("call");
-  return true;
+  return mine;
 }
 
 /** Some phones never say that the sound has ended. Then the call would hang on his last words. */
@@ -311,6 +319,9 @@ function receive(data) {
     return;
   }
   const message = JSON.parse(data);
+  if (message.type === "say") call.settle(true);
+  if (message.type === "refused") call.settle(false);
+  if (message.type === "error") call.failed = true; // it may still recover
   if (message.type === "say") status("Speaking", (call.said = message.text));
   if (message.type === "partial") status("Hearing", message.text);
   if (message.type === "stop") {
@@ -411,6 +422,7 @@ function finish(text, title = t("Good work.")) {
   if (!call) return;
   const old = call;
   call = undefined;
+  old.settle(!old.failed);
   clearInterval(old.clock);
   old.socket.onclose = null;
   old.socket.close();
@@ -466,12 +478,14 @@ $("pause").addEventListener("click", () => {
 });
 $("done").addEventListener("click", () => {
   if (call.socket.readyState !== WebSocket.OPEN) return;
+  call.settle(true);
   call.paused = true;
   silence();
   call.socket.send(JSON.stringify({ type: "done" }));
   $("done").disabled = true;
 });
 $("hang-up").addEventListener("click", () => {
+  call.settle(true); // their choice, so he doesn't ring again
   if (call.socket.readyState === WebSocket.OPEN) {
     call.socket.send(JSON.stringify({ type: "end" }));
     call.paused = true;

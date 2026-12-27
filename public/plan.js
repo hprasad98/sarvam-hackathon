@@ -240,8 +240,12 @@ function close() {
 }
 
 function keep() {
-  const ticked = [...$("his").children, ...$("yours").children]
-    .filter((item) => item.querySelector("[type=checkbox]").checked)
+  const items = [...$("his").children, ...$("yours").children];
+  const isTicked = (item) => item.querySelector("[type=checkbox]").checked;
+  // They said these too, so a message has to be told to leave them out.
+  const left = items.filter((item) => !isTicked(item)).map((item) => item.querySelector("[type=text]").value.trim()).filter(Boolean);
+  const ticked = items
+    .filter(isTicked)
     .map((item) => ({ task: item.querySelector("[type=text]").value.trim(), steps: [...item.querySelectorAll("li span")].map((step) => step.textContent), due: item.due, his: item.his }))
     .filter(({ task }) => task);
   if (!ticked.length) return close();
@@ -249,14 +253,14 @@ function keep() {
   page.showNotes();
   close();
   const isHis = (note) => ticked.some((one) => one.his && one.task === note.task);
-  void write(added.filter(isHis), added, added.filter((note) => !isHis(note)));
+  void write(added.filter(isHis), [...added.map((one) => one.task), ...left], added.filter((note) => !isHis(note)));
 }
 
 /** His part first, one message at a time. Then theirs. */
 async function write([note, ...rest], all, yours) {
   if (!note) return choose(yours);
   view("message");
-  await showMessage(note, words || (note.steps?.[0] ?? ""), all.filter((one) => one !== note).map((one) => one.task), (sent) => {
+  await showMessage(note, words || (note.steps?.[0] ?? ""), all.filter((task) => task !== note.task), (sent) => {
     if (sent) page.sent(note);
     void write(rest, all, yours);
   });

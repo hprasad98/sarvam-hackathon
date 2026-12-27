@@ -356,13 +356,14 @@ test("offers to call back when you stop before it's done", async () => {
   assert.equal(over?.type === "ended" && over.finished, false);
 });
 
-test("still says goodbye when it can't tell whether you're stopping early", async () => {
+test("still ends when it can't tell whether you're stopping early, but doesn't call it finished", async () => {
   const { call, sent } = setup("finish", 0.95, { stopsEarly: async () => Promise.reject(new Error("down")) });
   await call.heard("all done");
   call.played();
   await call.heard("yes");
   const over = sent.at(-1);
-  assert.equal(over?.type === "ended" && over.finished, true);
+  assert.equal(over?.type, "ended");
+  assert.equal(over?.type === "ended" && over.finished, false);
 });
 
 test("keeps going when you say you're not done", async () => {

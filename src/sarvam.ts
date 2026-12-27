@@ -11,7 +11,8 @@ async function post(path: string, body: unknown, key: string): Promise<Response>
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(15_000),
   });
-  if (!response.ok) throw new Error(`Sarvam ${path} returned ${response.status}: ${(await response.text()).slice(0, 200)}`);
+  // Only the status, because this gets logged and the answer could repeat what somebody said.
+  if (!response.ok) throw new Error(`Sarvam ${path} returned ${response.status}`);
   return response;
 }
 

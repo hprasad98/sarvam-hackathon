@@ -18,6 +18,20 @@ Pick one and his voice, his replies and the whole page change to it.
 
 Built for the [Sarvam Year-End Hackathon](https://www.sarvam.ai/year-end-hackathon), Stop Procrastinating track.
 
+## Try it in 2 minutes
+
+Use headphones and allow the microphone.
+
+1. **Give him two jobs.** Tap the microphone, say "I have to tell the owner the kitchen tap is leaking, and I have to wash the
+   dishes", then tap stop. He takes the message and leaves you the dishes. Press **Looks good**.
+2. **Check his message.** Choose another language under **Send it in**. He translates it, and shows you what it says. Press
+   **Not now** to move on without sending it.
+3. **Take the call.** Press **Call me now**. Then say something to somebody else, like "Your tea is on the table." He should stay
+   quiet. **Why I spoke or stayed quiet** shows his reason. Press **All done** to finish.
+
+He only prepares a draft or an outline for a later call. To see one, press **Something new**, type "write a report", press **Call me later**, pick a time a
+minute or two away, tap the tick, and answer when he rings.
+
 ## The problem
 
 Starting is the hard part. A to-do app waits for you to open it, and a reminder is easy to swipe away. Most voice
@@ -25,7 +39,12 @@ assistants answer everything they hear, so you can't leave one on while you work
 
 ## What Jambavan does for you
 
-Jambavan is the old bear who reminded Hanuman of his own strength. Here he takes one task and stays with it to the end.
+He's for anyone who finds it hard to start or stay focused, including people with ADHD. He keeps you company while you work, the
+way a friend in the room would. He isn't a treatment, and doesn't give medical advice.
+
+**Why Jambavan?** In the Ramayana, Hanuman forgot how strong he was. Jambavan, the wise old bear, reminded him, and he leapt across
+the sea. People who put things off have often done them before. So he opens the call with something you really finished, like "You
+finished that once before, so you know the way. Just put on your shoes."
 
 1. **Finds the task.** Type it, say it, or photograph a letter, a bill or your meeting notes. He lists what you have to do,
    with the due dates and amounts printed on the page.

@@ -136,6 +136,9 @@ getting you unstuck.
 - **No subject, no draft (27 December).** Given only "tell the owner", the model filled the gap with a leak, a fence or a lease. Now the code gives a
   greeting and a blank instead.
 - **One line for somebody new (27 December).** The start screen says what the app does until the first task is saved.
+- **Who it's for, in plain words (27 December).** Procrastination stays the headline. The README and the demo also say it's for anyone who finds
+  it hard to start or stay focused, including people with ADHD. It's company, not a treatment, and claims nothing medical.
+- **A call that was never picked up isn't over (27 December).** When all lines are busy, a booked call rings again later, up to its usual 3 rings.
 - **Written in the person's language first, then translated and translated back.** They can't check a language they don't read, and Prism
   missed "tank" for "tap". Sarvam Translate is formal, which suits an owner or a school.
 - **He works out who the words are for (26 December).** While somebody writes, "can you give me the first line?" sounds like a line of
