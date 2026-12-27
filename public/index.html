@@ -53,6 +53,7 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #heard .due { margin: 6px 0 0 40px; font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
 #said { margin: 0; font-weight: 600; }
 #said:empty { display: none; }
+#task::placeholder { font-size: 17px; }
 /* While listening there is only the recording. */
 #form.listening > :not(#say, #said, #live) { display: none; }
 #live { margin: 4px 0 0; font-size: 24px; font-weight: 700; line-height: 1.35; max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
@@ -270,10 +271,10 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     </div>
     <div id="hues" hidden></div>
     <h1>What do you keep putting off?</h1>
-    <form id="form">
+    <form id="form" novalidate>
       <p id="intro">I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.</p>
       <div id="say">
-        <input id="task" aria-label="The task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
+        <input id="task" aria-label="The task" maxlength="200" required autocomplete="off" placeholder="e.g. Clean my desk">
         <div id="counting" role="timer" hidden></div>
         <button id="mic" class="plain" type="button" aria-label="Say it instead" title="Say it instead" hidden><svg class="icon" aria-hidden="true"><use href="#i-mic"/></svg></button>
         <button id="snap" class="plain" type="button" aria-label="Take a photo of a letter or your notes" title="Take a photo of a letter or your notes" aria-expanded="false" aria-controls="photo-note" hidden><svg class="icon" aria-hidden="true"><use href="#i-camera"/></svg></button>

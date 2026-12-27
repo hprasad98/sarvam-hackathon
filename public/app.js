@@ -434,9 +434,18 @@ function finish(text, title = t("Good work.")) {
 }
 
 player.onended = played;
+/** The task in the box, or else a plain word on what to do first. */
+function named() {
+  const task = $("task").value.trim();
+  if (!task) {
+    $("said").textContent = t("First tell me what you keep putting off. Type it, or tap the microphone.");
+    $("task").focus();
+  }
+  return task;
+}
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const task = $("task").value.trim();
+  const task = named();
   if (task) start(task);
 });
 $("pause").addEventListener("click", () => {
@@ -497,7 +506,8 @@ function sent(note) {
 setUpPlan({ start, showNotes, sent, busy: () => Boolean(call) || $("go").disabled });
 setUpPaper(() => Boolean(call) || $("go").disabled);
 $("later").addEventListener("click", () => {
-  if ($("task").reportValidity() && $("when").reportValidity()) void bookCall({ task: $("task").value.trim(), at: next($("when").value), language: $("language").value });
+  const task = named();
+  if (task && $("when").reportValidity()) void bookCall({ task, at: next($("when").value), language: $("language").value });
 });
 const callBack = (at) => void bookCall({ ...unfinished, at, language: $("language").value });
 for (const choice of $("callback").querySelectorAll("[data-minutes]")) choice.addEventListener("click", () => callBack(Date.now() + choice.dataset.minutes * 60_000));
