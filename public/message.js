@@ -22,6 +22,7 @@ function links() {
   const same = $("message-to").value === language;
   $("message-blanks").hidden = !blanks;
   $("message-theirs").hidden = $("message-back").hidden = same || !ready;
+  $("message-sent").hidden = blanks; // it can't have gone out yet
   $("message-send").hidden = !text || blanks || !(same || ready);
   $("message-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(text)}`;
   $("message-email").href = `mailto:?body=${encodeURIComponent(text.replace(/\n/g, "\r\n"))}`;

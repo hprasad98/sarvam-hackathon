@@ -1,6 +1,7 @@
 // The app's text in Marathi. The English line is the key.
 export default {
   "What do you keep putting off?": "कोणतं काम सारखं पुढे ढकललं जातंय?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "लिहा, बोला किंवा फोटो काढा. मी कॉल करेन आणि तुम्ही काम करेपर्यंत लाइनवर राहीन.",
   "Call me now": "आता कॉल कर",
   "Call me later": "नंतर कॉल कर",
   "What you say goes to Sarvam AI. No recordings are saved.": "तू बोलतोस ते Sarvam AI कडे जातं. कुठलंही रेकॉर्डिंग सेव्ह होत नाही.",

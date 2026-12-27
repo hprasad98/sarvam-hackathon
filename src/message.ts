@@ -7,7 +7,8 @@ import { ask, chat, translate as ofSarvam } from "./sarvam.ts";
 const TRIES = 3;
 /** Clear enough to stop trying. */
 const GOOD = 0.8;
-/** Below this, Prism thinks the message says things the person never said, so it is never shown. */
+/** From here, the message may say things the person never said, or mention another task, so it is never shown. */
+const DOUBT = 0.4;
 const TRUSTED = 0.5;
 /** How sure he must be before he offers to write. */
 const HIS = 0.7;
@@ -32,17 +33,35 @@ export async function split(tasks: Task[], account: Account): Promise<Task[]> {
 const rules = (name: string, missing: boolean): string => `You write a short message for somebody to send. They tell you what it is about.
 Write only the message, in ${name}${name === "English" ? "" : ", in its own script, the way people really write to each other, with common English words where people use them"}.
 You are writing as them, to the person or company the task names. So say "I" for them and talk to the other person directly.
-1 to 4 short sentences. Polite, plain and friendly. A simple greeting, then straight to the point: "The tap is leaking", not "I wanted to tell you that the tap is leaking". Keep every detail they gave about this task, such as the day it happened. If something is broken or wrong and they did not say what they want, ask politely whether it can be looked into. If it is only news or thanks, ask for nothing.
+1 to 4 short sentences. Polite, plain and friendly. A simple greeting, then straight to the point, without "I am writing to let you know". Keep every detail they gave about this task, such as the day it happened. If something is broken or wrong and they did not say what they want, ask politely whether it can be looked into. If it is only news or thanks, ask for nothing.
 Never use a word that shows whether the writer or the other person is a man or a woman, such as "sir".
 Use only what they said. Never add a reason, date, time, place, amount, feeling or problem they did not mention, and never promise anything for them.
-${missing ? `They did not say what exactly they want or what is wrong. Put ___ in that place, once, for them to fill in, such as "It's about my order: ___."` : "If one detail only they know is needed, write ___ in that place."}
+${missing ? `They did not say what exactly they want or what is wrong. So you don't know it either. Name only the subject, put ___ where the rest belongs, once, and never guess what it is. Two short sentences at most, such as "Hi, it's about my order: ___."` : "If one detail only they know is needed, write ___ in that place."}
 What they said may include other tasks. Those are not for this person: never mention them.
 No subject line, no signature, no name for them, no brackets, no emoji, no quotation marks around it, no explanation.`;
 
 const invented = {
   type: "noul",
   instructions:
-    "Does the message state something specific that the person never said, such as a reason, a problem, a date, a time, an amount, a name or a promise? A greeting, a thank you, a polite question and a blank written ___ are fine.",
+    "Compare the message with the task and what they said. Does the message add any room, place, day, time, number, name, reason or problem that is not written there? A greeting, a polite question and a blank written ___ are fine.",
+};
+const onTask = { type: "noul", instructions: "Is this sentence about the task, or something the other person needs to know for it? A sentence about a different chore is not." };
+/** "Tell the owner" says who, but not what about. The model fills that gap with a made-up fence or claim, so it isn't asked to write. */
+const onlyWho = {
+  type: "noul",
+  instructions:
+    'Do these words say only who the message goes to, with nothing at all about its subject? "Tell the owner" and "email the school" say only who. "Thank Asha for the cake" and "ask Dev about the keys" say more.',
+};
+/** Asked too, because the subject may be in what they said and not in the task. */
+const noIdea = { type: "noul", instructions: "After reading this, would you still have no idea at all what the message is about?" };
+/** The greeting left for them to finish. */
+const START: Record<string, string> = { en: "Hello, ___", hi: "नमस्ते, ___", bn: "নমস্কার, ___", gu: "નમસ્તે, ___", kn: "ನಮಸ್ಕಾರ, ___", ml: "നമസ്കാരം, ___", mr: "नमस्कार, ___", od: "ନମସ୍କାର, ___", pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ___", ta: "வணக்கம், ___", te: "నమస్కారం, ___" };
+
+/** Asked only when they gave no details, because then any detail is made up. */
+const guessed = {
+  type: "noul",
+  instructions:
+    "The person gave only a subject and no details. Does the message say what is wrong, what happened, when, where, or what they want, instead of leaving that to the blank written ___? A greeting, naming the subject itself and a polite closing question are fine.",
 };
 const unsaid = {
   type: "noul",
@@ -71,23 +90,43 @@ export function toAsked(value: unknown): Asked | undefined {
   return name ? { task: name, said: cut(said, 2000), others: (Array.isArray(others) ? others : []).slice(0, 6).map((one) => cut(one, 120)).filter(Boolean) } : undefined;
 }
 
+/** Drops the sentences about other tasks, so they can't end up in the message. */
+async function onlyAbout(task: string, said: string, account: Account): Promise<string> {
+  const sentences = said.match(/[^.!?।]+[.!?।]*/gu) ?? [];
+  if (sentences.length < 2) return said;
+  const kept = await Promise.all(
+    sentences.slice(0, 12).map((one) =>
+      patient(() => ask<{ onTask: { noul: number } }>(`Task: ${task}\nEverything they said: "${said}"\n\nSentence: "${one.trim()}"`, { onTask }, account)).then((answer) => answer.onTask.noul >= 0.35, () => true),
+    ),
+  );
+  return sentences.filter((_, i) => kept[i] ?? true).join("").trim() || said;
+}
+
 /** Writes in the person's own language, so they can check every word. */
 export async function writeMessage(task: string, said: string, others: string[], code: string, account: Account): Promise<string | undefined> {
-  const about = `Task: ${task}${said ? `\nWhat they said: "${said}"` : ""}`;
-  const leaveOut = others.length ? `\nOther tasks, to leave out: ${others.join("; ")}` : "";
-  const missing = (await patient(() => ask<{ unsaid: { noul: number } }>(about, { unsaid }, account))).unsaid.noul >= 0.5;
+  const theirs = others.length ? await onlyAbout(task, said, account) : said;
+  const about = `Task: ${task}${theirs ? `\nWhat they said: "${theirs}"` : ""}`;
+  const leaveOut = others.length ? `\nOther tasks: ${others.join("; ")}. Leave these out, with everything they said about them.` : "";
+  const known = await patient(() => ask<Record<"unsaid" | "onlyWho" | "noIdea", { noul: number }>>(about, { unsaid, onlyWho, noIdea }, account));
+  const start = START[code.split("-")[0] ?? "en"] ?? START.en;
+  if (known.onlyWho.noul >= 0.75 && known.noIdea.noul >= 0.09) return start;
+  const missing = known.unsaid.noul >= 0.5;
+  let again = theirs ? "" : "\nThey said nothing else. You don't know the room, the day, the cause or anything more, so don't mention any.";
   let best: { text: string; score: number } | undefined;
   for (let attempt = 0; attempt < TRIES && (best?.score ?? 0) < GOOD; attempt++) {
-    const text = tidy(await patient(() => chat(rules(toEnglishName(code), missing), [{ role: "user", content: about + leaveOut }], account, 400)));
+    const text = tidy(await patient(() => chat(rules(toEnglishName(code), missing), [{ role: "user", content: about + leaveOut + again }], account, 400)));
     if (!text) continue;
-    const answers = await patient(() => ask<Record<"invented" | "vague" | "strays", { noul: number }>>(`${about}${leaveOut}\n\nMessage:\n${text}`, { invented, vague, strays }, account));
+    const answers = await patient(() => ask<Record<"invented" | "guessed" | "vague" | "strays", { noul: number }>>(`${about}${leaveOut}\n\nMessage:\n${text}`, { invented, guessed, vague, strays }, account));
     if (missing && !text.includes("___")) continue;
+    if (missing && answers.guessed.noul >= TRUSTED) continue;
+    if (answers.invented.noul >= DOUBT) again = `\nYour last try added something they never said. Use only their words: ${text}`;
+    if (answers.strays.noul >= DOUBT) again = `\nYour last try also mentioned something from another task. Leave that out: ${text}`;
     // A vague message can still be fixed by the person. One that makes things up is never shown.
-    if (Math.min(1 - answers.invented.noul, 1 - answers.strays.noul) < TRUSTED) continue;
+    if (Math.max(answers.invented.noul, answers.strays.noul) >= DOUBT) continue;
     const score = 1 - answers.vague.noul;
     if (!best || score > best.score) best = { text, score };
   }
-  return best?.text;
+  return best?.text ?? start;
 }
 
 const kept = {

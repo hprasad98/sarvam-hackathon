@@ -1,6 +1,7 @@
 // The app in everyday Bengali. A Bengali speaker should check it.
 export default {
   "What do you keep putting off?": "কোন কাজটা বারবার ফেলে রাখছ?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "লেখো, বলো বা ছবি তোলো। আমি কল করব, আর তুমি কাজটা করার সময় লাইনে থাকব।",
   "Call me now": "এখনই কল করো",
   "Call me later": "পরে কল করো",
   "What you say goes to Sarvam AI. No recordings are saved.": "তুমি যা বলো তা Sarvam AI-এর কাছে যায়। কোনো রেকর্ডিং রাখা হয় না।",

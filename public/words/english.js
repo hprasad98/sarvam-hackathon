@@ -1,6 +1,7 @@
 // Every line of text the app shows. Each language file must have all of them. test/words.test.ts checks it.
 export default [
   "What do you keep putting off?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.",
   "Call me now",
   "Call me later",
   "What you say goes to Sarvam AI. No recordings are saved.",

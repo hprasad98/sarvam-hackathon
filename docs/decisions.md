@@ -126,6 +126,9 @@ getting you unstuck.
   Left for later: photos during a call, several pages at once, and booking a call from the due date.
 - **His part, your part (26 December).** He writes what a message can finish, and stays on the line for the rest. He opens WhatsApp or
   email with it filled in, but never sends, pays or signs in: the person always sends.
+- **No subject, no draft (27 December).** Given only "tell the owner", the model filled the gap with a leak, a fence or a lease. Now the code gives a
+  greeting and a blank instead.
+- **One line for somebody new (27 December).** The start screen says what the app does until the first task is saved.
 - **Written in the person's language first, then translated and translated back.** They can't check a language they don't read, and Prism
   missed "tank" for "tap". Sarvam Translate is formal, which suits an owner or a school.
 - **He works out who the words are for (26 December).** While somebody writes, "can you give me the first line?" sounds like a line of

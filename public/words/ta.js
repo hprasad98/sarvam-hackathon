@@ -1,6 +1,7 @@
 // The app in everyday Tamil. A Tamil speaker should check it.
 export default {
   "What do you keep putting off?": "எந்த வேலைய தள்ளிப் போட்டுட்டே இருக்க?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "எழுது, சொல்லு, இல்லனா போட்டோ எடு. நான் கால் பண்றேன், நீ அதை செய்யுற வரைக்கும் லைன்ல இருப்பேன்.",
   "Call me now": "இப்பவே கால் பண்ணு",
   "Call me later": "அப்புறம் கால் பண்ணு",
   "What you say goes to Sarvam AI. No recordings are saved.": "நீ பேசறது Sarvam AI-க்கு போகும். ரெக்கார்டிங் எதுவும் சேவ் ஆகாது.",

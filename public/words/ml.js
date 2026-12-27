@@ -1,6 +1,7 @@
 // The app in everyday Malayalam. A Malayalam speaker should check it.
 export default {
   "What do you keep putting off?": "ഏത് പണിയാ നീ മാറ്റിവെച്ചുകൊണ്ടേയിരിക്കുന്നത്?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "എഴുതൂ, പറയൂ, അല്ലെങ്കിൽ ഫോട്ടോ എടുക്കൂ. ഞാൻ വിളിക്കാം, നീ അത് ചെയ്യുമ്പോൾ ലൈനിൽ ഉണ്ടാകും.",
   "Call me now": "ഇപ്പൊ തന്നെ വിളിക്ക്",
   "Call me later": "പിന്നെ വിളിക്ക്",
   "What you say goes to Sarvam AI. No recordings are saved.": "നീ പറയുന്നത് Sarvam AI-ലേക്ക് പോകും. റെക്കോർഡിംഗ് സേവ് ചെയ്യുന്നില്ല.",

@@ -271,6 +271,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div id="hues" hidden></div>
     <h1>What do you keep putting off?</h1>
     <form id="form">
+      <p id="intro">Type it, say it or photograph it. I'll call you and stay on the line while you do it.</p>
       <div id="say">
         <input id="task" aria-label="The task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
         <div id="counting" role="timer" hidden></div>
@@ -312,12 +313,12 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <h2 id="message-title" tabindex="-1"></h2>
       <label for="message-text">Check it and change anything</label>
       <textarea id="message-text" rows="4" maxlength="1200"></textarea>
+      <p id="message-blanks" hidden>Fill in the blanks. Only you know those.</p>
       <label for="message-to">Send it in</label>
       <select id="message-to"></select>
       <textarea id="message-theirs" rows="4" maxlength="2000" aria-label="The message in their language" hidden></textarea>
       <p id="message-back" hidden></p>
       <p id="message-said" role="status"></p>
-      <p id="message-blanks" hidden>Fill in the blanks. Only you know those.</p>
       <div id="message-send" class="buttons" hidden>
         <a id="message-whatsapp" class="button" target="_blank" rel="noopener noreferrer">Open in WhatsApp</a>
         <a id="message-email" class="button plain">Open in email</a>

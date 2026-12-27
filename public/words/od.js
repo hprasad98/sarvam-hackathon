@@ -1,6 +1,7 @@
 // The app in everyday Odia. An Odia speaker should check it.
 export default {
   "What do you keep putting off?": "କେଉଁ କାମଟା ବାରବାର ଟାଳି ଦେଉଛ?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ଲେଖ, କୁହ କିମ୍ବା ଫଟୋ ନିଅ। ମୁଁ କଲ କରିବି, ଆଉ ତୁମେ କାମ କରିବା ଯାଏ ଲାଇନରେ ରହିବି।",
   "Call me now": "ଏବେ କଲ୍ କର",
   "Call me later": "ପରେ କଲ୍ କର",
   "What you say goes to Sarvam AI. No recordings are saved.": "ତୁମେ ଯାହା କୁହ ତାହା Sarvam AI କୁ ଯାଏ। କୌଣସି ରେକର୍ଡିଂ ରଖାଯାଏ ନାହିଁ।",

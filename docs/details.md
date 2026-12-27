@@ -44,12 +44,15 @@ a leaking tap. **Your part** is everything else, and he stays on the line for th
 4. WhatsApp or email opens with the message filled in. You choose the person and send it. **I've sent it** finishes the task.
 
 - **He never sends anything.** He has no access to your accounts or contacts, and the message isn't saved.
-- **Nothing made up.** Prism checks each draft, and one that adds a fact or mentions another task is never shown.
+- **Made-up details are blocked, but not all of them.** Prism checks each draft and rejects one that adds a fact or mentions another task. If you
+  only said who to write to, such as "tell the owner", you get a greeting and a blank.
 - **Read "What it says".** Prism blocks a translation with a changed day, number or meaning, but it can miss a wrong word. In one
   test a Kannada message about a leaking tap came out as "a leak in the kitchen".
 
 On 14 made-up tasks not used for tuning, in English, Kannada and Hindi, he sorted all 14 correctly. Of 6 messages he had not seen, 5 were
 right the first time: one left out "Monday". After fixing that, 6 of 6 new ones were right, in three languages and translated into six others.
+Later, "tell the owner" with no details came back as a leaking tap nobody had mentioned. After that fix, 17 of 18 such cases passed on the last run; one asked whether a bus pass "has been processed". In 12 more drafts for
+tasks with no details, one still added a word ("today", in Hindi) and two were too doubtful to show. So read each message before you send it.
 The translations were checked only by their "What it says" line. Native speakers have not checked them yet.
 
 Each person can have 20 messages written or translated a day. Translating a 100-character message and back costs about ₹0.40.

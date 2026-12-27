@@ -191,6 +191,7 @@ const isWaiting = (note) => Boolean(note && !note.finished && !note.done && !not
 function showNotes() {
   const saved = notes();
   $("memory").hidden = saved.length === 0;
+  $("intro").hidden = saved.length > 0; // only for somebody new
   $("notes").replaceChildren(
     ...saved.map((note) => {
       const row = document.createElement("li");

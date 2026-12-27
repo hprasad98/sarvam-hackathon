@@ -1,6 +1,7 @@
 // The app in everyday Telugu. A Telugu speaker should check it.
 export default {
   "What do you keep putting off?": "ఏ పని వాయిదా వేస్తూనే ఉన్నావు?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "రాయి, చెప్పు లేదా ఫోటో తీయి. నేను కాల్ చేస్తాను, నువ్వు పని చేసేంతవరకు లైన్‌లో ఉంటాను.",
   "Call me now": "ఇప్పుడే కాల్ చేయి",
   "Call me later": "తర్వాత కాల్ చేయి",
   "What you say goes to Sarvam AI. No recordings are saved.": "నువ్వు మాట్లాడేది Sarvam AI కి వెళ్తుంది. రికార్డింగ్‌లు సేవ్ అవ్వవు.",

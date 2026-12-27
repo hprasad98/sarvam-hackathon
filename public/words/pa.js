@@ -1,6 +1,7 @@
 // The app in everyday Punjabi (Gurmukhi). A Punjabi speaker should check it.
 export default {
   "What do you keep putting off?": "ਕਿਹੜਾ ਕੰਮ ਵਾਰ-ਵਾਰ ਟਲਦਾ ਜਾ ਰਿਹਾ ਹੈ?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ਲਿਖੋ, ਬੋਲੋ ਜਾਂ ਫ਼ੋਟੋ ਖਿੱਚੋ। ਮੈਂ ਕਾਲ ਕਰਾਂਗਾ ਅਤੇ ਤੁਹਾਡੇ ਕੰਮ ਕਰਨ ਤੱਕ ਲਾਈਨ 'ਤੇ ਰਹਾਂਗਾ।",
   "Call me now": "ਹੁਣੇ ਕਾਲ ਕਰ",
   "Call me later": "ਬਾਅਦ 'ਚ ਕਾਲ ਕਰ",
   "What you say goes to Sarvam AI. No recordings are saved.": "ਤੇਰੀ ਕਹੀ ਗੱਲ Sarvam AI ਕੋਲ ਜਾਂਦੀ ਹੈ। ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।",

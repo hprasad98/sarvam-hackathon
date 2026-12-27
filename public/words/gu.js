@@ -1,6 +1,7 @@
 // The app's text in Gujarati. The English line is the key.
 export default {
   "What do you keep putting off?": "કયું કામ વારંવાર ટળે છે?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "લખો, બોલો કે ફોટો પાડો. હું કૉલ કરીશ અને તમે કામ કરો ત્યાં સુધી લાઇન પર રહીશ.",
   "Call me now": "હમણાં કૉલ કર",
   "Call me later": "પછી કૉલ કર",
   "What you say goes to Sarvam AI. No recordings are saved.": "તું જે બોલે તે Sarvam AI ને જાય છે. કોઈ રેકોર્ડિંગ સેવ થતું નથી.",

@@ -1,6 +1,7 @@
 // The app's text in Hindi. The English line is the key.
 export default {
   "What do you keep putting off?": "क्या है जो बार-बार टल रहा है?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "लिखो, बोलो या फ़ोटो लो। मैं कॉल करूँगा और काम होने तक लाइन पर रहूँगा।",
   "Call me now": "अभी कॉल करो",
   "Call me later": "बाद में कॉल करो",
   "What you say goes to Sarvam AI. No recordings are saved.": "तुम जो बोलते हो वो Sarvam AI को जाता है। कोई रिकॉर्डिंग सेव नहीं होती।",

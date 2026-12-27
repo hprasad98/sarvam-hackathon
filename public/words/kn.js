@@ -1,6 +1,7 @@
 // The app in everyday Kannada. A Kannada speaker should check it.
 export default {
   "What do you keep putting off?": "ಯಾವ ಕೆಲಸ ಮುಂದೂಡ್ತಾನೇ ಇದ್ದೀಯಾ?",
+  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ಬರಿ, ಹೇಳು ಇಲ್ಲಾ ಫೋಟೋ ತೆಗಿ. ನಾನ್ ಕಾಲ್ ಮಾಡ್ತೀನಿ, ನೀನ್ ಕೆಲ್ಸ ಮಾಡೋವರ್ಗೂ ಲೈನಲ್ಲಿ ಇರ್ತೀನಿ.",
   "Call me now": "ಈಗ್ಲೇ ಕಾಲ್ ಮಾಡು",
   "Call me later": "ಆಮೇಲೆ ಕಾಲ್ ಮಾಡು",
   "What you say goes to Sarvam AI. No recordings are saved.": "ನೀನು ಹೇಳೋದು Sarvam AI ಗೆ ಹೋಗುತ್ತೆ. ರೆಕಾರ್ಡಿಂಗ್ ಇಟ್ಕೊಳ್ಳಲ್ಲ.",

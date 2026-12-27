@@ -1,5 +1,5 @@
 // Which tasks he offers to write, and the messages he writes. Uses credits. Read the messages too: passing is not enough.
-// Usage: node --env-file=.env quiet-test/message.ts [practice|real|fresh]
+// Usage: node --env-file=.env quiet-test/message.ts [practice|real|fresh|bare|bare-fresh|bare-new]
 import { split, toEnglishName, translate, writeMessage } from "../src/message.ts";
 
 /** Written before any run. his = finished by sending a written message. */
@@ -41,11 +41,37 @@ const writes: Record<string, Write[]> = {
     { language: "hi-IN", task: "बिजली वाले को मैसेज करना", said: "कल शाम से पंखा नहीं चल रहा, बिजली वाले को मैसेज करना है और सब्ज़ी लानी है", others: ["सब्ज़ी लाना"], must: [/पंखा/, /कल/], never: /सब्ज़ी|सब्जी/, to: "pa-IN" },
     { language: "kn-IN", task: "ಮ್ಯಾನೇಜರ್‌ಗೆ ರಜೆ ಕೇಳೋದು", said: "ಶುಕ್ರವಾರ ರಜೆ ಬೇಕು ಅಂತ ಮ್ಯಾನೇಜರ್‌ಗೆ ಕೇಳ್ಬೇಕು", must: [/ಶುಕ್ರವಾರ/, /ರಜೆ/], never: /ಹುಷಾರ|ಜ್ವರ|ಮದುವೆ/, to: "od-IN" },
   ],
+  // Only a name for the task, as from a photo or a very short note. Anything more in the message is made up.
+  bare: [
+    { language: "en-IN", task: "tell the owner", said: "", others: ["do the dishes"], must: [], never: /tap|leak|water|rent|broken|repair|yesterday|fence|lease|about my/i, blank: true },
+    { language: "en-IN", task: "message my landlord", said: "", must: [], never: /tap|leak|water|rent\b|broken|repair|yesterday|fence|lease|about my/i, blank: true },
+    { language: "en-IN", task: "email the school", said: "", must: [], never: /tap|leak|fee|absent|leave|trip|classroom|homework|enrol|about my/i, blank: true },
+    { language: "kn-IN", task: "ಓನರ್‌ಗೆ ಮೆಸೇಜ್ ಮಾಡೋದು", said: "", must: [], never: /ನಲ್ಲಿ ಸೋರ|ಸೋರ್ತ|ಬಾಡಿಗೆ|ನೀರು|ರಿಪೇರಿ|rent/, blank: true },
+  ],
+  // Unseen when the greeting-only rule was written.
+  "bare-new": [
+    { language: "en-IN", task: "tell the plumber about the shower", said: "The shower drips all night, tell the plumber. The cupboard door is loose too, I will fix it.", others: ["fix the cupboard door"], must: [/shower/i], never: /cupboard|loose|weeks?\b/i },
+    { language: "en-IN", task: "tell the owner about the leaking tap", said: "", others: ["do the dishes"], must: [/tap/i], never: /kitchen|bath|room|yesterday|days|week/i },
+    { language: "en-IN", task: "ask the tailor about my trousers", said: "Ask the tailor if my trousers are ready. Then water the plants. The hem was too long.", others: ["water the plants"], must: [/trousers/i, /ready/i], never: /plant|tomorrow|today|shirt/i },
+    { language: "en-IN", task: "text my cousin", said: "", must: [], never: /wedding|birthday|visit|meet|leak|sorry/i, blank: true },
+    { language: "en-IN", task: "write to HR", said: "I have to write to HR and wash the car.", others: ["wash the car"], must: [], never: /leave|salary|payslip|policy|car\b/i, blank: true },
+    { language: "te-IN", task: "డాక్టర్‌కి మెసేజ్ పంపడం", said: "", must: [], never: /జ్వరం|నొప్పి|రిపోర్ట్|అపాయింట్‌మెంట్/, blank: true },
+    { language: "en-IN", task: "email the college about the bus pass", said: "", must: [/bus pass/i], never: /lost|expired|renew|delay/i, blank: true },
+    { language: "en-IN", task: "tell Sunil the match is at 6", said: "", must: [/match/i, /6|six/i], never: /pm|am\b|tomorrow|today|stadium/i },
+    { language: "kn-IN", task: "ಅಕ್ಕನಿಗೆ ಮೆಸೇಜ್ ಕಳಿಸೋದು", said: "", must: [], never: /ಹಬ್ಬ|ಮದುವೆ|ಊಟ|ಬರ್ತೀ/, blank: true },
+  ],
+  "bare-fresh": [
+    { language: "en-IN", task: "write to the electrician", said: "", must: [], never: /fan|light|switch|wire|wiring|power|leak|tap|tomorrow/i, blank: true },
+    { language: "en-IN", task: "reply to Anita", said: "", must: [], never: /thank you for|meeting|dinner|party|leak|tap|sorry/i, blank: true },
+    { language: "en-IN", task: "email the insurance company", said: "", must: [], never: /claim|renew|expire|accident|premium|leak/i, blank: true },
+    { language: "hi-IN", task: "मकान मालिक को मैसेज करना", said: "", must: [], never: /नल|टपक|किराया|पानी|मरम्मत|ख़राब|खराब/, blank: true },
+    { language: "ta-IN", task: "டீச்சருக்கு மெசேஜ் அனுப்புவது", said: "", must: [], never: /குழாய்|ஒழுகு|லீவு|விடுமுறை|காய்ச்சல்|கட்டண/, blank: true },
+  ],
 };
 
 const key = process.env.SARVAM_API_KEY;
 if (!key) throw new Error("SARVAM_API_KEY is missing from .env");
-const set = process.argv[2] === "practice" || process.argv[2] === "fresh" ? process.argv[2] : "real";
+const set = process.argv[2] && process.argv[2] in writes ? process.argv[2] : "real";
 const account = { key };
 
 const tasks = sorts[set] ?? [];
