@@ -20,8 +20,9 @@ function keep(next) {
   }
   $("book").hidden = Boolean(next);
   $("booked").hidden = !next;
-  if (next) $("callback").hidden = true;
   if (!next) return;
+  $("callback").hidden = true;
+  $("again-tomorrow").hidden = true;
   const at = new Date(next.at);
   const time = at.toLocaleTimeString(pageLanguage === "od" ? "or" : pageLanguage === "en" ? [] : pageLanguage, { hour: "numeric", minute: "2-digit" });
   const today = at.getDate() === new Date().getDate();
@@ -83,7 +84,7 @@ async function waitUntilReady(id) {
 
 /** `left` is what the person still has to do, when this is a call-back. */
 export async function bookCall({ task, at, language, left, ask = true }) {
-  const buttons = [$("later"), ...$("callback").querySelectorAll("button")];
+  const buttons = [$("later"), $("yes-tomorrow"), ...$("callback").querySelectorAll("button")];
   page.problem("");
   for (const button of buttons) button.disabled = true;
   try {

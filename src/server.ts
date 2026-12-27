@@ -8,7 +8,7 @@ import { Call } from "./call.ts";
 import { Meter, type Account } from "./cost.ts";
 import { devReload } from "./dev.ts";
 import { confirmsDone, decide, stopsEarly } from "./decide.ts";
-import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
+import { nameTask, repeats, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
 import { toBooked, whenToCall, type Booked } from "./later.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
@@ -286,6 +286,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
       chat: (system, lines) => chat(system, lines, account),
       speak: (text) => say(text, language, account),
       whatAbout: (heard, about, before) => whatAbout(heard, about, before, account),
+      repeats: (about) => repeats(about, account),
       nameTask: (heard) => nameTask(heard, (system, lines) => chat(system, lines, account)),
       watch: async (about, muttered) => sawTrouble(await watch(about, muttered, account)),
       tookOffer: (offer, heard) => tookOffer(offer, heard, account),

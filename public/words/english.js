@@ -29,6 +29,8 @@ export default [
   "In 10 minutes",
   "In an hour",
   "Tomorrow",
+  "Same time tomorrow?",
+  "Yes, call me",
   "Another time",
   "What's left goes to Sarvam AI to get a first step ready. Our server keeps the task, that step, the time and your notification address until the ringing is over.",
   "What I learned",

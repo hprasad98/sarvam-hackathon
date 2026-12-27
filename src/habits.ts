@@ -58,6 +58,18 @@ export const howToHelp = (helps: Helps | undefined): string =>
     none: "",
   })[helps ?? "none"];
 
+const REPEATS_CUTOFF = 0.7;
+const routine = {
+  type: "noul",
+  instructions:
+    "Is this clearly a task people do again and again, like going to the gym, practising a skill or doing a daily chore? Answer no for one-off jobs like cancelling a gas connection or sending a report, and when unsure.",
+};
+
+export async function repeats(task: string, account: Account): Promise<boolean> {
+  const answer = await ask<{ routine: { noul: number } }>(task, { routine }, account);
+  return answer.routine.noul >= REPEATS_CUTOFF;
+}
+
 const about = {
   type: "choice",
   instructions: "A person is working while a voice companion stays on the call. What are they telling the companion?",

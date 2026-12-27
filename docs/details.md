@@ -109,6 +109,10 @@ Jambavan owns the task you give him until it's done. He gets it ready, rings you
 you're stuck. If you stop before it's done, he asks when to call you back: in 10 minutes, in an hour, tomorrow or at a
 time you pick. Then he gets a first step ready from what's left, and rings. If you say it's done, he remembers the win.
 
+Finish something you do regularly, like practising guitar, and he asks “Same time tomorrow?” if no call is booked.
+Tap “Yes, call me” to book one call for the same task, 24 hours after this call started.
+Nothing repeats on its own. He skips the question for one-off jobs or if Prism is unsure or late.
+
 On 16 made-up endings, 10 in English and 6 in Kannada, he told "done" from "stopping for now" every time.
 
 ## Asking him to ring you

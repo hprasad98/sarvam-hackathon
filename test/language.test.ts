@@ -13,6 +13,7 @@ async function hears(text: string, about: About = "other") {
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => true,
       chat: async () => "ಕಪ್ ತೆಗೆಯಿರಿ.",
       speak: async () => Buffer.from("sound"),
@@ -79,6 +80,7 @@ test("follows the person to a new task", async () => {
     {
       decide: async () => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => true,
       chat: async (system, lines) => (asked.push(system + JSON.stringify(lines)), "Crack one egg."),
       speak: async () => Buffer.from("sound"),

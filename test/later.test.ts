@@ -14,6 +14,7 @@ function setup(overrides: Partial<Services> = {}) {
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => true,
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),

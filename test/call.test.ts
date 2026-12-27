@@ -14,6 +14,7 @@ function setup(action: Action, sure = 0.95, overrides: Partial<Services> = {}, m
     {
       decide: async () => ({ choice: action, probabilities: { quiet: 0, speak: 0, finish: 0, [action]: sure } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => true,
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),
@@ -224,6 +225,7 @@ test("treats words soon after its answer as part of the conversation, but not la
         return { choice: speak ? "speak" : "quiet", probabilities: { quiet: speak ? 0 : 1, speak: speak ? 1 : 0, finish: 0 } };
       },
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => false,
       chat: async () => "Start with the cups.",
       speak: async () => Buffer.from("sound"),
@@ -307,6 +309,41 @@ test("knows a repeat from a new line, in Kannada too", () => {
   assert.equal(repeats("Okay. Take the pen.", ["Okay. Take the cup."]), false);
 });
 
+test("offers tomorrow for a finished routine", async () => {
+  const { call, sent } = setup("quiet", 0.95, { repeats: async (task) => task === "clean my desk" });
+  await call.end(undefined, true);
+  const over = sent.at(-1);
+  assert.ok(over?.type === "ended" && over.finished && over.repeats);
+});
+
+test("never asks whether an unfinished task repeats", async () => {
+  let asked = false;
+  const { call } = setup("quiet", 0.95, { repeats: async () => (asked = true) });
+  await call.end();
+  assert.equal(asked, false);
+});
+
+test("skips tomorrow if the repeat check fails", async () => {
+  const { call, sent } = setup("quiet", 0.95, { repeats: async () => Promise.reject(new Error("down")) });
+  await call.end(undefined, true);
+  const over = sent.at(-1);
+  assert.ok(over?.type === "ended" && over.finished && !over.repeats);
+});
+
+test("offers tomorrow after a silent call, when the answer takes a moment", async () => {
+  const { call, sent } = setup("quiet", 0.95, { repeats: () => new Promise((resolve) => setTimeout(() => resolve(true), 30)) });
+  await call.done();
+  const over = sent.at(-1);
+  assert.ok(over?.type === "ended" && over.repeats);
+});
+
+test("still ends if the repeat check hangs", async () => {
+  const { call, sent } = setup("quiet", 0.95, { repeats: () => new Promise<boolean>(() => {}) });
+  await call.end(undefined, true);
+  const over = sent.at(-1);
+  assert.ok(over?.type === "ended" && over.finished && !over.repeats);
+});
+
 test("offers to call back when you stop before it's done", async () => {
   let asked: string[] = [];
   const { call, sent, said } = setup("finish", 0.95, { stopsEarly: async (_, words) => ((asked = words), true) });
@@ -387,6 +424,7 @@ test("reminds of each earlier win once: at the start, then when stuck", async ()
     {
       decide: async () => ({ choice: "speak", probabilities: { quiet: 0, speak: 1, finish: 0 } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => true,
       chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), `Start with cup ${systems.length}.`),
       speak: async () => Buffer.from("sound"),
@@ -416,6 +454,7 @@ test("starts from the note when there is one, and keeps the win for a hard momen
     {
       decide: async () => ({ choice: "quiet", probabilities: { quiet: 1, speak: 0, finish: 0 } }),
       stopsEarly: async () => false,
+      repeats: async () => false,
       confirmsDone: async () => true,
       chat: async (_, lines) => (systems.push(lines.map((line) => line.content).join("\n")), "The cables are next."),
       speak: async () => Buffer.from("sound"),

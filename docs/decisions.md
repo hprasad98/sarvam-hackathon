@@ -126,6 +126,7 @@ getting you unstuck.
   Left for later: photos during a call, several pages at once, and booking a call from the due date.
 - **His part, your part (26 December).** He writes what a message can finish, and stays on the line for the rest. He opens WhatsApp or
   email with it filled in, but never sends, pays or signs in: the person always sends.
+- **"Same time tomorrow?" is asked only after a task people repeat (27 December),** such as practice or the gym. One tap books the next day. He never books it by himself.
 - **"Only talk when I ask" is taken literally (27 December).** He then speaks only when called, for the rest of that call: no check-ins, offers or next steps.
   He also stays quiet while somebody reads out what they are writing. The button that ends a task says **All done**, because "I did it" was pressed after one step.
 - **He never guesses exact facts (27 December).** Finger positions, amounts, settings and doses sound just as sure when they are wrong. He says he won't

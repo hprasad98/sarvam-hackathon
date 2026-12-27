@@ -29,6 +29,8 @@ export default {
   "In 10 minutes": "10 నిమిషాల్లో",
   "In an hour": "ఒక గంటలో",
   "Tomorrow": "రేపు",
+  "Same time tomorrow?": "రేపు ఇదే టైమ్‌కి?",
+  "Yes, call me": "అవును, కాల్ చేయి",
   "Another time": "వేరే టైమ్",
   "What's left goes to Sarvam AI to get a first step ready. Our server keeps the task, that step, the time and your notification address until the ringing is over.": "మొదటి అడుగు రెడీ చేయడానికి, మిగిలిన పని Sarvam AI కి వెళ్తుంది. రింగ్ చేయడం అయిపోయేదాకా మా సర్వర్ ఆ పని, ఆ అడుగు, టైమ్, నీ నోటిఫికేషన్ అడ్రస్ ఉంచుకుంటుంది.",
   "What I learned": "నేను నేర్చుకున్నది",

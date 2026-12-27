@@ -31,6 +31,8 @@ export function repeats(text: string, before: string[]): boolean {
 const NOTE_LIMIT_MS = 6_000;
 /** A blank in what was prepared. He once read one out. */
 const BLANK = /_{2,}/g;
+/** Short, because the end screen waits for it. */
+const REPEATS_LIMIT_MS = 1500;
 
 export interface Services {
   decide(moment: Moment): Promise<Decision>;
@@ -39,6 +41,7 @@ export interface Services {
   chat(system: string, lines: Line[]): Promise<string>;
   speak(text: string): Promise<Buffer>;
   writeNote(task: string, lines: Line[]): Promise<Note | undefined>;
+  repeats(task: string): Promise<boolean>;
   /** `before` is what he said last. */
   whatAbout(heard: string, task: string, before: string): Promise<Heard>;
   nameTask(heard: string): Promise<string>;
@@ -58,7 +61,7 @@ export type ToBrowser =
   | { type: "stop" }
   | { type: "note"; done: string; next: string }
   | { type: "report"; stuckAt?: number | undefined; checkIns: number; useful: number; feedback?: Feedback | undefined }
-  | { type: "ended"; minutes: number; finished: boolean; cost?: number }
+  | { type: "ended"; minutes: number; finished: boolean; repeats?: boolean; cost?: number }
   | { type: "error"; message: string };
 export interface Browser {
   send(message: ToBrowser): void;
@@ -391,6 +394,7 @@ export class Call {
     this.#ending = true;
     this.#stopTimers();
     const writing = this.#writeNote();
+    const tomorrow = finished ? this.#repeats() : false;
     if (goodbye) await this.#say(goodbye).catch(() => undefined);
     this.#ended = true;
     this.#turn++;
@@ -403,7 +407,7 @@ export class Call {
       useful: this.#useful,
       feedback: this.#feedback,
     });
-    this.#browser.send({ type: "ended", minutes: this.minutes, finished });
+    this.#browser.send({ type: "ended", minutes: this.minutes, finished, repeats: await tomorrow });
   }
 
   /** The browser is gone, so there is nobody to keep a note. */
@@ -447,6 +451,23 @@ export class Call {
     this.#checkedAt = this.#now();
     this.#asked = "";
     this.#say(text).catch((error: unknown) => this.#fail(error));
+  }
+
+  /** Not tied to the note: on a silent call there is nothing to note, so it is ready at once. */
+  async #repeats(): Promise<boolean> {
+    let limit: NodeJS.Timeout | undefined;
+    try {
+      return await Promise.race([
+        this.#services.repeats(this.#task),
+        new Promise<boolean>((resolve) => {
+          limit = setTimeout(() => resolve(false), REPEATS_LIMIT_MS);
+        }),
+      ]);
+    } catch {
+      return false;
+    } finally {
+      clearTimeout(limit);
+    }
   }
 
   async #writeNote(): Promise<Note | undefined> {
