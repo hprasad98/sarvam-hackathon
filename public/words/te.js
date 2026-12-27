@@ -1,7 +1,7 @@
 // The app in everyday Telugu. A Telugu speaker should check it.
 export default {
   "What do you keep putting off?": "ఏ పని వాయిదా వేస్తూనే ఉన్నావు?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "రాయి, చెప్పు లేదా ఫోటో తీయి. నేను కాల్ చేస్తాను, నువ్వు పని చేసేంతవరకు లైన్‌లో ఉంటాను.",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "నేను జాంబవంతుడిని. రాయి, చెప్పు లేదా ఫోటో తీయి. నేను కాల్ చేస్తాను, నువ్వు పని చేసేంతవరకు లైన్‌లో ఉంటాను.",
   "Call me now": "ఇప్పుడే కాల్ చేయి",
   "Call me later": "తర్వాత కాల్ చేయి",
   "What you say goes to Sarvam AI. No recordings are saved.": "నువ్వు మాట్లాడేది Sarvam AI కి వెళ్తుంది. రికార్డింగ్‌లు సేవ్ అవ్వవు.",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "మాట్లాడాను",
   "Fill in the blanks. Only you know those.": "ఖాళీలు నింపు. అవి నీకు మాత్రమే తెలుసు.",
   "Copy": "కాపీ",
-  "Done": "అయిపోయింది",
+  "I did it": "చేసేశాను",
   "Change the colour": "రంగు మార్చు",
   "Colour {n}": "రంగు {n}",
   "Listen again": "మళ్ళీ విను",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "కాల్ కట్ అయింది.",
   "Jambavan is picking up…": "జాంబవంతుడు కాల్ ఎత్తుతున్నాడు…",
   "Not right now.": "ఇప్పుడు వద్దు.",
-  "This call used about ₹{cost} of Sarvam credits.": "ఈ కాల్‌కి సుమారు ₹{cost} Sarvam క్రెడిట్స్ అయ్యాయి.",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "నీకు ఇది ఉచితం. ఈ కాల్‌కి సుమారు ₹{cost} Sarvam క్రెడిట్స్ అయ్యాయి.",
   "You showed up. That counts.": "నువ్వు మొదలుపెట్టావు. అదే పెద్ద విషయం.",
   "You stayed with it for a minute.": "ఒక్క నిమిషం వదలకుండా చేశావు.",
   "You stayed with it for {n} minutes.": "{n} నిమిషాలు వదలకుండా చేశావు.",

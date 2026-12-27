@@ -1,7 +1,7 @@
 // The app's text in Marathi. The English line is the key.
 export default {
   "What do you keep putting off?": "कोणतं काम सारखं पुढे ढकललं जातंय?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "लिहा, बोला किंवा फोटो काढा. मी कॉल करेन आणि तुम्ही काम करेपर्यंत लाइनवर राहीन.",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "मी जांबवंत. लिहा, बोला किंवा फोटो काढा. मी कॉल करेन आणि तुम्ही काम करेपर्यंत लाइनवर राहीन.",
   "Call me now": "आता कॉल कर",
   "Call me later": "नंतर कॉल कर",
   "What you say goes to Sarvam AI. No recordings are saved.": "तू बोलतोस ते Sarvam AI कडे जातं. कुठलंही रेकॉर्डिंग सेव्ह होत नाही.",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "बोललो",
   "Fill in the blanks. Only you know those.": "रिकाम्या जागा भर. ते फक्त तुलाच माहीत.",
   "Copy": "कॉपी कर",
-  "Done": "झालं",
+  "I did it": "केलं",
   "Change the colour": "रंग बदल",
   "Colour {n}": "रंग {n}",
   "Listen again": "पुन्हा ऐक",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "कॉल कट झाला.",
   "Jambavan is picking up…": "जांबवंत फोन उचलतोय…",
   "Not right now.": "आत्ता नको.",
-  "This call used about ₹{cost} of Sarvam credits.": "या कॉलमध्ये साधारण ₹{cost} चे Sarvam क्रेडिट लागले.",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "तुमच्यासाठी हे मोफत आहे. या कॉलमध्ये साधारण ₹{cost} चे Sarvam क्रेडिट लागले.",
   "You showed up. That counts.": "तू सुरुवात केलीस. तेच मोठं आहे.",
   "You stayed with it for a minute.": "तू या कामाला एक मिनिट दिलंस.",
   "You stayed with it for {n} minutes.": "तू या कामाला {n} मिनिटं दिलीस.",

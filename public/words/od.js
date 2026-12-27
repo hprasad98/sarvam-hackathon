@@ -1,7 +1,7 @@
 // The app in everyday Odia. An Odia speaker should check it.
 export default {
   "What do you keep putting off?": "କେଉଁ କାମଟା ବାରବାର ଟାଳି ଦେଉଛ?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ଲେଖ, କୁହ କିମ୍ବା ଫଟୋ ନିଅ। ମୁଁ କଲ କରିବି, ଆଉ ତୁମେ କାମ କରିବା ଯାଏ ଲାଇନରେ ରହିବି।",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ମୁଁ ଜାମ୍ବବାନ। ଲେଖ, କୁହ କିମ୍ବା ଫଟୋ ନିଅ। ମୁଁ କଲ କରିବି, ଆଉ ତୁମେ କାମ କରିବା ଯାଏ ଲାଇନରେ ରହିବି।",
   "Call me now": "ଏବେ କଲ୍ କର",
   "Call me later": "ପରେ କଲ୍ କର",
   "What you say goes to Sarvam AI. No recordings are saved.": "ତୁମେ ଯାହା କୁହ ତାହା Sarvam AI କୁ ଯାଏ। କୌଣସି ରେକର୍ଡିଂ ରଖାଯାଏ ନାହିଁ।",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "କହିଲି",
   "Fill in the blanks. Only you know those.": "ଖାଲି ଜାଗା ପୂରଣ କର। ସେସବୁ କେବଳ ତୁମେ ଜାଣ।",
   "Copy": "କପି କର",
-  "Done": "ହୋଇଗଲା",
+  "I did it": "କରିଦେଲି",
   "Change the colour": "ରଙ୍ଗ ବଦଳାଅ",
   "Colour {n}": "ରଙ୍ଗ {n}",
   "Listen again": "ପୁଣି ଶୁଣ",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "କଲ୍ କଟିଗଲା।",
   "Jambavan is picking up…": "ଜାମ୍ବବାନ ଫୋନ୍ ଉଠାଉଛନ୍ତି…",
   "Not right now.": "ଏବେ ନୁହେଁ।",
-  "This call used about ₹{cost} of Sarvam credits.": "ଏଇ କଲ୍‌ରେ ପାଖାପାଖି ₹{cost} Sarvam କ୍ରେଡିଟ୍ ଖର୍ଚ୍ଚ ହେଲା।",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "ତୁମ ପାଇଁ ଏହା ମାଗଣା। ଏଇ କଲ୍‌ରେ ପାଖାପାଖି ₹{cost} Sarvam କ୍ରେଡିଟ୍ ଖର୍ଚ୍ଚ ହେଲା।",
   "You showed up. That counts.": "ତୁମେ ହାଜର ହେଲ। ସେଇଟା ହିଁ ବଡ଼ କଥା।",
   "You stayed with it for a minute.": "ତୁମେ ଗୋଟେ ମିନିଟ୍ ଲାଗି ରହିଲ।",
   "You stayed with it for {n} minutes.": "ତୁମେ {n} ମିନିଟ୍ ଲାଗି ରହିଲ।",

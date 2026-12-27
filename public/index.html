@@ -175,7 +175,7 @@ a.button.plain { background: transparent; color: inherit; }
 #chest .buttons { gap: 20px; }
 #pause, #hang-up { width: 72px; height: 72px; padding: 0; border-radius: 50%; }
 #pause .icon, #hang-up .icon, #answer .icon { width: 30px; height: 30px; }
-#done { min-height: 72px; flex: 1; border-radius: 36px; font-size: 20px; background: #fff; border-color: #fff; color: var(--black); }
+#done { white-space: nowrap; min-width: 0; min-height: 72px; flex: 1; border-radius: 36px; font-size: 20px; background: #fff; border-color: #fff; color: var(--black); }
 #hang-up { background: var(--sun); border-color: var(--sun); color: var(--black); }
 #booked { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 #cancel, #copy { padding: 0; width: 48px; flex: none; }
@@ -271,7 +271,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div id="hues" hidden></div>
     <h1>What do you keep putting off?</h1>
     <form id="form">
-      <p id="intro">Type it, say it or photograph it. I'll call you and stay on the line while you do it.</p>
+      <p id="intro">I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.</p>
       <div id="say">
         <input id="task" aria-label="The task" maxlength="200" required autocomplete="off" placeholder="Clean my desk">
         <div id="counting" role="timer" hidden></div>
@@ -407,7 +407,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div id="chest">
     <div role="status"><p id="word">Calling</p><p id="detail"></p></div>
     <div class="buttons">
-      <button id="done" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>Done</button>
+      <button id="done" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>I did it</button>
       <button id="pause" class="plain" type="button"></button>
       <button id="hang-up" type="button" aria-label="Hang up" title="Hang up"><svg class="icon" aria-hidden="true"><use href="#i-hang-up"/></svg></button>
     </div>

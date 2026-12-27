@@ -1,7 +1,7 @@
 // The app in everyday Bengali. A Bengali speaker should check it.
 export default {
   "What do you keep putting off?": "কোন কাজটা বারবার ফেলে রাখছ?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "লেখো, বলো বা ছবি তোলো। আমি কল করব, আর তুমি কাজটা করার সময় লাইনে থাকব।",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "আমি জাম্ববান। লেখো, বলো বা ছবি তোলো। আমি কল করব, আর তুমি কাজটা করার সময় লাইনে থাকব।",
   "Call me now": "এখনই কল করো",
   "Call me later": "পরে কল করো",
   "What you say goes to Sarvam AI. No recordings are saved.": "তুমি যা বলো তা Sarvam AI-এর কাছে যায়। কোনো রেকর্ডিং রাখা হয় না।",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "বলেছি",
   "Fill in the blanks. Only you know those.": "ফাঁকা জায়গাগুলো ভরো। ওগুলো শুধু তুমিই জানো।",
   "Copy": "কপি করো",
-  "Done": "হয়ে গেছে",
+  "I did it": "করে ফেলেছি",
   "Change the colour": "রং বদলাও",
   "Colour {n}": "রং {n}",
   "Listen again": "আবার শোনো",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "কলটা কেটে গেল।",
   "Jambavan is picking up…": "জাম্ববান ফোন ধরছে…",
   "Not right now.": "এখন নয়।",
-  "This call used about ₹{cost} of Sarvam credits.": "এই কলে Sarvam ক্রেডিট খরচ হল প্রায় ₹{cost}।",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "তোমার জন্য এটা ফ্রি। এই কলে Sarvam ক্রেডিট খরচ হল প্রায় ₹{cost}।",
   "You showed up. That counts.": "তুমি হাজির হয়েছ। সেটাই বড় কথা।",
   "You stayed with it for a minute.": "তুমি এক মিনিট লেগে ছিলে।",
   "You stayed with it for {n} minutes.": "তুমি {n} মিনিট লেগে ছিলে।",

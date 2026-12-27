@@ -55,6 +55,10 @@ Later, "tell the owner" with no details came back as a leaking tap nobody had me
 tasks with no details, one still added a word ("today", in Hindi) and two were too doubtful to show. So read each message before you send it.
 The translations were checked only by their "What it says" line. Native speakers have not checked them yet.
 
+Three AI agents also tried the app as strangers, with no instructions. One managed alone and two needed a little help. They led to these
+changes: his last words stay on screen, **Done** became **I did it**, and the call ends even if the phone never reports that the sound stopped.
+That is not a test with real people.
+
 Each person can have 20 messages written or translated a day. Translating a 100-character message and back costs about ₹0.40.
 
 ## How a call works
@@ -70,7 +74,7 @@ In scripted calls with computer-made speech, replies mostly began 1 to 2 seconds
 stopped.
 
 Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first,
-unless you say the whole task is done, press Done, or ask him to call you back later. Hanging up keeps the task for next time.
+unless you say the whole task is done, press **I did it**, or ask him to call you back later. Hanging up keeps the task for next time.
 
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 

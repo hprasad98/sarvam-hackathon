@@ -1,7 +1,7 @@
 // The app in everyday Kannada. A Kannada speaker should check it.
 export default {
   "What do you keep putting off?": "ಯಾವ ಕೆಲಸ ಮುಂದೂಡ್ತಾನೇ ಇದ್ದೀಯಾ?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ಬರಿ, ಹೇಳು ಇಲ್ಲಾ ಫೋಟೋ ತೆಗಿ. ನಾನ್ ಕಾಲ್ ಮಾಡ್ತೀನಿ, ನೀನ್ ಕೆಲ್ಸ ಮಾಡೋವರ್ಗೂ ಲೈನಲ್ಲಿ ಇರ್ತೀನಿ.",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ನಾನ್ ಜಾಂಬವಂತ. ಬರಿ, ಹೇಳು ಇಲ್ಲಾ ಫೋಟೋ ತೆಗಿ. ನಾನ್ ಕಾಲ್ ಮಾಡ್ತೀನಿ, ನೀನ್ ಕೆಲ್ಸ ಮಾಡೋವರ್ಗೂ ಲೈನಲ್ಲಿ ಇರ್ತೀನಿ.",
   "Call me now": "ಈಗ್ಲೇ ಕಾಲ್ ಮಾಡು",
   "Call me later": "ಆಮೇಲೆ ಕಾಲ್ ಮಾಡು",
   "What you say goes to Sarvam AI. No recordings are saved.": "ನೀನು ಹೇಳೋದು Sarvam AI ಗೆ ಹೋಗುತ್ತೆ. ರೆಕಾರ್ಡಿಂಗ್ ಇಟ್ಕೊಳ್ಳಲ್ಲ.",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "ಮಾತಾಡಿದೆ",
   "Fill in the blanks. Only you know those.": "ಖಾಲಿ ಜಾಗ ತುಂಬಿಸು. ಅದು ನಿಂಗೆ ಮಾತ್ರ ಗೊತ್ತು.",
   "Copy": "ಕಾಪಿ ಮಾಡು",
-  "Done": "ಮುಗೀತು",
+  "I did it": "ಮುಗಿಸ್ದೆ",
   "Change the colour": "ಬಣ್ಣ ಬದಲಿಸು",
   "Colour {n}": "ಬಣ್ಣ {n}",
   "Listen again": "ಮತ್ತೆ ಕೇಳಿಸ್ಕೋ",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "ಕಾಲ್ ಕಟ್ ಆಯ್ತು.",
   "Jambavan is picking up…": "ಜಾಂಬವಂತ ಕಾಲ್ ಎತ್ತುತ್ತಿದ್ದಾರೆ…",
   "Not right now.": "ಈಗ ಆಗಲ್ಲ.",
-  "This call used about ₹{cost} of Sarvam credits.": "ಈ ಕಾಲ್‌ಗೆ ಸುಮಾರು ₹{cost} Sarvam ಕ್ರೆಡಿಟ್ ಖರ್ಚಾಯ್ತು.",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "ನಿಂಗೆ ಇದು ಫ್ರೀ. ಈ ಕಾಲ್‌ಗೆ ಸುಮಾರು ₹{cost} Sarvam ಕ್ರೆಡಿಟ್ ಖರ್ಚಾಯ್ತು.",
   "You showed up. That counts.": "ನೀನು ಶುರು ಮಾಡಿದೆ. ಅದೇ ದೊಡ್ಡದು.",
   "You stayed with it for a minute.": "ಒಂದು ನಿಮಿಷ ಬಿಡದೆ ಮಾಡಿದೆ.",
   "You stayed with it for {n} minutes.": "{n} ನಿಮಿಷ ಬಿಡದೆ ಮಾಡಿದೆ.",

@@ -1,7 +1,7 @@
 // The app in everyday Punjabi (Gurmukhi). A Punjabi speaker should check it.
 export default {
   "What do you keep putting off?": "ਕਿਹੜਾ ਕੰਮ ਵਾਰ-ਵਾਰ ਟਲਦਾ ਜਾ ਰਿਹਾ ਹੈ?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ਲਿਖੋ, ਬੋਲੋ ਜਾਂ ਫ਼ੋਟੋ ਖਿੱਚੋ। ਮੈਂ ਕਾਲ ਕਰਾਂਗਾ ਅਤੇ ਤੁਹਾਡੇ ਕੰਮ ਕਰਨ ਤੱਕ ਲਾਈਨ 'ਤੇ ਰਹਾਂਗਾ।",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "ਮੈਂ ਜਾਮਵੰਤ ਹਾਂ। ਲਿਖੋ, ਬੋਲੋ ਜਾਂ ਫ਼ੋਟੋ ਖਿੱਚੋ। ਮੈਂ ਕਾਲ ਕਰਾਂਗਾ ਅਤੇ ਤੁਹਾਡੇ ਕੰਮ ਕਰਨ ਤੱਕ ਲਾਈਨ 'ਤੇ ਰਹਾਂਗਾ।",
   "Call me now": "ਹੁਣੇ ਕਾਲ ਕਰ",
   "Call me later": "ਬਾਅਦ 'ਚ ਕਾਲ ਕਰ",
   "What you say goes to Sarvam AI. No recordings are saved.": "ਤੇਰੀ ਕਹੀ ਗੱਲ Sarvam AI ਕੋਲ ਜਾਂਦੀ ਹੈ। ਕੋਈ ਰਿਕਾਰਡਿੰਗ ਨਹੀਂ ਰੱਖੀ ਜਾਂਦੀ।",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "ਬੋਲਿਆ",
   "Fill in the blanks. Only you know those.": "ਖ਼ਾਲੀ ਥਾਂਵਾਂ ਭਰ। ਇਹ ਸਿਰਫ਼ ਤੈਨੂੰ ਪਤਾ ਹੈ।",
   "Copy": "ਕਾਪੀ ਕਰ",
-  "Done": "ਹੋ ਗਿਆ",
+  "I did it": "ਕਰ ਲਿਆ",
   "Change the colour": "ਰੰਗ ਬਦਲ",
   "Colour {n}": "ਰੰਗ {n}",
   "Listen again": "ਫੇਰ ਸੁਣ",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "ਕਾਲ ਕੱਟੀ ਗਈ।",
   "Jambavan is picking up…": "ਜਾਂਬਵਾਨ ਫ਼ੋਨ ਚੁੱਕ ਰਿਹਾ ਹੈ…",
   "Not right now.": "ਹੁਣੇ ਨਹੀਂ।",
-  "This call used about ₹{cost} of Sarvam credits.": "ਇਸ ਕਾਲ 'ਤੇ ਲਗਭਗ ₹{cost} ਦੇ Sarvam ਕ੍ਰੈਡਿਟ ਲੱਗੇ।",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "ਤੁਹਾਡੇ ਲਈ ਮੁਫ਼ਤ ਹੈ। ਇਸ ਕਾਲ 'ਤੇ ਲਗਭਗ ₹{cost} ਦੇ Sarvam ਕ੍ਰੈਡਿਟ ਲੱਗੇ।",
   "You showed up. That counts.": "ਤੂੰ ਸ਼ੁਰੂ ਕੀਤਾ। ਇਹੀ ਵੱਡੀ ਗੱਲ ਹੈ।",
   "You stayed with it for a minute.": "ਤੂੰ ਇੱਕ ਮਿੰਟ ਲੱਗ ਕੇ ਕੰਮ ਕੀਤਾ।",
   "You stayed with it for {n} minutes.": "ਤੂੰ {n} ਮਿੰਟ ਲੱਗ ਕੇ ਕੰਮ ਕੀਤਾ।",

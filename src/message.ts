@@ -24,8 +24,11 @@ const byMessage = {
 
 /** Marks the tasks he can write. When it can't tell, everything stays with the person. */
 export async function split(tasks: Task[], account: Account): Promise<Task[]> {
+  const fits = (about: string): Promise<boolean> =>
+    patient(() => ask<{ his: { noul: number } }>(about, { his: byMessage }, account)).then(({ his }) => his.noul >= HIS, () => false);
   const answers = await Promise.all(
-    tasks.map(({ task }) => patient(() => ask<{ his: { noul: number } }>(`Task: "${task}"`, { his: byMessage }, account)).then(({ his }) => his.noul >= HIS, () => false)),
+    // The name alone is often enough, but "bathroom light" needs its step, "tell the owner".
+    tasks.map(async ({ task, steps }) => (await fits(`Task: "${task}"`)) || (steps.length > 0 && (await fits(`Task: "${task}"\nIts steps: ${steps.join("; ")}`)))),
   );
   return tasks.map((one, i) => (answers[i] ? { ...one, his: true } : one));
 }

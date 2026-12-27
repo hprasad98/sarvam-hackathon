@@ -1,7 +1,7 @@
 // The app's text in Gujarati. The English line is the key.
 export default {
   "What do you keep putting off?": "કયું કામ વારંવાર ટળે છે?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "લખો, બોલો કે ફોટો પાડો. હું કૉલ કરીશ અને તમે કામ કરો ત્યાં સુધી લાઇન પર રહીશ.",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "હું જાંબવાન છું. લખો, બોલો કે ફોટો પાડો. હું કૉલ કરીશ અને તમે કામ કરો ત્યાં સુધી લાઇન પર રહીશ.",
   "Call me now": "હમણાં કૉલ કર",
   "Call me later": "પછી કૉલ કર",
   "What you say goes to Sarvam AI. No recordings are saved.": "તું જે બોલે તે Sarvam AI ને જાય છે. કોઈ રેકોર્ડિંગ સેવ થતું નથી.",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "બોલ્યો",
   "Fill in the blanks. Only you know those.": "ખાલી જગ્યા ભર. એ ફક્ત તને જ ખબર છે.",
   "Copy": "કૉપિ કર",
-  "Done": "થઈ ગયું",
+  "I did it": "કરી લીધું",
   "Change the colour": "રંગ બદલ",
   "Colour {n}": "રંગ {n}",
   "Listen again": "ફરી સાંભળ",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "કૉલ કપાઈ ગયો.",
   "Jambavan is picking up…": "જાંબવાન ફોન ઉપાડે છે…",
   "Not right now.": "અત્યારે નહીં.",
-  "This call used about ₹{cost} of Sarvam credits.": "આ કૉલમાં આશરે ₹{cost} ના Sarvam ક્રેડિટ વપરાયા.",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "તમારા માટે મફત છે. આ કૉલમાં આશરે ₹{cost} ના Sarvam ક્રેડિટ વપરાયા.",
   "You showed up. That counts.": "તેં શરૂઆત કરી. એ પણ મોટી વાત છે.",
   "You stayed with it for a minute.": "તેં આ કામને એક મિનિટ આપી.",
   "You stayed with it for {n} minutes.": "તેં આ કામને {n} મિનિટ આપી.",

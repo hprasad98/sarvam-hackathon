@@ -1,7 +1,7 @@
 // The app in everyday Tamil. A Tamil speaker should check it.
 export default {
   "What do you keep putting off?": "எந்த வேலைய தள்ளிப் போட்டுட்டே இருக்க?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "எழுது, சொல்லு, இல்லனா போட்டோ எடு. நான் கால் பண்றேன், நீ அதை செய்யுற வரைக்கும் லைன்ல இருப்பேன்.",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.": "நான் ஜாம்பவான். எழுது, சொல்லு, இல்லனா போட்டோ எடு. நான் கால் பண்றேன், நீ அதை செய்யுற வரைக்கும் லைன்ல இருப்பேன்.",
   "Call me now": "இப்பவே கால் பண்ணு",
   "Call me later": "அப்புறம் கால் பண்ணு",
   "What you say goes to Sarvam AI. No recordings are saved.": "நீ பேசறது Sarvam AI-க்கு போகும். ரெக்கார்டிங் எதுவும் சேவ் ஆகாது.",
@@ -57,7 +57,7 @@ export default {
   "Spoke": "பேசினேன்",
   "Fill in the blanks. Only you know those.": "காலி இடத்த நிரப்பு. அது உனக்கு மட்டும்தான் தெரியும்.",
   "Copy": "காப்பி",
-  "Done": "முடிஞ்சுது",
+  "I did it": "முடிச்சிட்டேன்",
   "Change the colour": "கலர் மாத்து",
   "Colour {n}": "கலர் {n}",
   "Listen again": "மறுபடி கேளு",
@@ -81,7 +81,7 @@ export default {
   "The call dropped.": "கால் கட் ஆயிடுச்சு.",
   "Jambavan is picking up…": "ஜாம்பவான் கால் எடுக்கறாரு…",
   "Not right now.": "இப்ப வேணாம்.",
-  "This call used about ₹{cost} of Sarvam credits.": "இந்த கால்ல சுமார் ₹{cost} Sarvam கிரெடிட் செலவாச்சு.",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.": "உனக்கு இது இலவசம். இந்த கால்ல சுமார் ₹{cost} Sarvam கிரெடிட் செலவாச்சு.",
   "You showed up. That counts.": "நீ ஆரம்பிச்சியே. அதுவே பெரிய விஷயம்.",
   "You stayed with it for a minute.": "ஒரு நிமிஷம் விடாம பண்ணிருக்க.",
   "You stayed with it for {n} minutes.": "{n} நிமிஷம் விடாம பண்ணிருக்க.",

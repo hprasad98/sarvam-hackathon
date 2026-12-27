@@ -76,7 +76,7 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
 - Do not save or log audio or what people say.
 - When unsure, the companion stays quiet. It may prepare a task (a draft, outline or plan), but the
   person decides, finishes and sends. Nothing it prepares may state facts the person did not give.
-- It never ends a call without asking first, except when they clearly say the whole task is done, press Done, or a later call they asked for is booked. Its name, Jambavan, or a hello always gets an answer.
+- It never ends a call without asking first, except when they clearly say the whole task is done, press **I did it**, or a later call they asked for is booked. Its name, Jambavan, or a hello always gets an answer.
 - It reminds people only of things their own notes say they finished. The code picks the reminder, never the model.
 - Write the expected answer for a test moment before running it. Tune only on the practice sets, and
   report misses honestly.

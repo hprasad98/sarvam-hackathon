@@ -289,15 +289,28 @@ async function start(task, note = forTask(task), prepared) {
   return true;
 }
 
+/** Some phones never say that the sound has ended. Then the call would hang on his last words. */
+let late;
+function waitFor(seconds) {
+  clearTimeout(late);
+  late = setTimeout(() => {
+    if (player.paused) return;
+    player.pause();
+    player.onended?.();
+  }, seconds * 1000);
+}
+player.addEventListener("loadedmetadata", () => Number.isFinite(player.duration) && waitFor(player.duration + 2));
+
 function receive(data) {
   if (data instanceof ArrayBuffer) {
     silence();
     player.src = URL.createObjectURL(new Blob([data], { type: "audio/mpeg" }));
     player.play().catch(played);
+    waitFor(15); // until its real length is known
     return;
   }
   const message = JSON.parse(data);
-  if (message.type === "say") status("Speaking", message.text);
+  if (message.type === "say") status("Speaking", (call.said = message.text));
   if (message.type === "partial") status("Hearing", message.text);
   if (message.type === "stop") {
     silence();
@@ -343,7 +356,7 @@ function receive(data) {
     }
     $("ask").hidden = !call.report;
     $("cost").hidden = !message.cost;
-    $("cost").textContent = t("This call used about ₹{cost} of Sarvam credits.", { cost: Math.max(message.cost, 0.01).toFixed(2) });
+    $("cost").textContent = t("It's free for you. This call cost me about ₹{cost} in Sarvam credits.", { cost: Math.max(message.cost, 0.01).toFixed(2) });
     const goodbye = !player.paused && player.src;
     const text = message.minutes < 1 ? t("You showed up. That counts.") : message.minutes === 1 ? t("You stayed with it for a minute.") : t("You stayed with it for {n} minutes.", { n: message.minutes });
     if (goodbye) player.onended = () => finish(text);
@@ -364,7 +377,8 @@ function keepNote(finished) {
 
 function played() {
   if (call?.socket.readyState === WebSocket.OPEN) call.socket.send(JSON.stringify({ type: "played" }));
-  if (call && !call.paused) resting();
+  // His words stay up, so a question isn't missed when the sound is low.
+  if (call && !call.paused) call.said ? status("Quiet", call.said) : resting();
 }
 
 /** The reward comes at once, and only for something real. Then the next task is one tap away. */
@@ -465,6 +479,7 @@ $("forget").addEventListener("click", () => {
 });
 $("language").append(...Object.entries(LANGUAGES).map(([code, name]) => Object.assign(option(code, name), { lang: code })));
 $("language").value = language;
+$("task").addEventListener("input", () => ($("said").textContent = "")); // an old problem no longer matters
 $("task").value = sessionStorage.getItem("task") ?? "";
 sessionStorage.removeItem("task");
 $("language").addEventListener("change", (event) => {

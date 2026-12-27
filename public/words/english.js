@@ -1,7 +1,7 @@
 // Every line of text the app shows. Each language file must have all of them. test/words.test.ts checks it.
 export default [
   "What do you keep putting off?",
-  "Type it, say it or photograph it. I'll call you and stay on the line while you do it.",
+  "I'm Jambavan. Type it, say it or photograph it. I'll call you and stay on the line while you do it.",
   "Call me now",
   "Call me later",
   "What you say goes to Sarvam AI. No recordings are saved.",
@@ -57,7 +57,7 @@ export default [
   "Spoke",
   "Fill in the blanks. Only you know those.",
   "Copy",
-  "Done",
+  "I did it",
   "Change the colour",
   "Colour {n}",
   "Listen again",
@@ -81,7 +81,7 @@ export default [
   "The call dropped.",
   "Jambavan is picking up…",
   "Not right now.",
-  "This call used about ₹{cost} of Sarvam credits.",
+  "It's free for you. This call cost me about ₹{cost} in Sarvam credits.",
   "You showed up. That counts.",
   "You stayed with it for a minute.",
   "You stayed with it for {n} minutes.",
