@@ -131,6 +131,7 @@ export default {
   "Quiet company": "ఊరికే తోడుండటం",
   "Didn't sound meant for me": "నాతో అన్నట్టు అనిపించలేదు",
   "You told me how often to check in": "ఎంత తరచుగా అడగాలో చెప్పావు",
+  "You finished the step": "ఆ స్టెప్ పూర్తి చేశావు",
   "You called me": "నువ్వు నన్ను పిలిచావు",
   "You said yes to my offer": "నేను అడిగితే సరే అన్నావు",
   "Sounded like you needed me": "నీకు నేను కావాలనిపించింది",

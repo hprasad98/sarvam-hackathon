@@ -1,4 +1,5 @@
 // Does "I'm done" end the call, and "the plates are done" not? Made-up lines, with the right answer written first.
+import { confirmsDone } from "../src/decide.ts";
 import { whatAbout } from "../src/habits.ts";
 
 const account = { key: process.env.SARVAM_API_KEY ?? "" };
@@ -15,12 +16,39 @@ const lines: Record<keyof typeof kitchen, { done: string[]; not: string[] }> = {
 const tries = (["en", "kn", "hi"] as const).flatMap((code) =>
   (["done", "not"] as const).flatMap((want) =>
     lines[code][want].map(async (heard) => {
-      const { finished } = await whatAbout(heard, kitchen[code], account);
+      const { finished } = await whatAbout(heard, kitchen[code], "", account);
       const ok = finished === (want === "done");
       console.log(`${ok ? "ok  " : "MISS"} ${finished ? "done" : "not "} ${heard}`);
       return ok;
     }),
   ),
+);
+/** After he asked for one step. Written before any run, except the first two, which a person hit in a real call. */
+const steps: [task: string, before: string, heard: string, want: "step" | "done"][] = [
+  ["clean my desk", "Move everything into one pile first, then we'll sort it.", "I have done the pile up.", "step"],
+  ["clean my desk", "Move everything into one pile first, then we'll sort it.", "Okay, I'm done.", "step"],
+  ["pack my suitcase", "Okay, just lay out the shirts on the bed.", "Done, they're on the bed.", "step"],
+  ["reply to my emails", "How about you open just the oldest one?", "It's open.", "step"],
+  ["study for the maths test", "Try only the first question.", "Finished that one.", "step"],
+  ["ಬಟ್ಟೆ ಮಡಚೋದು", "ಮೊದ್ಲು ಟವೆಲ್ ಮಾತ್ರ ಮಡಚು.", "ಟವೆಲ್ ಆಯ್ತು.", "step"],
+  ["किताबें जमाना", "पहले बड़ी किताबें एक तरफ रखो।", "रख दीं।", "step"],
+  ["pack my suitcase", "Okay, just lay out the shirts on the bed.", "The suitcase is packed and closed, all done.", "done"],
+  ["reply to my emails", "How about you open just the oldest one?", "I've answered every email now, I'm finished.", "done"],
+  ["ಬಟ್ಟೆ ಮಡಚೋದು", "ಮೊದ್ಲು ಟವೆಲ್ ಮಾತ್ರ ಮಡಚು.", "ಎಲ್ಲಾ ಬಟ್ಟೆ ಮಡಚಿ ಮುಗಿಸಿದೆ.", "done"],
+  ["किताबें जमाना", "कैसा चल रहा है?", "हो गया, सब जम गईं।", "done"],
+];
+tries.push(
+  ...steps.map(async ([task, before, heard, want]) => {
+    const { finished, stepDone } = await whatAbout(heard, task, before, account);
+    const got = finished ? "done" : stepDone ? "step" : "neither";
+    console.log(`${got === want ? "ok  " : "MISS"} ${got} ${heard}`);
+    return got === want;
+  }),
+  ...([["I have done the pile up.", false], ["The first shelf is done.", false], ["Yes.", true], ["Yes, everything's done.", true], ["No, still going.", false]] as const).map(async ([heard, want]) => {
+    const got = await confirmsDone(heard, "clean my desk", account);
+    console.log(`${got === want ? "ok  " : "MISS"} ${got ? "ends" : "goes on"}, after "are we done?": ${heard}`);
+    return got === want;
+  }),
 );
 const results = await Promise.all(tries);
 console.log(`${results.filter(Boolean).length}/${results.length} right.`);

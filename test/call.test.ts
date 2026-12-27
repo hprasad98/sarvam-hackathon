@@ -57,6 +57,23 @@ test("takes their word that it's done, without asking", async () => {
   assert.equal(sent.some((m) => m.type === "ended" && m.finished), true);
 });
 
+test("finishing the step he asked for gets the next step, not a goodbye", async () => {
+  let before = "";
+  const { call, sent, said } = setup("quiet", 0.95, {
+    whatAbout: async (_heard, _task, last) => {
+      before = last;
+      return { about: "other", switched: false, stepDone: true };
+    },
+  });
+  await call.heard("I have done the pile");
+  assert.equal(typeof before, "string");
+  assert.equal(said().length, 1);
+  assert.notEqual(said()[0], languages.en.goodbye);
+  assert.equal(sent.some((m) => m.type === "ended"), false);
+  assert.equal(sent.some((m) => m.type === "heard" && m.why === "You finished the step"), true);
+  await call.end();
+});
+
 test("the Done button finishes the task, even while paused, and only once", async () => {
   const { call, sent, said } = setup("quiet");
   call.pause(true);

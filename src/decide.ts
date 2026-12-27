@@ -114,10 +114,10 @@ export async function stopsEarly(task: string, said: string[], account: Account)
 }
 
 /** After "are we done?", did the person say yes? */
-export async function confirmsDone(heard: string, account: Account): Promise<boolean> {
+export async function confirmsDone(heard: string, task: string, account: Account): Promise<boolean> {
   const answers = await ask<{ done: { noul: number } }>(
-    `Companion asked: "Are we done?"\nPerson answered: "${heard}"`,
-    { done: { type: "noul", instructions: "Did the person confirm that they are done and want to end the call?" } },
+    `Task: "${task}"\nCompanion asked: "Are we done?"\nPerson answered: "${heard}"`,
+    { done: { type: "noul", instructions: "Did the person confirm that they are done and want to end the call? Saying only that one step or part is done, such as a pile, a shelf or a paragraph, does not confirm it." } },
     account,
   );
   return answers.done.noul >= CUTOFF;

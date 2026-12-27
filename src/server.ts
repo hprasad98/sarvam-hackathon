@@ -281,11 +281,11 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
     task,
     {
       decide: (moment) => decide(moment, account),
-      confirmsDone: (heard) => confirmsDone(heard, account),
+      confirmsDone: (heard, about) => confirmsDone(heard, about, account),
       stopsEarly: (about, said) => stopsEarly(about, said, account),
       chat: (system, lines) => chat(system, lines, account),
       speak: (text) => say(text, language, account),
-      whatAbout: (heard, about) => whatAbout(heard, about, account),
+      whatAbout: (heard, about, before) => whatAbout(heard, about, before, account),
       nameTask: (heard) => nameTask(heard, (system, lines) => chat(system, lines, account)),
       watch: async (about, muttered) => sawTrouble(await watch(about, muttered, account)),
       tookOffer: (offer, heard) => tookOffer(offer, heard, account),

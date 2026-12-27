@@ -131,6 +131,7 @@ export default {
   "Quiet company": "മിണ്ടാതെ കൂട്ടിരിക്കുക",
   "Didn't sound meant for me": "എന്നോടാണെന്ന് തോന്നിയില്ല",
   "You told me how often to check in": "എത്ര ഇടയ്ക്ക് ചോദിക്കണമെന്ന് നീ പറഞ്ഞു",
+  "You finished the step": "നീ ആ സ്റ്റെപ്പ് തീർത്തു",
   "You called me": "നീ എന്നെ വിളിച്ചു",
   "You said yes to my offer": "ഞാൻ ചോദിച്ചപ്പോൾ നീ ശരി പറഞ്ഞു",
   "Sounded like you needed me": "നിനക്ക് എന്നെ വേണമെന്ന് തോന്നി",

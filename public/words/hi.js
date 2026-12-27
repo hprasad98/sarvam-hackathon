@@ -131,6 +131,7 @@ export default {
   "Quiet company": "चुपचाप साथ",
   "Didn't sound meant for me": "लगा नहीं कि मुझसे कहा",
   "You told me how often to check in": "तुमने बताया कि कितनी बार पूछूँ",
+  "You finished the step": "तुमने वो कदम पूरा किया",
   "You called me": "तुमने मुझे बुलाया",
   "You said yes to my offer": "तुमने मेरी बात पर हाँ कहा",
   "Sounded like you needed me": "लगा कि तुम्हें मेरी ज़रूरत है",

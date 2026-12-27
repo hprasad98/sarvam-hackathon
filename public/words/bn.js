@@ -131,6 +131,7 @@ export default {
   "Quiet company": "চুপচাপ সঙ্গ",
   "Didn't sound meant for me": "আমাকে বলা বলে মনে হয়নি",
   "You told me how often to check in": "কতবার খোঁজ নেব, তুমিই বলেছ",
+  "You finished the step": "তুমি ধাপটা শেষ করেছ",
   "You called me": "তুমি আমাকে ডেকেছ",
   "You said yes to my offer": "আমার প্রস্তাবে হ্যাঁ বলেছ",
   "Sounded like you needed me": "মনে হল আমাকে দরকার",

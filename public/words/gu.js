@@ -131,6 +131,7 @@ export default {
   "Quiet company": "શાંત સાથ",
   "Didn't sound meant for me": "એ મને કહેલું ન લાગ્યું",
   "You told me how often to check in": "કેટલી વાર પૂછવું એ તેં કહ્યું",
+  "You finished the step": "તમે એ પગલું પૂરું કર્યું",
   "You called me": "તેં મને બોલાવ્યો",
   "You said yes to my offer": "તેં મારી ઑફરને હા પાડી",
   "Sounded like you needed me": "લાગ્યું કે તને મારી જરૂર છે",

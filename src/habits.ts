@@ -23,6 +23,8 @@ export interface Heard {
   later?: boolean;
   /** They say the whole task is complete. */
   finished?: boolean;
+  /** They did the small step he just asked for. The task goes on. */
+  stepDone?: boolean;
 }
 
 /** Checks habits that came from the browser. Anything odd falls back to the default. */
@@ -84,18 +86,29 @@ const finished = {
     'Does the person tell the companion that the whole named task is now complete? "I\'m done", "it\'s done" and "finished!" do. Finishing one part or one item of it, being nearly done, stopping or giving up with some of it left, asking a question, or talking to somebody else do not.',
 };
 
-export async function whatAbout(heard: string, task: string, account: Account): Promise<Heard> {
-  const answers = await ask<{ later: { noul: number }; finished: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
-    `Task they started with: "${task}"\nThe person said: "${heard}"`,
-    { about, switched, later, finished },
+/** Without it, "done" after "put it all in one pile" ended the call. */
+const STEP_CUTOFF = 0.5;
+const stepDone = {
+  type: "noul",
+  instructions:
+    "Did the companion just ask for one small step, and is the person only saying that this step is done? Then more of the task is left. Saying the whole task, everything or all of it is done is not only the step.",
+};
+
+/** `before` is what he said last, so "done" can be told apart from "that step is done". */
+export async function whatAbout(heard: string, task: string, before: string, account: Account): Promise<Heard> {
+  const answers = await ask<{ later: { noul: number }; stepDone: { noul: number }; finished: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
+    `Task they started with: "${task}"${before ? `\nThe companion last said: "${before}"` : ""}\nThe person said: "${heard}"`,
+    { about, switched, later, finished, stepDone },
     account,
   );
   const { choice, probabilities } = answers.about;
+  const step = Boolean(before) && choice !== "elsewhere" && answers.stepDone.noul >= STEP_CUTOFF;
   return {
     about: choice !== "elsewhere" && probabilities[choice] >= CUTOFF ? choice : "other",
     switched: choice !== "elsewhere" && answers.switched.noul >= SWITCH_CUTOFF,
     later: choice !== "elsewhere" && answers.later.noul >= LATER_CUTOFF,
-    finished: choice !== "elsewhere" && answers.finished.noul >= FINISHED_CUTOFF,
+    stepDone: step,
+    finished: !step && choice !== "elsewhere" && answers.finished.noul >= FINISHED_CUTOFF,
   };
 }
 

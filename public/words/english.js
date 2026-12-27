@@ -132,6 +132,7 @@ export default [
   "Didn't sound meant for me",
   "You told me how often to check in",
   "You called me",
+  "You finished the step",
   "You said yes to my offer",
   "Sounded like you needed me",
   "You were answering me",

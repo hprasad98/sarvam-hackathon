@@ -126,6 +126,8 @@ getting you unstuck.
   Left for later: photos during a call, several pages at once, and booking a call from the due date.
 - **His part, your part (26 December).** He writes what a message can finish, and stays on the line for the rest. He opens WhatsApp or
   email with it filled in, but never sends, pays or signs in: the person always sends.
+- **"Done" can mean only the step (27 December).** He knows what he asked for last, so finishing it gets the next step. The call ends only when they say
+  the whole task is done.
 - **No subject, no draft (27 December).** Given only "tell the owner", the model filled the gap with a leak, a fence or a lease. Now the code gives a
   greeting and a blank instead.
 - **One line for somebody new (27 December).** The start screen says what the app does until the first task is saved.

@@ -131,6 +131,7 @@ export default {
   "Quiet company": "ਚੁੱਪ-ਚਾਪ ਸਾਥ",
   "Didn't sound meant for me": "ਮੈਨੂੰ ਕਹੀ ਗੱਲ ਨਹੀਂ ਲੱਗੀ",
   "You told me how often to check in": "ਤੂੰ ਦੱਸਿਆ ਸੀ ਕਿ ਕਿੰਨੀ ਵਾਰ ਹਾਲ ਪੁੱਛਣਾ",
+  "You finished the step": "ਤੁਸੀਂ ਉਹ ਕਦਮ ਪੂਰਾ ਕੀਤਾ",
   "You called me": "ਤੂੰ ਮੈਨੂੰ ਬੁਲਾਇਆ",
   "You said yes to my offer": "ਤੂੰ ਮੇਰੀ ਪੇਸ਼ਕਸ਼ 'ਤੇ ਹਾਂ ਕੀਤੀ",
   "Sounded like you needed me": "ਲੱਗਿਆ ਤੈਨੂੰ ਮੇਰੀ ਲੋੜ ਹੈ",

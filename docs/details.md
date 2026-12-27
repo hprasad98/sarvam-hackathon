@@ -76,6 +76,9 @@ stopped.
 Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first,
 unless you say the whole task is done, press **I did it**, or ask him to call you back later. Hanging up keeps the task for next time.
 
+If you say a step he just asked for is done, he gives you the next one. A real call ended too early here: he asked for one pile, heard "I have
+done the pile up" and said bye. Now he's told which step he last asked for, and all 41 made-up lines in `npm run test:done` came out right.
+
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 
 ## One bear, start to finish

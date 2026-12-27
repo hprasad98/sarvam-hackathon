@@ -131,6 +131,7 @@ export default {
   "Quiet company": "அமைதியா கூட இருக்கறது",
   "Didn't sound meant for me": "என்கிட்ட சொன்ன மாதிரி தெரியல",
   "You told me how often to check in": "எவ்ளோ அடிக்கடி கேக்கணும்னு சொன்ன",
+  "You finished the step": "அந்த ஸ்டெப்பை முடிச்சுட்ட",
   "You called me": "நீ என்னக் கூப்பிட்ட",
   "You said yes to my offer": "நான் கேட்டதுக்கு சரின்னு சொன்ன",
   "Sounded like you needed me": "உனக்கு நான் வேணும் போல இருந்துச்சு",

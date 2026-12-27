@@ -131,6 +131,7 @@ export default {
   "Quiet company": "ଚୁପ୍‌ଚାପ୍ ସାଥ",
   "Didn't sound meant for me": "ମୋତେ କହିଲା ପରି ଲାଗିଲା ନାହିଁ",
   "You told me how often to check in": "କେତେ ଥର ପଚାରିବି ତୁମେ କହିଥିଲ",
+  "You finished the step": "ତୁମେ ସେହି କାମଟା ସାରିଲ",
   "You called me": "ତୁମେ ମୋତେ ଡାକିଲ",
   "You said yes to my offer": "ମୋ ପ୍ରସ୍ତାବରେ ହଁ କହିଲ",
   "Sounded like you needed me": "ଲାଗିଲା ମୋର ଦରକାର ଅଛି",

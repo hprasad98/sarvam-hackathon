@@ -32,12 +32,13 @@ const NOTE_LIMIT_MS = 6_000;
 
 export interface Services {
   decide(moment: Moment): Promise<Decision>;
-  confirmsDone(heard: string): Promise<boolean>;
+  confirmsDone(heard: string, task: string): Promise<boolean>;
   stopsEarly(task: string, said: string[]): Promise<boolean>;
   chat(system: string, lines: Line[]): Promise<string>;
   speak(text: string): Promise<Buffer>;
   writeNote(task: string, lines: Line[]): Promise<Note | undefined>;
-  whatAbout(heard: string, task: string): Promise<Heard>;
+  /** `before` is what he said last. */
+  whatAbout(heard: string, task: string, before: string): Promise<Heard>;
   nameTask(heard: string): Promise<string>;
   watch(task: string, muttered: string[]): Promise<Seen>;
   tookOffer(offer: string, heard: string): Promise<boolean>;
@@ -191,9 +192,9 @@ export class Call {
       if (this.#askedDone) {
         this.#askedDone = false;
         const [done, early, wish] = await Promise.all([
-          this.#services.confirmsDone(text),
+          this.#services.confirmsDone(text, this.#task),
           this.#services.stopsEarly(this.#task, [this.#lastWords, text]).catch(() => false),
-          this.#services.whatAbout(text, this.#task).catch(() => undefined),
+          this.#services.whatAbout(text, this.#task, "").catch(() => undefined),
         ]);
         if (done && wish?.later) {
           this.#noteRequest(text);
@@ -213,9 +214,9 @@ export class Call {
         asked: this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
       });
       const offer = this.#now() - this.#spokeAt < CHECK_IN_REPLY_MS ? this.#offer : "";
-      const [decision, { about, switched, later, finished }, took] = await Promise.all([
+      const [decision, { about, switched, later, finished, stepDone }, took] = await Promise.all([
         deciding,
-        this.#services.whatAbout(text, this.#task).catch((): Heard => ({ about: "other", switched: false })),
+        this.#services.whatAbout(text, this.#task, this.#lastSaid).catch((): Heard => ({ about: "other", switched: false })),
         offer ? this.#services.tookOffer(offer, text).catch(() => false) : false,
       ]);
       if (this.#ending || this.#paused) return;
@@ -232,12 +233,13 @@ export class Call {
       let action = withCutoff(decision);
       if (action === "finish" && notDone) action = "speak"; // he asked a moment ago, so not again
       if (action === "quiet" && (named || feedback || took)) action = "speak";
-      const grumbles = action === "speak" && !named && !feedback && !took && onlyGrumbles(decision);
+      if (stepDone && !named) action = "speak"; // he asked for it, so he has the next one
+      const grumbles = action === "speak" && !named && !feedback && !took && !stepDone && onlyGrumbles(decision);
       if (grumbles) action = "quiet"; // he asks before giving advice
       if (action === "speak") this.#learnFrom(took && !feedback ? "stuck" : about);
       const why = {
         quiet: grumbles ? "Sounded like grumbling, not a question" : "Didn't sound meant for me",
-        speak: feedback ? "You told me how often to check in" : named ? "You called me" : took ? "You said yes to my offer" : decision.choice !== "quiet" ? "Sounded like you needed me" : "You were answering me",
+        speak: feedback ? "You told me how often to check in" : named ? "You called me" : took ? "You said yes to my offer" : stepDone ? "You finished the step" : decision.choice !== "quiet" ? "Sounded like you needed me" : "You were answering me",
         finish: "Sounded like you're finishing",
       }[action];
       this.#browser.send({ type: "heard", text, action, why });

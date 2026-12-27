@@ -131,6 +131,7 @@ export default {
   "Quiet company": "शांत सोबत",
   "Didn't sound meant for me": "ते मला उद्देशून वाटलं नाही",
   "You told me how often to check in": "किती वेळा विचारायचं ते तू सांगितलंस",
+  "You finished the step": "तुम्ही ती पायरी पूर्ण केली",
   "You called me": "तू मला हाक मारलीस",
   "You said yes to my offer": "तू माझ्या विचारण्याला हो म्हटलंस",
   "Sounded like you needed me": "तुला माझी गरज आहे असं वाटलं",
