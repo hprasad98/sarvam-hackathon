@@ -25,6 +25,8 @@ export interface Heard {
   finished?: boolean;
   /** They did the small step he just asked for. The task goes on. */
   stepDone?: boolean;
+  /** Clearly said to somebody else. */
+  elsewhere?: boolean;
 }
 
 /** Checks habits that came from the browser. Anything odd falls back to the default. */
@@ -86,6 +88,9 @@ const finished = {
     'Does the person tell the companion that the whole named task is now complete? "I\'m done", "it\'s done" and "finished!" do. Finishing one part or one item of it, being nearly done, stopping or giving up with some of it left, asking a question, or talking to somebody else do not.',
 };
 
+/** Talk meant for somebody else scored 0.5 to 0.92, and talk meant for him under 0.07. */
+const ELSEWHERE_CUTOFF = 0.45;
+
 /** Without it, "done" after "put it all in one pile" ended the call. */
 const STEP_CUTOFF = 0.5;
 const stepDone = {
@@ -108,6 +113,7 @@ export async function whatAbout(heard: string, task: string, before: string, acc
     switched: choice !== "elsewhere" && answers.switched.noul >= SWITCH_CUTOFF,
     later: choice !== "elsewhere" && answers.later.noul >= LATER_CUTOFF,
     stepDone: step,
+    elsewhere: choice === "elsewhere" && probabilities.elsewhere >= ELSEWHERE_CUTOFF,
     finished: !step && choice !== "elsewhere" && answers.finished.noul >= FINISHED_CUTOFF,
   };
 }

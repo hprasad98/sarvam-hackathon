@@ -117,3 +117,10 @@ test("takes at most two short wins from the browser", () => {
   assert.deepEqual(toWins("the kitchen"), []);
   assert.equal(toWins(["x".repeat(900)])[0]?.length, 160);
 });
+
+test("a note never says only when to call", async () => {
+  const lines = [{ role: "user" as const, content: "the rest tomorrow at eleven" }];
+  const chat = async (system: string) => (system.startsWith("You write") ? "Done: nothing\nNext: empty the box" : "the rest at eleven");
+  const note = await writeNote("shelf", lines, chat, async () => true, "plain English", async (next) => !next.includes("eleven"));
+  assert.deepEqual(note, { done: "", next: "empty the box" });
+});

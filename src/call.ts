@@ -185,7 +185,7 @@ export class Call {
         const when = await this.#services.when(text).catch(() => undefined);
         if (this.#ending || this.#paused) return;
         if (when) {
-          this.#noteRequest(text);
+          this.#noteRequest(text, false); // the time isn't work that is left
           return await this.#callLater(when, leaving);
         }
       }
@@ -214,7 +214,7 @@ export class Call {
         asked: this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
       });
       const offer = this.#now() - this.#spokeAt < CHECK_IN_REPLY_MS ? this.#offer : "";
-      const [decision, { about, switched, later, finished, stepDone }, took] = await Promise.all([
+      const [decision, { about, switched, later, finished, stepDone, elsewhere }, took] = await Promise.all([
         deciding,
         this.#services.whatAbout(text, this.#task, this.#lastSaid).catch((): Heard => ({ about: "other", switched: false })),
         offer ? this.#services.tookOffer(offer, text).catch(() => false) : false,
@@ -234,6 +234,8 @@ export class Call {
       if (action === "finish" && notDone) action = "speak"; // he asked a moment ago, so not again
       if (action === "quiet" && (named || feedback || took)) action = "speak";
       if (stepDone && !named) action = "speak"; // he asked for it, so he has the next one
+      const others = action === "speak" && Boolean(elsewhere) && !named && !feedback && !took;
+      if (others) action = "quiet"; // somebody in the room, even just after he spoke
       const grumbles = action === "speak" && !named && !feedback && !took && !stepDone && onlyGrumbles(decision);
       if (grumbles) action = "quiet"; // he asks before giving advice
       if (action === "speak") this.#learnFrom(took && !feedback ? "stuck" : about);
@@ -256,7 +258,7 @@ export class Call {
           this.#checkedAt = -Infinity;
         }
         if (feedback) await this.#say(this.#language.promise(this.#usualCheckIn, this.#habits.checkIn, feedback));
-        else await this.#answer(took || about === "stuck" ? this.#wins.shift() : undefined);
+        else await this.#answer(took || about === "stuck" ? this.#wins.shift() : undefined, stepDone);
       }
       if (action === "finish") {
         this.#lastWords = text;
@@ -268,9 +270,9 @@ export class Call {
     }
   }
 
-  #noteRequest(text: string): void {
+  #noteRequest(text: string, keep = true): void {
     this.#browser.send({ type: "heard", text, action: "speak", why: "Sounded like you needed me" });
-    this.#remember({ role: "user", content: text });
+    if (keep) this.#remember({ role: "user", content: text });
     this.#asked = text;
   }
 
@@ -444,12 +446,12 @@ export class Call {
     }
   }
 
-  async #answer(win?: string): Promise<void> {
+  async #answer(win?: string, stepDone = false): Promise<void> {
     const turn = ++this.#turn;
-    const system = this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines }) + `\n${this.#language.canCall}`;
+    const system = this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines }) + `\n${this.#language.noGuess}\n${this.#language.canCall}`;
     const lines: Line[] = [{ role: "user", content: this.#opening || `I'm doing this: ${this.#task}.` }, ...this.#lines.slice(-12)];
     const last = lines.pop();
-    if (last) lines.push(win ? { ...last, content: last.content + this.#language.remind(win) } : last);
+    if (last) lines.push({ ...last, content: last.content + (win ? this.#language.remind(win) : stepDone ? this.#language.stepDone : "") });
     let text = this.#language.tidy(await this.#services.chat(system, lines));
     const before = this.#lines.flatMap((line) => (line.role === "assistant" ? [line.content] : [])).slice(-4);
     const again = lines.at(-1);

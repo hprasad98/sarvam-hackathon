@@ -46,7 +46,7 @@ const status = (word, detail = "") => {
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
-  if (id === "call") for (const part of ["saved", "cost", "lesson", "ask"]) $(part).hidden = true;
+  if (id === "call") for (const part of ["saved", "lesson", "ask"]) $(part).hidden = true;
   if (id === "start") $("book").after($("booked"));
   if (id !== "start") cancelRecording();
   for (const view of ["start", "ringing", "call", "end"]) $(view).hidden = view !== id;
@@ -355,8 +355,6 @@ function receive(data) {
       applyLesson();
     }
     $("ask").hidden = !call.report;
-    $("cost").hidden = !message.cost;
-    $("cost").textContent = t("It's free for you. This call cost me about ₹{cost} in Sarvam credits.", { cost: Math.max(message.cost, 0.01).toFixed(2) });
     const goodbye = !player.paused && player.src;
     const text = message.minutes < 1 ? t("You showed up. That counts.") : message.minutes === 1 ? t("You stayed with it for a minute.") : t("You stayed with it for {n} minutes.", { n: message.minutes });
     if (goodbye) player.onended = () => finish(text);

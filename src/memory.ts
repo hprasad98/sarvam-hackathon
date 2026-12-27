@@ -17,7 +17,7 @@ Answer with exactly two lines and nothing else:
 Done: what the person said they finished
 Next: what the person said is left. Only if they did not say, the last step they had not finished
 Each line is under 12 words, in ${style}, without "I" or "they".
-Leave out muttering, talk with other people, names and private details.
+Leave out when to call back, muttering, talk with other people, names and private details.
 If there is nothing to write on a line, write the English word "nothing" on it.
 "okay", "sure" or "fine" only means they heard the suggestion. It never means the step is finished.
 Example. Companion: Sweep the floor. Person: okay. -> Done: nothing. Next: sweep the floor
@@ -26,6 +26,7 @@ Example. Companion: Sweep the floor. Person: I did that. -> Done: swept the floo
 // Asked without the companion's words, because the note writer tends to prefer them.
 const left = (style: string) => `You read what a person said out loud while working on a task.
 In under 12 words, write in ${style} what they said is still left to do. Do not add advice.
+When to call back, or only "the rest", does not say what is left.
 If they did not say what is left, write the English word "nothing". Write only the answer.
 Example. "the floor is swept" "just the windows now" -> the windows
 Example. "I'm stuck" "okay" -> nothing`;
@@ -69,12 +70,23 @@ export async function saidDone(call: string, done: string, account: Account): Pr
   return answers.said.noul >= CUTOFF;
 }
 
+/** "The rest, at eleven" is when to call, not where they stopped. */
+export async function namesWork(task: string, next: string, account: Account): Promise<boolean> {
+  const answers = await ask<{ work: { noul: number } }>(
+    `Task: "${task}"\nNote about what is left to do: "${next}"`,
+    { work: { type: "noul", instructions: "Does the note name a thing or an action of this task that is left? A day, a time, only words such as the rest or the remaining work, or asking to be phoned back do not." } },
+    account,
+  );
+  return answers.work.noul >= 0.15; // real ones scored 0.27 and up, times to call 0.03
+}
+
 export async function writeNote(
   task: string,
   lines: Line[],
   chat: (system: string, lines: Line[]) => Promise<string>,
   isDone: (call: string, done: string) => Promise<boolean>,
   style = "plain English",
+  isWork: (next: string) => Promise<boolean> = async () => true,
 ): Promise<Note | undefined> {
   if (!lines.some((line) => line.role === "user")) return undefined;
   const call = lines.map((line) => `${line.role === "user" ? "Person" : "Companion"}: ${line.content}`).join("\n");
@@ -89,5 +101,6 @@ export async function writeNote(
     done = clean(await chat(finished(style), [{ role: "user", content: `Task: ${task}\n\n${said}` }]));
     if (done && !(await isDone(call, done))) done = "";
   }
-  return toNote({ done, next: clean(remaining) || note?.next });
+  for (const next of [clean(remaining), note?.next ?? ""]) if (next && (await isWork(next))) return toNote({ done, next });
+  return toNote({ done, next: "" });
 }

@@ -33,13 +33,13 @@ export async function split(tasks: Task[], account: Account): Promise<Task[]> {
   return tasks.map((one, i) => (answers[i] ? { ...one, his: true } : one));
 }
 
-const rules = (name: string, missing: boolean): string => `You write a short message for somebody to send. They tell you what it is about.
+const rules = (name: string, missing: boolean, enough: boolean): string => `You write a short message for somebody to send. They tell you what it is about.
 Write only the message, in ${name}${name === "English" ? "" : ", in its own script, the way people really write to each other, with common English words where people use them"}.
 You are writing as them, to the person or company the task names. So say "I" for them and talk to the other person directly.
 1 to 4 short sentences. Polite, plain and friendly. A simple greeting, then straight to the point, without "I am writing to let you know". Keep every detail they gave about this task, such as the day it happened. If something is broken or wrong and they did not say what they want, ask politely whether it can be looked into. If it is only news or thanks, ask for nothing.
 Never use a word that shows whether the writer or the other person is a man or a woman, such as "sir".
 Use only what they said. Never add a reason, date, time, place, amount, feeling or problem they did not mention, and never promise anything for them.
-${missing ? `They did not say what exactly they want or what is wrong. So you don't know it either. Name only the subject, put ___ where the rest belongs, once, and never guess what it is. Two short sentences at most, such as "Hi, it's about my order: ___."` : "If one detail only they know is needed, write ___ in that place."}
+${missing ? `They did not say what exactly they want or what is wrong. So you don't know it either. Name only the subject, put ___ where the rest belongs, once, and never guess what it is. Two short sentences at most, such as "Hi, it's about my order: ___."` : enough ? "They have said enough, so write it ready to send, with no blanks. Write ___ only if it makes no sense without one detail that only they know." : "If one detail only they know is needed, write ___ in that place."}
 What they said may include other tasks. Those are not for this person: never mention them.
 No subject line, no signature, no name for them, no brackets, no emoji, no quotation marks around it, no explanation.`;
 
@@ -114,10 +114,12 @@ export async function writeMessage(task: string, said: string, others: string[],
   const start = START[code.split("-")[0] ?? "en"] ?? START.en;
   if (known.onlyWho.noul >= 0.75 && known.noIdea.noul >= 0.09) return start;
   const missing = known.unsaid.noul >= 0.5;
+  /** From a few words alone, a blank is better than a guess. */
+  const enough = !missing && theirs !== "";
   let again = theirs ? "" : "\nThey said nothing else. You don't know the room, the day, the cause or anything more, so don't mention any.";
   let best: { text: string; score: number } | undefined;
   for (let attempt = 0; attempt < TRIES && (best?.score ?? 0) < GOOD; attempt++) {
-    const text = tidy(await patient(() => chat(rules(toEnglishName(code), missing), [{ role: "user", content: about + leaveOut + again }], account, 400)));
+    const text = tidy(await patient(() => chat(rules(toEnglishName(code), missing, enough), [{ role: "user", content: about + leaveOut + again }], account, 400)));
     if (!text) continue;
     const answers = await patient(() => ask<Record<"invented" | "guessed" | "vague" | "strays", { noul: number }>>(`${about}${leaveOut}\n\nMessage:\n${text}`, { invented, guessed, vague, strays }, account));
     if (missing && !text.includes("___")) continue;
@@ -126,7 +128,9 @@ export async function writeMessage(task: string, said: string, others: string[],
     if (answers.strays.noul >= DOUBT) again = `\nYour last try also mentioned something from another task. Leave that out: ${text}`;
     // A vague message can still be fixed by the person. One that makes things up is never shown.
     if (Math.max(answers.invented.noul, answers.strays.noul) >= DOUBT) continue;
-    const score = 1 - answers.vague.noul;
+    const blank = enough && text.includes("___");
+    if (blank) again = `\nYour last try left a blank, but they have said enough. Write it without ___: ${text}`;
+    const score = 1 - answers.vague.noul - (blank ? 0.5 : 0);
     if (!best || score > best.score) best = { text, score };
   }
   return best?.text ?? start;

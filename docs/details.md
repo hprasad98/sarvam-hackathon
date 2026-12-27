@@ -79,6 +79,22 @@ unless you say the whole task is done, press **I did it**, or ask him to call yo
 If you say a step he just asked for is done, he gives you the next one. A real call ended too early here: he asked for one pile, heard "I have
 done the pile up" and said bye. Now he's told which step he last asked for, and all 41 made-up lines in `npm run test:done` came out right.
 
+### A second round of strangers
+
+On 27 December three more AI agents played first-time users: a busy parent, a shopkeeper who uses Hindi, and somebody who gives up easily. They
+aren't real people. Two managed the call alone and one needed a little help. They led to these changes:
+
+- **He doesn't guess exact facts.** He had taught a wrong guitar chord as if he was sure. Now he says he won't guess and sends you to a video, book or label.
+- **He gives the next step** when you finish one. Before, he often only praised.
+- **He stays out of talk with somebody else** right after he has spoken. He had answered a shopkeeper telling a customer a price.
+- **"The shelf needs sorting" stays one task.** It had become "the shelf", with "needs sorting" as its step, so he opened with nonsense.
+- **No blank in a message** when you've said enough, and the screen says how to get rid of one.
+- **The note never keeps only the time to call back.**
+- **The cost of a call is off the screen.** It worried people who weren't paying.
+
+`npm run test:strangers` checks these with made-up cases in English, Hindi and Kannada. The first run got 21 of 23. Later runs led to three more
+fixes and then got 23 of 23, but by then the cases were no longer new to it.
+
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 
 ## One bear, start to finish
@@ -311,6 +327,7 @@ It usually takes 1 to 2 seconds and costs about ₹0.01.
 | `npm run test:prepare`, `npm run test:prepare:kannada` | Gets the made-up tasks ready and prints them to read | Yes |
 | `npm run test:plan`, `npm run test:plan:kannada` | Turns made-up voice notes into task lists and prints them to read | Yes |
 | `npm run test:message` | Checks which tasks he offers to write, and the messages. Add `-- practice` or `-- fresh`, and read the output | Yes |
+| `npm run test:strangers` | Checks what first-time users tripped on | Yes |
 | `npm run test:requests` | Checks that he answers a request made without his name. Add `-- writing` for the hardest kind | Yes |
 | `npm run test:grumble` | Checks that he asks before giving advice when someone only grumbles | Yes |
 | `npm run test:paper` | Turns made-up letters and notes into task lists and prints them to read. Add `-- practice` for the pages it was tuned on | Yes |

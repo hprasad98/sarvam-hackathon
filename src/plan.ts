@@ -21,11 +21,12 @@ export function rules(code: string): string {
 List what the speaker still needs to do, in the order they said it, at most 6 tasks. Leave out things already done or that somebody else will do. If there is nothing to do, return {"tasks":[]}.
 First group. A project, event, course or goal is one task, and everything they said they must do for it belongs in its "parts", even when said separately or after "and also". A thing that belongs to nothing else is its own task. Never list the same thing twice.
 "task": a short, clear name in their own words, 2 to 7 words.
-"parts": the pieces of that task they said themselves, each an action, clear on its own. A detail such as "about my card" is not a part. Empty when they named none.
+"parts": the pieces of that task they said themselves, each an action, clear on its own. A detail such as "about my card" is not a part. Empty when they named none. What they want done to one thing is the task itself, not a part.
 "steps": only when "parts" is empty. If the list has only one task, always give 3 to 5 small steps in order that finish it. If it has several tasks, give each exactly one step. The first step is a small physical start, doable in two minutes, that makes sense for that task: pick up the first thing, take out what is needed, open the file or app it needs, or clear one small area. A step must not say the task again in other words.
 Never add tasks they did not say, and never invent names, amounts, dates or details.
 Example. "I have the science fair, and I also have to finish the poster, and buy milk" -> {"tasks":[{"task":"science fair","parts":["finish the poster"],"steps":[]},{"task":"buy milk","parts":[],"steps":["take a shopping bag"]}]}
 Example. "I have to paint the fence" -> {"tasks":[{"task":"paint the fence","parts":[],"steps":["take out the brush and paint","wipe the fence clean","paint one panel","paint the rest"]}]}
+Example. "that cupboard needs sorting, I keep putting it off" -> {"tasks":[{"task":"sort the cupboard","parts":[],"steps":["open the cupboard","take out one item","sort one shelf"]}]}
 The examples are in English only to show the form. The speaker speaks ${name}. Write every task, part and step in ${name}, in its own script${name === "English" ? "" : ", never in English"}.`;
 }
 

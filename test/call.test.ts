@@ -74,6 +74,26 @@ test("finishing the step he asked for gets the next step, not a goodbye", async 
   await call.end();
 });
 
+test("tells him the step is done, so he gives the next one", async () => {
+  let asked = "";
+  const { call } = setup("quiet", 0.95, {
+    whatAbout: async () => ({ about: "other", switched: false, stepDone: true }),
+    chat: async (_system, lines) => ((asked = lines.at(-1)?.content ?? ""), "Now the cups."),
+  });
+  await call.heard("the pile is done");
+  assert.equal(asked, "the pile is done" + languages.en.stepDone);
+  await call.end();
+});
+
+test("stays out of talk with somebody else, unless they say his name", async () => {
+  const { call, said } = setup("speak", 0.95, { whatAbout: async () => ({ about: "other", switched: false, elsewhere: true }) });
+  await call.heard("yes, that soap is forty rupees");
+  assert.deepEqual(said(), []);
+  await call.heard("Jambavan, what's next?");
+  assert.equal(said().length, 1);
+  await call.end();
+});
+
 test("the Done button finishes the task, even while paused, and only once", async () => {
   const { call, sent, said } = setup("quiet");
   call.pause(true);

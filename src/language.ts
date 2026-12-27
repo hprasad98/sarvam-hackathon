@@ -51,6 +51,10 @@ export interface Language {
   checkAgain: string;
   /** Added when the reply he was about to give repeats himself. */
   sayNew: string;
+  /** Added to what the person said when they finished the step he asked for. */
+  stepDone: string;
+  /** Added to every brief. He once taught a wrong guitar chord as if he was sure. */
+  noGuess: string;
   hardMoment: string;
   /** The two offers nobody asked for: when someone sounds stuck, and when they have drifted away. */
   oneStep: string;
@@ -127,6 +131,8 @@ You know nothing except the task, so use only things this job always needs. No _
     checkIn: "Still here. How is it going?",
     checkAgain: "Hey, I'm still around. Where have you got to?",
     sayNew: " You already said that to me. Say something new, and don't ask the same question.",
+    stepDone: " I've finished that step. Say so in a few words, then give me the next tiny step.",
+    noGuess: "Never give an exact fact you could get wrong, such as finger positions, amounts, settings, doses or rules, even if they ask. Say you don't want to guess, and send them to a video, book or label for it.",
     hardMoment: "This is often where it gets hard. How is it going?",
     oneStep: "That sounds tricky. Want one small step?",
     comeBack: "Still with me? Shall we do one small thing together?",
@@ -200,6 +206,8 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
     checkIn: "ಏನ್ ಸಮಾಚಾರ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
     checkAgain: "ನಾನ್ ಇಲ್ಲೇ ಇದ್ದೀನಿ. ಹೇಗ್ ನಡೀತಿದೆ?",
     sayNew: " ಇದನ್ನ ಆಗ್ಲೇ ಹೇಳಿದ್ದೀಯಾ. ಬೇರೆ ಏನಾದ್ರೂ ಹೇಳು, ಅದೇ ಪ್ರಶ್ನೆ ಮತ್ತೆ ಕೇಳ್ಬೇಡ.",
+    stepDone: " ಆ ಹೆಜ್ಜೆ ಮುಗೀತು. ಅದನ್ನ ಎರಡು ಮಾತಲ್ಲಿ ಹೇಳಿ, ಮುಂದಿನ ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳು.",
+    noGuess: "ತಪ್ಪಾಗಬಹುದಾದ ಖಚಿತ ಮಾಹಿತಿ, ಅಂದ್ರೆ ಬೆರಳು ಎಲ್ಲಿಡಬೇಕು, ಎಷ್ಟು ಅಳತೆ, ಯಾವ ಸೆಟ್ಟಿಂಗ್, ಔಷಧಿ ಎಷ್ಟು, ನಿಯಮ ಏನು ಅಂತ ಕೇಳಿದ್ರೂ ಹೇಳಬೇಡ. ಊಹೆ ಮಾಡಲ್ಲ ಅಂತ ಹೇಳಿ, ಅದಕ್ಕೆ ವಿಡಿಯೋ, ಪುಸ್ತಕ ಅಥವಾ ಲೇಬಲ್ ನೋಡೋಕೆ ಹೇಳು.",
     hardMoment: "ಈ ಹೊತ್ತಿಗೇ ಸ್ವಲ್ಪ ಬೇಜಾರ್ ಶುರು ಆಗೋದಲ್ವಾ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
     oneStep: "ಸ್ವಲ್ಪ ಕಷ್ಟ ಆಗ್ತಿದೆ ಅನ್ಸುತ್ತೆ. ಒಂದ್ ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳ್ಲಾ?",
     comeBack: "ಇದ್ದೀಯಾ? ಬಾ, ಒಂದ್ ಸಣ್ಣ ಕೆಲಸದಿಂದ ಮತ್ತೆ ಶುರು ಮಾಡೋಣ್ವಾ?",

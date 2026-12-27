@@ -12,7 +12,7 @@ import { nameTask, toHabits, whatAbout, type Habits } from "./habits.ts";
 import { fixedLines, languages, toLanguage, type Language } from "./language.ts";
 import { toBooked, whenToCall, type Booked } from "./later.ts";
 import { caller, Limits, readRules, type Refusal } from "./limits.ts";
-import { saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
+import { namesWork, saidDone, toNote, toWins, writeNote, type Note } from "./memory.ts";
 import { LONGEST, split, toAsked, translate, writeMessage } from "./message.ts";
 import { readPaper, readPhoto } from "./paper.ts";
 import { rules, toTasks } from "./plan.ts";
@@ -297,7 +297,7 @@ function run(socket: WebSocket, meter: Meter, limited: boolean, task: string, no
           socket.send(JSON.stringify({ type: "book", when }));
         }),
       writeNote: (about, lines) =>
-        writeNote(about, lines, (system, asked) => chat(system, asked, account), (said, done) => saidDone(said, done, account), language.noteStyle),
+        writeNote(about, lines, (system, asked) => chat(system, asked, account), (said, done) => saidDone(said, done, account), language.noteStyle, (next) => namesWork(about, next, account).catch(() => true)),
     },
     {
       send: (message) => {

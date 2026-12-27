@@ -22,6 +22,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
 | `npm run test:grumble` | Whether he asks before giving advice when someone only grumbles, in English and Kannada, uses credits |
 | `npm run test:message` | Which tasks he offers to write, the messages and their translations, uses credits. Add `-- practice`, `-- fresh`, `-- bare`, `-- bare-fresh` or `-- bare-new`. Read the output too |
+| `npm run test:strangers` | What first-time users tripped on: guessed facts, next steps, talk with others, blanks and notes, in English, Hindi and Kannada, uses credits. Run it after changing `src/call.ts`, `src/habits.ts`, `src/memory.ts`, `src/plan.ts`, `src/message.ts` or a brief |
 | `npm run test:requests` | Whether he answers a request made without his name and leaves other talk alone, uses credits. Add `-- writing` for requests made while writing |
 | `npm run test:paper` | What a photo of a letter or notes turns into, uses credits. Add `-- practice` for the pages it was tuned on. Read the output too |
 | `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one where he offers help unasked, uses credits |
