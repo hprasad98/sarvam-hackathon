@@ -22,7 +22,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
 | `npm run test:grumble` | Whether he asks before giving advice when someone only grumbles, in English and Kannada, uses credits |
 | `npm run test:message` | Which tasks he offers to write, the messages and their translations, uses credits. Add `-- practice`, `-- fresh`, `-- bare`, `-- bare-fresh` or `-- bare-new`. Read the output too |
-| `npm run test:strangers` | What first-time users tripped on: guessed facts, next steps, talk with others, blanks and notes, in English, Hindi and Kannada, uses credits. Run it after changing `src/call.ts`, `src/habits.ts`, `src/memory.ts`, `src/plan.ts`, `src/message.ts` or a brief |
+| `npm run test:strangers` | What first-time users tripped on: guessed facts, next steps, staying quiet, privacy, blanks and notes, in English, Hindi and Kannada, uses credits. Run it after changing `src/call.ts`, `src/habits.ts`, `src/memory.ts`, `src/plan.ts`, `src/message.ts` or a brief |
 | `npm run test:requests` | Whether he answers a request made without his name and leaves other talk alone, uses credits. Add `-- writing` for requests made while writing |
 | `npm run test:paper` | What a photo of a letter or notes turns into, uses credits. Add `-- practice` for the pages it was tuned on. Read the output too |
 | `npm run test:live` | Four calls against Sarvam: a full one, one from a note, one from prepared work and one where he offers help unasked, uses credits |
@@ -77,7 +77,7 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
 - Do not save or log audio or what people say.
 - When unsure, the companion stays quiet. It may prepare a task (a draft, outline or plan), but the
   person decides, finishes and sends. Nothing it prepares may state facts the person did not give.
-- It never ends a call without asking first, except when they clearly say the whole task is done, press **I did it**, or a later call they asked for is booked. Its name, Jambavan, or a hello always gets an answer.
+- It never ends a call without asking first, except when they clearly say the whole task is done, press **All done**, or a later call they asked for is booked. Its name, Jambavan, or a hello always gets an answer.
 - It reminds people only of things their own notes say they finished. The code picks the reminder, never the model.
 - Write the expected answer for a test moment before running it. Tune only on the practice sets, and
   report misses honestly.

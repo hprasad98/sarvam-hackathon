@@ -31,3 +31,11 @@ test("the page offers exactly the languages the calls speak", async () => {
   const { LANGUAGES } = (await import(new URL("words.js", PUBLIC).href)) as { LANGUAGES: Record<string, string> };
   assert.deepEqual(Object.keys(LANGUAGES).sort(), Object.keys(languages).sort());
 });
+
+test("the page has the parts its code looks for", async () => {
+  const page = await readFile(new URL("index.html", PUBLIC), "utf8");
+  for (const file of ["app.js", "booking.js", "plan.js", "message.js"]) {
+    const code = await readFile(new URL(file, PUBLIC), "utf8");
+    for (const [, id] of code.matchAll(/\$\("([a-z-]+)"\)/g)) assert.ok(page.includes(`id="${id}"`), `${file} looks for #${id}`);
+  }
+});

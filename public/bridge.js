@@ -72,8 +72,8 @@ export function place(all) {
 /** What to say about the piece just laid. */
 export function praise(all) {
   const n = stonesIn(all);
-  if (all.endsWith("p")) return t("Part of it is done, and that's a pebble. The stone goes in when you finish.");
-  if (n === 1) return t("That's the first stone in your bridge.");
+  if (all.endsWith("p")) return t("Part of it is done, and that's a pebble. Finish it and it becomes a stone in your bridge.");
+  if (n === 1) return t("That's the first stone in your bridge. Every task you finish adds one.");
   if (place(all) === "temple") return t("Stone {n}. Your bridge has reached a temple by the river.", { n });
   if (place(all) === "grove") return t("Stone {n}. Your bridge has reached a mango grove.", { n });
   if (place(all) === "mountain") return t("Stone {n}. Your bridge has reached a mountain at sunrise.", { n });

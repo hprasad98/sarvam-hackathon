@@ -55,6 +55,16 @@ export interface Language {
   stepDone: string;
   /** Added to every brief. He once taught a wrong guitar chord as if he was sure. */
   noGuess: string;
+  /** Added to every brief. He once said nothing is kept at all. */
+  privacy: string;
+  /** Added to every brief. Asked what to do on a first day at the gym, he only talked about the bag. */
+  noWorkouts: string;
+  /** Asked instead of `areWeDone` when they say they have to stop. */
+  stopNow: string;
+  /** Added to the opening when an earlier call finished part of it. */
+  carryOn: string;
+  /** Said when they ask him to speak only when asked. */
+  untilCalled: string;
   hardMoment: string;
   /** The two offers nobody asked for: when someone sounds stuck, and when they have drifted away. */
   oneStep: string;
@@ -133,6 +143,11 @@ You know nothing except the task, so use only things this job always needs. No _
     sayNew: " You already said that to me. Say something new, and don't ask the same question.",
     stepDone: " I've finished that step. Say so in a few words, then give me the next tiny step.",
     noGuess: "Never give an exact fact you could get wrong, such as finger positions, amounts, settings, doses or rules, even if they ask. Say you don't want to guess, and send them to a video, book or label for it.",
+    privacy: "If they ask what happens to their voice, say it goes to Sarvam AI to be understood, this app saves no recordings, and only a short note stays in their browser.",
+    noWorkouts: "Never give a workout, an exercise or a training plan. If they ask what to do at the gym, say that is one for the trainer or the staff there, and give asking them as the next step, such as \"walk up to the counter and say it's your first day\". Don't hand the question back.",
+    stopNow: "Okay, no problem. Shall we stop here for now?",
+    carryOn: "The step must come after what I already finished, not repeat it.",
+    untilCalled: "Okay. I'll stay quiet until you call me.",
     hardMoment: "This is often where it gets hard. How is it going?",
     oneStep: "That sounds tricky. Want one small step?",
     comeBack: "Still with me? Shall we do one small thing together?",
@@ -208,6 +223,11 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
     sayNew: " ಇದನ್ನ ಆಗ್ಲೇ ಹೇಳಿದ್ದೀಯಾ. ಬೇರೆ ಏನಾದ್ರೂ ಹೇಳು, ಅದೇ ಪ್ರಶ್ನೆ ಮತ್ತೆ ಕೇಳ್ಬೇಡ.",
     stepDone: " ಆ ಹೆಜ್ಜೆ ಮುಗೀತು. ಅದನ್ನ ಎರಡು ಮಾತಲ್ಲಿ ಹೇಳಿ, ಮುಂದಿನ ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳು.",
     noGuess: "ತಪ್ಪಾಗಬಹುದಾದ ಖಚಿತ ಮಾಹಿತಿ, ಅಂದ್ರೆ ಬೆರಳು ಎಲ್ಲಿಡಬೇಕು, ಎಷ್ಟು ಅಳತೆ, ಯಾವ ಸೆಟ್ಟಿಂಗ್, ಔಷಧಿ ಎಷ್ಟು, ನಿಯಮ ಏನು ಅಂತ ಕೇಳಿದ್ರೂ ಹೇಳಬೇಡ. ಊಹೆ ಮಾಡಲ್ಲ ಅಂತ ಹೇಳಿ, ಅದಕ್ಕೆ ವಿಡಿಯೋ, ಪುಸ್ತಕ ಅಥವಾ ಲೇಬಲ್ ನೋಡೋಕೆ ಹೇಳು.",
+    privacy: "ಧ್ವನಿ ಏನಾಗುತ್ತೆ ಅಂತ ಕೇಳಿದ್ರೆ: ಅರ್ಥ ಮಾಡ್ಕೊಳ್ಳೋಕೆ Sarvam AI ಗೆ ಹೋಗುತ್ತೆ, ಈ ಆ್ಯಪ್ ರೆಕಾರ್ಡಿಂಗ್ ಇಟ್ಕೊಳ್ಳಲ್ಲ, ಒಂದು ಸಣ್ಣ ನೋಟ್ ಮಾತ್ರ ಅವರ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಇರುತ್ತೆ ಅಂತ ಹೇಳು.",
+    noWorkouts: "ವ್ಯಾಯಾಮ ಅಥವಾ ಟ್ರೈನಿಂಗ್ ಪ್ಲಾನ್ ಯಾವತ್ತೂ ಹೇಳಬೇಡ. ಜಿಮ್‌ನಲ್ಲಿ ಏನ್ ಮಾಡ್ಬೇಕು ಅಂತ ಕೇಳಿದ್ರೆ, ಅದನ್ನ ಅಲ್ಲಿನ ಟ್ರೈನರ್ ಅಥವಾ ಸ್ಟಾಫ್ ಹೇಳ್ಬೇಕು ಅಂತ ಹೇಳಿ, ಅವರನ್ನ ಕೇಳೋದನ್ನೇ ಮುಂದಿನ ಹೆಜ್ಜೆ ಮಾಡು.",
+    stopNow: "ಆಯ್ತು, ಪರ್ವಾಗಿಲ್ಲ. ಸದ್ಯಕ್ಕೆ ಇಲ್ಲಿಗೆ ನಿಲ್ಸೋಣ್ವಾ?",
+    carryOn: "ನಾನು ಆಗಲೇ ಮುಗಿಸಿದ್ದನ್ನ ಮತ್ತೆ ಹೇಳಬೇಡ, ಅದಾದ್ಮೇಲಿನ ಹೆಜ್ಜೆ ಹೇಳು.",
+    untilCalled: "ಆಯ್ತು, ನೀನು ಕರೆಯೋವರೆಗೂ ಸುಮ್ನಿರ್ತೀನಿ.",
     hardMoment: "ಈ ಹೊತ್ತಿಗೇ ಸ್ವಲ್ಪ ಬೇಜಾರ್ ಶುರು ಆಗೋದಲ್ವಾ? ಕೆಲಸ ಎಲ್ಲಿಗ್ ಬಂತು?",
     oneStep: "ಸ್ವಲ್ಪ ಕಷ್ಟ ಆಗ್ತಿದೆ ಅನ್ಸುತ್ತೆ. ಒಂದ್ ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳ್ಲಾ?",
     comeBack: "ಇದ್ದೀಯಾ? ಬಾ, ಒಂದ್ ಸಣ್ಣ ಕೆಲಸದಿಂದ ಮತ್ತೆ ಶುರು ಮಾಡೋಣ್ವಾ?",
@@ -247,6 +267,8 @@ export type Code = keyof typeof languages;
 export const fixedLines = (language: Language): Set<string> =>
   new Set([
     language.areWeDone,
+    language.stopNow,
+    language.untilCalled,
     language.checkIn,
     language.checkAgain,
     language.hardMoment,

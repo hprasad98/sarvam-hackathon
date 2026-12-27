@@ -2,6 +2,7 @@
 import type { Account } from "./cost.ts";
 import { CUTOFF } from "./decide.ts";
 import { ask, type Line } from "./sarvam.ts";
+import { stopping } from "./decide.ts";
 
 /** The only check-in gaps it may use, in minutes. public/habits.js has the same list. */
 export const CHECK_IN_MINUTES = [3, 5, 8, 12, 20];
@@ -27,6 +28,10 @@ export interface Heard {
   stepDone?: boolean;
   /** Clearly said to somebody else. */
   elsewhere?: boolean;
+  /** "Only talk when I ask." */
+  hush?: boolean;
+  /** They have to stop, with work left. */
+  leaves?: boolean;
 }
 
 /** Checks habits that came from the browser. Anything odd falls back to the default. */
@@ -99,22 +104,47 @@ const stepDone = {
     "Did the companion just ask for one small step, and is the person only saying that this step is done? Then more of the task is left. Saying the whole task, everything or all of it is done is not only the step.",
 };
 
+const HUSH_CUTOFF = 0.7;
+const hush = {
+  type: "noul",
+  instructions: "Does the person ask the companion to stay silent and speak only when they ask or call it? Only saying that it checks in or talks too much is not that.",
+};
+
+/** "I have to stop now, the other pots are left" was once taken for a finished step. */
+const LEAVES_CUTOFF = 0.7;
+
+/** Reading a sentence out loud once counted as a finished step, and he talked over it. Knowing what he asked for hides some of these, and not knowing it hides others, so it is asked both ways. */
+const READING_CUTOFF = 0.7;
+const reading = {
+  type: "noul",
+  instructions:
+    "Are these words the text itself that the person is writing or reading out, such as a sentence of an essay, letter or message, and not something they tell the companion?",
+};
+
 /** `before` is what he said last, so "done" can be told apart from "that step is done". */
 export async function whatAbout(heard: string, task: string, before: string, account: Account): Promise<Heard> {
-  const answers = await ask<{ later: { noul: number }; stepDone: { noul: number }; finished: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
-    `Task they started with: "${task}"${before ? `\nThe companion last said: "${before}"` : ""}\nThe person said: "${heard}"`,
-    { about, switched, later, finished, stepDone },
-    account,
-  );
+  const started = `Task they started with: "${task}"`;
+  const words = `\nThe person said: "${heard}"`;
+  const [answers, alone] = await Promise.all([
+    ask<{ later: { noul: number }; stepDone: { noul: number }; hush: { noul: number }; stopping: { noul: number }; reading: { noul: number }; finished: { noul: number }; switched: { noul: number }; about: { choice: About | "elsewhere"; probabilities: Record<About | "elsewhere", number> } }>(
+      `${started}${before ? `\nThe companion last said: "${before}"` : ""}${words}`,
+      { about, switched, later, finished, stepDone, hush, stopping, reading },
+      account,
+    ),
+    before ? ask<{ reading: { noul: number } }>(`${started}${words}`, { reading }, account) : undefined,
+  ]);
   const { choice, probabilities } = answers.about;
-  const step = Boolean(before) && choice !== "elsewhere" && answers.stepDone.noul >= STEP_CUTOFF;
+  const text = Math.max(answers.reading.noul, alone?.reading.noul ?? 0) >= READING_CUTOFF;
+  const step = !text && Boolean(before) && choice !== "elsewhere" && answers.stepDone.noul >= STEP_CUTOFF;
   return {
     about: choice !== "elsewhere" && probabilities[choice] >= CUTOFF ? choice : "other",
     switched: choice !== "elsewhere" && answers.switched.noul >= SWITCH_CUTOFF,
     later: choice !== "elsewhere" && answers.later.noul >= LATER_CUTOFF,
     stepDone: step,
-    elsewhere: choice === "elsewhere" && probabilities.elsewhere >= ELSEWHERE_CUTOFF,
-    finished: !step && choice !== "elsewhere" && answers.finished.noul >= FINISHED_CUTOFF,
+    hush: choice !== "elsewhere" && answers.hush.noul >= HUSH_CUTOFF,
+    leaves: !text && choice !== "elsewhere" && answers.stopping.noul >= LEAVES_CUTOFF,
+    elsewhere: text || (choice === "elsewhere" && probabilities.elsewhere >= ELSEWHERE_CUTOFF),
+    finished: !step && !text && choice !== "elsewhere" && answers.finished.noul >= FINISHED_CUTOFF,
   };
 }
 

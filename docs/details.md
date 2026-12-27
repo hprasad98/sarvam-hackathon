@@ -74,7 +74,7 @@ In scripted calls with computer-made speech, replies mostly began 1 to 2 seconds
 stopped.
 
 Say "Jambavan" or "hello" and he always answers. He never hangs up without asking first,
-unless you say the whole task is done, press **I did it**, or ask him to call you back later. Hanging up keeps the task for next time.
+unless you say the whole task is done, press **All done**, or ask him to call you back later. Hanging up keeps the task for next time.
 
 If you say a step he just asked for is done, he gives you the next one. A real call ended too early here: he asked for one pile, heard "I have
 done the pile up" and said bye. Now he's told which step he last asked for, and all 41 made-up lines in `npm run test:done` came out right.
@@ -92,8 +92,14 @@ aren't real people. Two managed the call alone and one needed a little help. The
 - **The note never keeps only the time to call back.**
 - **The cost of a call is off the screen.** It worried people who weren't paying.
 
+A third round, with six simulated users, is in [simulated-users.md](simulated-users.md).
+
 `npm run test:strangers` checks these with made-up cases in English, Hindi and Kannada. The first run got 21 of 23. Later runs led to three more
-fixes and then got 23 of 23, but by then the cases were no longer new to it.
+fixes and then got 23 of 23, but by then the cases were no longer new to it. With the third round's cases added it gets 61 of 62. The miss is a
+short plain fact, read out right after he asked for one, taken as a finished step.
+
+A voice note can lose a task now and then: "reply to my landlord, and water the plants" came back without the plants in 2 test runs out of 2, then
+it and two similar notes came back whole in the next 10 tries with the same rules. The list is always shown for approval first.
 
 Speech near the microphone goes to Sarvam AI. This app saves no audio or transcripts.
 

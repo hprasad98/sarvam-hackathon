@@ -94,6 +94,45 @@ test("stays out of talk with somebody else, unless they say his name", async () 
   await call.end();
 });
 
+test("speaks only when called once they ask for that", async () => {
+  let hush = true;
+  const { call, said } = setup("quiet", 0.95, { whatAbout: async () => ({ about: "other", switched: false, hush, stepDone: !hush }) });
+  await call.heard("only talk when I ask");
+  assert.deepEqual(said(), [languages.en.untilCalled]);
+  hush = false;
+  await call.heard("the first line is done");
+  assert.equal(said().length, 1);
+  await call.heard("Jambavan, what's next?");
+  assert.equal(said().length, 2);
+  await call.end();
+});
+
+test("asks to stop here, not whether it is all done, when they have to go", async () => {
+  const { call, said } = setup("finish", 0.95, { whatAbout: async () => ({ about: "other", switched: false, stepDone: true, leaves: true }) });
+  await call.heard("I have to stop now, half is left");
+  assert.deepEqual(said(), [languages.en.stopNow]);
+  await call.end();
+});
+
+for (const [action, words] of [["speak", "where did I put that file?"], ["finish", "right, that's that"]] as const) {
+  test(`keeps a promise to stay quiet when it sounds like ${action}`, async () => {
+    let hush = true;
+    const { call, said } = setup(action, 0.95, { whatAbout: async () => ({ about: "other", switched: false, hush }) });
+    await call.heard("only talk when I ask");
+    hush = false;
+    await call.heard(words);
+    assert.deepEqual(said(), [languages.en.untilCalled]);
+    await call.end();
+  });
+}
+
+test("never reads a blank out loud", async () => {
+  const { call, said } = setup("speak", 0.95, { chat: async () => "Go to the line marked ___ first." });
+  await call.heard("what now?");
+  assert.deepEqual(said(), ["Go to the line marked … first."]);
+  await call.end();
+});
+
 test("the Done button finishes the task, even while paused, and only once", async () => {
   const { call, sent, said } = setup("quiet");
   call.pause(true);

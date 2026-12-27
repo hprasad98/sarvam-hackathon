@@ -19,18 +19,27 @@ export const toEnglishName = (code: string): string => new Intl.DisplayNames(["e
 const byMessage = {
   type: "noul",
   instructions:
-    "Is this whole task finished once a short written message or email has been sent to a person or company? Asking, telling, thanking, inviting, complaining to or replying to somebody counts. A phone call, a visit, a payment, a form, a report, homework, a chore, exercise or practice does not.",
+    "Is this whole task finished once a short written message or email has been sent to a person or company? Asking, telling, thanking, inviting, complaining to or replying to somebody counts. A phone call, a visit, a payment, a form, a report, homework, a chore, exercise or practice does not, and neither does sending an invoice, a file or a photo, because that needs something attached.",
 };
+
+/** Below this, a message has nothing to do with it, so the page doesn't offer one. */
+const MAYBE = 0.15;
 
 /** Marks the tasks he can write. When it can't tell, everything stays with the person. */
 export async function split(tasks: Task[], account: Account): Promise<Task[]> {
-  const fits = (about: string): Promise<boolean> =>
-    patient(() => ask<{ his: { noul: number } }>(about, { his: byMessage }, account)).then(({ his }) => his.noul >= HIS, () => false);
+  const fits = (about: string): Promise<number> =>
+    patient(() => ask<{ his: { noul: number } }>(about, { his: byMessage }, account)).then(({ his }) => his.noul, () => 0);
   const answers = await Promise.all(
     // The name alone is often enough, but "bathroom light" needs its step, "tell the owner".
-    tasks.map(async ({ task, steps }) => (await fits(`Task: "${task}"`)) || (steps.length > 0 && (await fits(`Task: "${task}"\nIts steps: ${steps.join("; ")}`)))),
+    tasks.map(async ({ task, steps }) => {
+      const alone = await fits(`Task: "${task}"`);
+      return alone >= HIS || !steps.length ? alone : Math.max(alone, await fits(`Task: "${task}"\nIts steps: ${steps.join("; ")}`));
+    }),
   );
-  return tasks.map((one, i) => (answers[i] ? { ...one, his: true } : one));
+  return tasks.map((one, i) => {
+    const sure = answers[i] ?? 0;
+    return sure >= HIS ? { ...one, his: true } : sure >= MAYBE ? { ...one, maybe: true } : one;
+  });
 }
 
 const rules = (name: string, missing: boolean, enough: boolean): string => `You write a short message for somebody to send. They tell you what it is about.
@@ -57,6 +66,11 @@ const onlyWho = {
 };
 /** Asked too, because the subject may be in what they said and not in the task. */
 const noIdea = { type: "noul", instructions: "After reading this, would you still have no idea at all what the message is about?" };
+/** Nobody but the person knows what they were asked, so the model answered with nonsense. */
+const replying = {
+  type: "noul",
+  instructions: "Is this about answering a message or email somebody else sent, without saying what the person wants to answer?",
+};
 /** The greeting left for them to finish. */
 const START: Record<string, string> = { en: "Hello, ___", hi: "नमस्ते, ___", bn: "নমস্কার, ___", gu: "નમસ્તે, ___", kn: "ನಮಸ್ಕಾರ, ___", ml: "നമസ്കാരം, ___", mr: "नमस्कार, ___", od: "ନମସ୍କାର, ___", pa: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ___", ta: "வணக்கம், ___", te: "నమస్కారం, ___" };
 
@@ -110,9 +124,10 @@ export async function writeMessage(task: string, said: string, others: string[],
   const theirs = others.length ? await onlyAbout(task, said, account) : said;
   const about = `Task: ${task}${theirs ? `\nWhat they said: "${theirs}"` : ""}`;
   const leaveOut = others.length ? `\nOther tasks: ${others.join("; ")}. Leave these out, with everything they said about them.` : "";
-  const known = await patient(() => ask<Record<"unsaid" | "onlyWho" | "noIdea", { noul: number }>>(about, { unsaid, onlyWho, noIdea }, account));
+  const known = await patient(() => ask<Record<"unsaid" | "onlyWho" | "noIdea" | "replying", { noul: number }>>(about, { unsaid, onlyWho, noIdea, replying }, account));
   const start = START[code.split("-")[0] ?? "en"] ?? START.en;
   if (known.onlyWho.noul >= 0.75 && known.noIdea.noul >= 0.09) return start;
+  if (known.replying.noul >= 0.7) return start;
   const missing = known.unsaid.noul >= 0.5;
   /** From a few words alone, a blank is better than a guess. */
   const enough = !missing && theirs !== "";

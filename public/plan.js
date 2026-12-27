@@ -165,6 +165,7 @@ function remove(label, action) {
 function give(item, his) {
   item.his = his;
   item.querySelector(".swap").textContent = his ? t("I'll do this myself") : t("Write a message for me");
+  item.querySelector(".swap").hidden = !item.maybe; // no message can tidy a cupboard
   $(his ? "his" : "yours").append(item);
   for (const id of ["his", "yours"]) $(id).previousElementSibling.hidden = !$("his").children.length || !$(id).children.length;
 }
@@ -211,7 +212,7 @@ function approve(tasks, retry) {
   again = retry?.go ?? record;
   $("say-again").textContent = retry?.label ?? t("Say it again");
   empty();
-  for (const one of tasks) give(row(one), one.his === true);
+  for (const one of tasks) give(Object.assign(row(one), { maybe: one.his || one.maybe }), one.his === true);
   view("approve");
   $("looks-good").focus();
 }

@@ -8,6 +8,8 @@ export interface Task {
   amount?: string;
   /** A message he can write for them. */
   his?: boolean;
+  /** Not clearly a message, but the person may want one. */
+  maybe?: boolean;
 }
 
 const MOST_TASKS = 6;

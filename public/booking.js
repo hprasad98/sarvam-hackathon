@@ -1,4 +1,5 @@
 // The call you asked for: booking it, the ringing screen, and putting it off.
+import { same } from "./notes.js";
 import { askToRing } from "./push.js";
 import { language as pageLanguage, t } from "./words.js";
 
@@ -26,7 +27,7 @@ function keep(next) {
   const today = at.getDate() === new Date().getDate();
   $("booked-text").textContent = `${today ? t("I'll call you at {time}", { time }) : t("I'll call you tomorrow at {time}", { time })}: ${next.task}`;
   $("booked-ready").textContent = READY[next.prepared?.kind] ?? "";
-  $("booked-how").textContent = next.reaches ? "" : t("Notifications are off, so keep this page open.");
+  $("booked-how").textContent = next.reaches ? "" : t("Keep this page open or I can't ring you. Notifications are off.");
 }
 
 const post = (action, body) => fetch(`/bookings/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
@@ -60,6 +61,13 @@ export async function bookByVoice(when, task) {
   if (old) void post("remove", { id: old.id }).catch(() => {});
   const time = new Date(at);
   return { time: `${time.getHours() % 12 || 12}:${String(time.getMinutes()).padStart(2, "0")}`, reaches: booking.reaches };
+}
+
+/** The task is finished, so its call isn't needed any more. */
+export function dropCallFor(task) {
+  if (!booking || same(booking.task) !== same(task)) return;
+  void post("remove", { id: booking.id }).catch(() => {});
+  keep(undefined);
 }
 
 /** Preparing usually takes a few seconds. */

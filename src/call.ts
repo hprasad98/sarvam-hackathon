@@ -29,6 +29,8 @@ export function repeats(text: string, before: string[]): boolean {
 
 /** Never keep someone waiting longer than this for the note. */
 const NOTE_LIMIT_MS = 6_000;
+/** A blank in what was prepared. He once read one out. */
+const BLANK = /_{2,}/g;
 
 export interface Services {
   decide(moment: Moment): Promise<Decision>;
@@ -103,6 +105,8 @@ export class Call {
   #stuckAt: number | undefined;
   #feedback: Feedback | undefined;
   #note: Note | undefined;
+  /** They asked him to speak only when called. For this call only. */
+  #silent = false;
   #prepared: Prepared | undefined;
   /** Each is mentioned once at most. */
   #wins: string[];
@@ -153,7 +157,7 @@ export class Call {
 
   /** Opens the call with one small first step: where the last call stopped, or what was prepared for it. */
   async begin(): Promise<void> {
-    this.#opening = this.#language.opening(this.#task, Boolean(this.#note), this.#prepared?.first);
+    this.#opening = this.#language.opening(this.#task, Boolean(this.#note), this.#prepared?.first) + (this.#note?.done && !this.#prepared?.first ? ` ${this.#language.carryOn}` : "");
     this.#asked = this.#opening;
     const { stuckAt } = this.#habits;
     if (stuckAt) this.#patternTimer = setTimeout(() => this.#checkPattern(), (stuckAt - 1) * this.#minuteMs);
@@ -211,10 +215,10 @@ export class Call {
         minute: this.minutes,
         before: this.#lastSaid,
         heard: text,
-        asked: this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
+        asked: !this.#silent && this.#now() - this.#spokeAt < REPLY_WINDOW_MS ? this.#asked : undefined,
       });
       const offer = this.#now() - this.#spokeAt < CHECK_IN_REPLY_MS ? this.#offer : "";
-      const [decision, { about, switched, later, finished, stepDone, elsewhere }, took] = await Promise.all([
+      const [decision, { about, switched, later, finished, stepDone, elsewhere, hush, leaves }, took] = await Promise.all([
         deciding,
         this.#services.whatAbout(text, this.#task, this.#lastSaid).catch((): Heard => ({ about: "other", switched: false })),
         offer ? this.#services.tookOffer(offer, text).catch(() => false) : false,
@@ -228,14 +232,24 @@ export class Call {
         this.#browser.send({ type: "heard", text, action: "finish", why: "You said you're done" });
         return await this.done();
       }
+      if (hush) {
+        this.#silent = true;
+        clearTimeout(this.#timer);
+        this.#browser.send({ type: "heard", text, action: "speak", why: "You told me how often to check in" });
+        this.#remember({ role: "user", content: text });
+        return await this.#say(this.#language.untilCalled);
+      }
       const feedback = about === "less" || about === "more" ? about : undefined;
+      if (feedback === "more") this.#silent = false;
       const named = this.#language.name.test(text) || this.#language.calling.test(text.trim());
       let action = withCutoff(decision);
       if (action === "finish" && notDone) action = "speak"; // he asked a moment ago, so not again
       if (action === "quiet" && (named || feedback || took)) action = "speak";
-      if (stepDone && !named) action = "speak"; // he asked for it, so he has the next one
+      if (stepDone && !named && !this.#silent) action = "speak"; // he asked for it, so he has the next one
       const others = action === "speak" && Boolean(elsewhere) && !named && !feedback && !took;
       if (others) action = "quiet"; // somebody in the room, even just after he spoke
+      if (leaves && !notDone) action = "finish"; // even when a step is done too
+      if (this.#silent && !named && !feedback && !leaves) action = "quiet"; // he promised
       const grumbles = action === "speak" && !named && !feedback && !took && !stepDone && onlyGrumbles(decision);
       if (grumbles) action = "quiet"; // he asks before giving advice
       if (action === "speak") this.#learnFrom(took && !feedback ? "stuck" : about);
@@ -262,8 +276,9 @@ export class Call {
       }
       if (action === "finish") {
         this.#lastWords = text;
+        // "Nice work, are we done?" sounds deaf to somebody who has to go.
         this.#askedDone = true; // never hang up without asking
-        await this.#say(this.#language.areWeDone);
+        await this.#say(leaves ? this.#language.stopNow : this.#language.areWeDone);
       }
     } catch (error) {
       this.#fail(error);
@@ -310,7 +325,7 @@ export class Call {
 
   /** One mutter says little, a few together can show that somebody needs help they didn't ask for. */
   async #watch(text: string): Promise<void> {
-    if (this.#feedback === "less" || this.#offers >= OFFERS) return;
+    if (this.#hushed || this.#offers >= OFFERS) return;
     const heardAt = this.#heardAt;
     this.#muttered = [...this.#muttered.filter(({ at }) => heardAt - at < MUTTERS_MS), { at: heardAt, text }].slice(-5);
     const seen = await this.#services.watch(this.#task, this.#muttered.map((mutter) => mutter.text)).catch((): Seen => "fine");
@@ -328,8 +343,13 @@ export class Call {
     }
   }
 
+  /** No offers and no reminders. */
+  get #hushed(): boolean {
+    return this.#silent || this.#feedback === "less";
+  }
+
   #mayOffer(): boolean {
-    return this.#feedback !== "less" && this.#offers < OFFERS && this.#now() - this.#offeredAt >= OFFERS_APART_MS;
+    return !this.#hushed && this.#offers < OFFERS && this.#now() - this.#offeredAt >= OFFERS_APART_MS;
   }
 
   #offerHelp(offer: string, why: string): void {
@@ -418,7 +438,7 @@ export class Call {
 
   #checkPattern(): void {
     const quietFor = this.#now() - Math.max(this.#heardAt, this.#spokeAt);
-    if (this.#ending || this.#paused || this.#feedback === "less" || quietFor < this.#minuteMs) return;
+    if (this.#ending || this.#paused || this.#hushed || quietFor < this.#minuteMs) return;
     this.#checkIn(this.#language.hardMoment);
   }
 
@@ -448,8 +468,8 @@ export class Call {
 
   async #answer(win?: string, stepDone = false): Promise<void> {
     const turn = ++this.#turn;
-    const system = this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines }) + `\n${this.#language.noGuess}\n${this.#language.canCall}`;
-    const lines: Line[] = [{ role: "user", content: this.#opening || `I'm doing this: ${this.#task}.` }, ...this.#lines.slice(-12)];
+    const system = (this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines }) + `\n${this.#language.noGuess}\n${this.#language.privacy}\n${this.#language.noWorkouts}\n${this.#language.canCall}`).replace(BLANK, "…");
+    const lines: Line[] = [{ role: "user", content: this.#opening.replace(BLANK, "…") || `I'm doing this: ${this.#task}.` }, ...this.#lines.slice(-12)];
     const last = lines.pop();
     if (last) lines.push({ ...last, content: last.content + (win ? this.#language.remind(win) : stepDone ? this.#language.stepDone : "") });
     let text = this.#language.tidy(await this.#services.chat(system, lines));
@@ -458,7 +478,7 @@ export class Call {
     if (again && turn === this.#turn && repeats(text, before)) {
       text = this.#language.tidy(await this.#services.chat(system, [...lines.slice(0, -1), { ...again, content: `${again.content} (${this.#language.sayNew.trim()})` }]));
     }
-    if (turn === this.#turn) await this.#say(text);
+    if (turn === this.#turn) await this.#say(text.replace(BLANK, "…"));
   }
 
   async #say(text: string): Promise<void> {
@@ -487,7 +507,7 @@ export class Call {
 
   #resetTimer(): void {
     clearTimeout(this.#timer);
-    if (this.#ending || this.#paused) return;
+    if (this.#ending || this.#paused || this.#silent) return;
     this.#timer = setTimeout(() => this.#checkIn(this.#checkIns % 2 ? this.#language.checkAgain : this.#language.checkIn), this.#habits.checkIn * this.#minuteMs);
   }
 

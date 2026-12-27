@@ -1,5 +1,5 @@
 import { bear, clearBridge, drawBridge, land, lay, listen, praise, quiet, stepFor, unname } from "./bridge.js";
-import { bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
+import { dropCallFor, bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
 import { setUpPaper } from "./paper.js";
 import { cancelRecording, setUpPlan } from "./plan.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
@@ -46,7 +46,7 @@ const status = (word, detail = "") => {
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
-  if (id === "call") for (const part of ["saved", "lesson", "ask"]) $(part).hidden = true;
+  if (id === "call") for (const part of ["saved", "see-notes", "lesson", "ask"]) $(part).hidden = true;
   if (id === "start") $("book").after($("booked"));
   if (id !== "start") cancelRecording();
   for (const view of ["start", "ringing", "call", "end"]) $(view).hidden = view !== id;
@@ -365,7 +365,7 @@ function receive(data) {
 
 function keepNote(finished) {
   const { task, note } = call;
-  $("saved").hidden = !note && !finished;
+  $("saved").hidden = $("see-notes").hidden = !note && !finished;
   if (!note && !finished) return;
   remember({ task, done: note?.done ?? "", next: note?.next ?? "", finished });
   $("saved").textContent = finished
@@ -423,6 +423,7 @@ function finish(text, title = t("Good work.")) {
   $("again").before($("ready"));
   reward(old);
   // He owns the task until it's done, so an unfinished one gets another call.
+  if (old.finished && !old.refused) dropCallFor(old.task);
   unfinished = old.finished ? undefined : { task: old.task, left: old.note?.next };
   $("callback").after($("booked"));
   $("callback").hidden = !unfinished || !$("booked").hidden;
@@ -497,6 +498,7 @@ setUpBooking({ start, show, problem, busy: () => Boolean(call) });
 /** They sent a message he wrote. That finishes the task, so it gets its stone. */
 function sent(note) {
   update(note.id, { finished: true });
+  dropCallFor(note.task);
   lay("s", note.task);
   showNotes();
   $("said").textContent = t("Sent. That's one thing off your list.");
@@ -528,6 +530,11 @@ $("again").addEventListener("click", () => {
   show("start");
   $("task").value = "";
   $("task").focus();
+});
+
+$("see-notes").addEventListener("click", () => {
+  show("start");
+  $("memory").scrollIntoView();
 });
 
 // A shared link runs on the owner's credits, so say what a visitor can expect.

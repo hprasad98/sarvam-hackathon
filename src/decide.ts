@@ -113,12 +113,18 @@ export async function stopsEarly(task: string, said: string[], account: Account)
   return answers.early.noul >= 0.5;
 }
 
+/** "There's still work, let's stop now" isn't a yes to "are we done?", and he once answered it with another step. */
+export const stopping = {
+  type: "noul",
+  instructions: "Does the person say they want to stop now or end the call, even with work left? Carrying on, or only saying that some of it is left, is not that.",
+};
+
 /** After "are we done?", did the person say yes? */
 export async function confirmsDone(heard: string, task: string, account: Account): Promise<boolean> {
-  const answers = await ask<{ done: { noul: number } }>(
+  const answers = await ask<{ done: { noul: number }; stopping: { noul: number } }>(
     `Task: "${task}"\nCompanion asked: "Are we done?"\nPerson answered: "${heard}"`,
-    { done: { type: "noul", instructions: "Did the person confirm that they are done and want to end the call? Saying only that one step or part is done, such as a pile, a shelf or a paragraph, does not confirm it." } },
+    { done: { type: "noul", instructions: "Did the person confirm that they are done and want to end the call? Saying only that one step or part is done, such as a pile, a shelf or a paragraph, does not confirm it." }, stopping },
     account,
   );
-  return answers.done.noul >= CUTOFF;
+  return Math.max(answers.done.noul, answers.stopping.noul) >= CUTOFF;
 }

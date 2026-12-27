@@ -71,6 +71,7 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #heard ul ul li { display: flex; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 #heard button { border: 0; padding: 0; width: 48px; flex: none; background: transparent; color: inherit; }
 #heard ul ul .icon { width: 18px; height: 18px; }
+#see-notes { width: auto; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; font-weight: 600; text-decoration: underline; }
 #heard .swap { width: auto; min-height: 44px; margin-left: 40px; font-size: 15px; font-weight: 600; text-decoration: underline; }
 #message textarea { width: 100%; font: inherit; padding: 12px 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); resize: vertical; }
 #message-theirs { margin-top: 12px; }
@@ -132,6 +133,8 @@ button[aria-pressed=true] { background: var(--black); color: #fff; }
 #book input { flex: 1; min-width: 0; }
 #booked { padding: 16px; border: 3px solid var(--black); border-radius: 12px; overflow-wrap: anywhere; }
 #booked p { margin: 0; }
+#booked-ready, #booked-how { display: block; }
+#booked-how { font-weight: 700; }
 #callback details { margin-top: 8px; }
 #callback input { width: auto; font-size: 17px; padding: 10px; }
 #callback p { margin-top: 4px; }
@@ -408,7 +411,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     <div id="chest">
     <div role="status"><p id="word">Calling</p><p id="detail"></p></div>
     <div class="buttons">
-      <button id="done" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>I did it</button>
+      <button id="done" type="button"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>All done</button>
       <button id="pause" class="plain" type="button"></button>
       <button id="hang-up" type="button" aria-label="Hang up" title="Hang up"><svg class="icon" aria-hidden="true"><use href="#i-hang-up"/></svg></button>
     </div>
@@ -429,6 +432,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <p id="praise" role="status"></p>
     </div>
     <p id="saved" hidden></p>
+    <button id="see-notes" type="button" hidden>See what I remember</button>
     <div id="next" hidden>
       <h2>While you're warm, what's next?</h2>
       <div class="buttons" id="next-tasks"></div>
@@ -453,11 +457,11 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
     </div>
     <details id="ask" hidden>
       <summary>Help me do better next time</summary>
-      <h2>How much did I check on you?</h2>
+      <h2>How often should I check on you?</h2>
       <div class="buttons" id="amount">
-        <button class="plain" type="button" data-feedback="less">Too much</button>
-        <button class="plain" type="button" data-feedback="right">About right</button>
-        <button class="plain" type="button" data-feedback="more">Not enough</button>
+        <button class="plain" type="button" data-feedback="less">Less often</button>
+        <button class="plain" type="button" data-feedback="right">Same as now</button>
+        <button class="plain" type="button" data-feedback="more">More often</button>
       </div>
       <h2>What helped most?</h2>
       <div class="buttons" id="best"></div>

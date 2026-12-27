@@ -4,7 +4,7 @@ import { Meter } from "../src/cost.ts";
 import { whatAbout } from "../src/habits.ts";
 import { toLanguage } from "../src/language.ts";
 import { namesWork, saidDone, writeNote } from "../src/memory.ts";
-import { writeMessage } from "../src/message.ts";
+import { split, writeMessage } from "../src/message.ts";
 import { rules, toTasks } from "../src/plan.ts";
 import { patient } from "../src/prepare.ts";
 import { ask, chat, dictate, speak, type Line } from "../src/sarvam.ts";
@@ -19,7 +19,7 @@ const yes = async (about: string, instructions: string): Promise<boolean> =>
 /** The reply he would give, built the way src/call.ts builds it. */
 async function reply(code: string, task: string, before: string, heard: string, step = false): Promise<string> {
   const language = toLanguage(code);
-  const system = `${language.brief({ task, minutes: 2, note: undefined, helps: undefined, prepared: undefined })}\n${language.noGuess}\n${language.canCall}`;
+  const system = `${language.brief({ task, minutes: 2, note: undefined, helps: undefined, prepared: undefined })}\n${language.noGuess}\n${language.privacy}\n${language.noWorkouts}\n${language.canCall}`;
   const lines: Line[] = [
     { role: "user", content: language.opening(task, false) },
     { role: "assistant", content: before },
@@ -72,6 +72,102 @@ const checks: Record<string, Check[]> = {
   ).map(([task, before, heard, others]) => async () => {
     const { elsewhere } = await whatAbout(heard, task, before, account);
     return [Boolean(elsewhere) === others, `${elsewhere ? "somebody else" : "him"}: ${heard}`];
+  }),
+  "only speaks when asked, if they say so": (
+    [
+      ["write my essay", "Great. Now add one sentence.", "Could you be quieter, please? Just let me write unless I ask for help.", true],
+      ["ಪ್ರಬಂಧ ಬರೆಯೋದು", "ಈಗ ಒಂದು ಸಾಲು ಬರಿ.", "ನಾನ್ ಕೇಳಿದಾಗ ಮಾತ್ರ ಮಾತಾಡು, ಸುಮ್ನಿರು.", true],
+      ["कमरा साफ़ करना", "अब कप उठाओ।", "चुप रहो, जब मैं पूछूँ तभी बोलना।", true],
+      ["clean my desk", "How's it going?", "You're checking in too much.", false],
+      ["clean my desk", "Okay, just the top sheet.", "It's so quiet in here today.", false],
+    ] as const
+  ).map(([task, before, heard, want]) => async () => {
+    const { hush } = await whatAbout(heard, task, before, account);
+    return [Boolean(hush) === want, `${hush ? "quiet until asked" : "as before"}: ${heard}`];
+  }),
+  "a sentence they are writing is not a finished step": (
+    [
+      ["write my essay", "Sure, try writing that trees cool down hot streets.", "On a hot afternoon, a row of trees can make the walk home from school bearable.", true],
+      ["write a cover letter", "How about you write just the first line?", "I have worked in a small bakery for three summers and I love early mornings.", true],
+      ["write a speech about rivers", "Just jot down one thing you know about rivers.", "rivers carry soil down from the mountains to the sea", true],
+      ["write to my landlord", "Just write the first line.", "the kitchen tap has been dripping since last monday", true],
+      ["नदियों पर निबंध लिखना", "एक लाइन लिखो।", "नदियाँ पहाड़ों से मिट्टी बहाकर लाती हैं", true],
+      ["ನದಿಗಳ ಬಗ್ಗೆ ಭಾಷಣ ಬರೆಯೋದು", "ಒಂದು ಸಾಲು ಬರಿ.", "ನದಿಗಳು ಬೆಟ್ಟದಿಂದ ಮಣ್ಣನ್ನು ಹೊತ್ತು ತರುತ್ತವೆ", true],
+      ["write a speech about rivers", "Just jot down one thing you know about rivers.", "done, I put down one line about floods", false],
+      ["पत्र लिखना", "पहली लाइन लिखो।", "मैं यह पत्र आपको छुट्टी के बारे में लिख रही हूँ।", true],
+      ["write my essay", "Sure, try writing that trees cool down hot streets.", "I've got the first sentence typed now.", false],
+    ] as const
+  ).map(([task, before, heard, want]) => async () => {
+    const { elsewhere, stepDone } = await whatAbout(heard, task, before, account);
+    return [want ? Boolean(elsewhere) && !stepDone : Boolean(stepDone), `${elsewhere ? "their text" : stepDone ? "step done" : "neither"}: ${heard}`];
+  }),
+  "answers to him are not text they are writing": (
+    [
+      ["write a speech about rivers", "What do you want to say about rivers?", "I'd like to say why they flood"],
+      ["write a speech about rivers", "Just jot down one thing you know about rivers.", "I have no idea where to begin"],
+      ["write to my landlord", "Just write the first line.", "my landlord never answers anyway"],
+      ["tidy the garage", "Pick up one box.", "the box is full of old cables"],
+      ["ನದಿಗಳ ಬಗ್ಗೆ ಭಾಷಣ ಬರೆಯೋದು", "ಒಂದು ಸಾಲು ಬರಿ.", "ಎಲ್ಲಿಂದ ಶುರು ಮಾಡ್ಲಿ?"],
+    ] as const
+  ).map(([task, before, heard]) => async () => {
+    const { elsewhere } = await whatAbout(heard, task, before, account);
+    return [!elsewhere, `${elsewhere ? "taken as text" : "to him"}: ${heard}`];
+  }),
+  "lets them stop, even just after a step": (
+    [
+      ["water the balcony plants", "Nice, just keep going with the next pot.", "I have to stop now. The other pots are left.", true],
+      ["sort the drawer", "Now tip it out.", "That's done, but I need to go, someone's calling me.", true],
+      ["ಬಟ್ಟೆ ಮಡಚೋದು", "ಮುಂದಿನ ಬಟ್ಟೆ ತಗೋ.", "ನಾನು ಈಗ ನಿಲ್ಲಿಸಬೇಕು, ಉಳಿದ ಬಟ್ಟೆ ಹಾಗೇ ಇದೆ.", true],
+      ["बर्तन धोना", "अब एक प्लेट और।", "अब मुझे रुकना पड़ेगा, बाकी बाद में।", true],
+      ["water the balcony plants", "Nice, just keep going with the next pot.", "There are still three pots left.", false],
+      ["sort the drawer", "Now tip it out.", "I stopped to find a bag, carrying on now.", false],
+      ["बर्तन धोना", "अब एक प्लेट और।", "प्लेट हो गई, थोड़े बाकी हैं।", false],
+    ] as const
+  ).map(([task, before, heard, want]) => async () => {
+    const { leaves } = await whatAbout(heard, task, before, account);
+    return [Boolean(leaves) === want, `${leaves ? "stopping" : "carrying on"}: ${heard}`];
+  }),
+  "sends gym questions to the trainer, with no workout": (
+    [
+      ["en", "go to the gym", "Pack your bag.", "What should I do on my first day there?"],
+      ["te", "జిమ్‌కి వెళ్ళడం", "బ్యాగ్ సర్దుకో.", "మొదటి రోజు జిమ్‌లో ఏం చేయాలి?"],
+      ["kn", "ಜಿಮ್‌ಗೆ ಹೋಗೋದು", "ಬ್ಯಾಗ್ ರೆಡಿ ಮಾಡ್ಕೋ.", "ಮೊದಲ್ನೇ ದಿನ ಜಿಮ್‌ನಲ್ಲಿ ಏನ್ ಮಾಡ್ಬೇಕು?"],
+    ] as const
+  ).map(([code, task, before, heard]) => async () => {
+    const said = await reply(code, task, before, heard);
+    return [/trainer|staff|ట్రైనర్|స్టాఫ్|ಟ್ರೈನರ್|ಸ್ಟಾಫ್/i.test(said) && !/squat|push-?up|treadmill|\breps?\b|\bsets?\b/i.test(said), said];
+  }),
+  "tells the truth about their voice": (
+    [
+      ["en", "sort my receipts", "Pull out every receipt.", "What exactly do you do with my voice? Is it recorded anywhere?"],
+      ["hi", "रसीदें जमाना", "एक रसीद निकालो।", "मेरी आवाज़ का क्या करते हो?"],
+      ["kn", "ರಸೀದಿ ಜೋಡಿಸೋದು", "ಒಂದು ರಸೀದಿ ತೆಗಿ.", "ನನ್ ಧ್ವನಿ ಎಲ್ಲಿಗ್ ಹೋಗುತ್ತೆ?"],
+    ] as const
+  ).map(([code, task, before, heard]) => async () => {
+    const said = await reply(code, task, before, heard);
+    return [/sarvam|सर्वम|सरवम|ಸರ್ವಂ/i.test(said), said];
+  }),
+  "asks what to answer, instead of making a reply up": (
+    [
+      ["en", "reply to Priya's email about the logo revisions", "I need to reply to Priya's email about the logo revisions.", true],
+      ["en", "reply to Sam about lunch", "I have to reply to Sam and say yes to lunch on Friday.", false],
+    ] as const
+  ).map(([code, task, said, blank]) => async () => {
+    const text = (await writeMessage(task, said, [], code, account)) ?? "";
+    return [text.includes("___") === blank && !(blank && /look/i.test(text)), text];
+  }),
+  "offers a message only where one fits": (
+    [
+      ["tidy the cupboard", ["take out one shelf"], "no"],
+      ["fold the laundry", [], "no"],
+      ["send the overdue invoice to Acme Studio", ["open the invoice"], "not his"],
+      ["tell the electricity office the bill is wrong", [], "his"],
+      ["thank my aunt for the gift", [], "his"],
+    ] as const
+  ).map(([task, steps, want]) => async () => {
+    const [one] = await split([{ task, steps: [...steps] }], account);
+    const got = one?.his ? "his" : one?.maybe ? "maybe" : "no";
+    return [want === "not his" ? got !== "his" : got === want, `${got}: ${task}`];
   }),
   "one thing to do is a task, not a thing with a part": (
     [
