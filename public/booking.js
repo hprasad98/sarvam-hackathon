@@ -15,7 +15,7 @@ export const justBooked = () => performance.now() - bookedAt < 1000;
 
 const shown = (at) => at.toLocaleTimeString(pageLanguage === "od" ? "or" : pageLanguage === "en" ? [] : pageLanguage, { hour: "numeric", minute: "2-digit" });
 const choice = () => $("book").querySelector(":checked").value;
-const LABELS = { 0: t("Call me now"), 10: t("Call me in 10 minutes"), 60: t("Call me in an hour"), 1440: t("Call me tomorrow") };
+const LABELS = { 0: t("Call me now"), 5: t("Call me in 5 minutes"), 10: t("Call me in 10 minutes"), 60: t("Call me in an hour"), 1440: t("Call me tomorrow") };
 
 /** The big button always says what it will do. */
 function showChoice() {
