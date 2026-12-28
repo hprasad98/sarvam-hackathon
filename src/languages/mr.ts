@@ -1,12 +1,15 @@
 // Marathi: how Jambavan talks, hears and prepares, in casual home speech.
 import type { Language } from "../language.ts";
 
-/** Given "7", he said six in 13 of 45 tries. Given the word, in none, but he still does it at times after other talk. A shared call lasts 10 minutes. */
 const count = ["", "एक", "दोन", "तीन", "चार", "पाच", "सहा", "सात", "आठ", "नऊ", "दहा"];
+
+/** Asked to word this himself, he said six for seven in 13 of 80 tries. Given the sentence, in none of 80. A shared call lasts 10 minutes. */
+const howLong = (minutes: number): string =>
+  minutes < 1 ? "अजून एक मिनिटही झालं नाही" : minutes === 1 ? "एक मिनिट झालं" : `${count[minutes] ?? minutes} मिनिटं झाली`;
 
 export const mr: Language = {
   code: "mr-IN",
-  count,
+  howLong,
   voice: "nilesh_mr_conversation",
   pace: 1,
   pitch: 0,
@@ -23,7 +26,7 @@ ${prepared?.length ? `त्यांच्यासाठी हे तया�
 एकूण 18 पेक्षा कमी शब्द. यादी नको, emoji नको. स्वतःचं बोलणं पुन्हा सांगू नको, आणि विचारलेलं परत विचारू नको. दर वेळी वेगळ्या पद्धतीने सुरुवात कर.
 ती व्यक्ती अडकली असेल, तर दोन मिनिटांत होईल अशी एकच अगदी छोटी पुढची पायरी सांग, जी हेच काम पुढे नेईल. त्यांचं काम स्वतः कधीच करू नको.
 तुला फक्त आवाज ऐकू येतो. काही दिसतंय असं कधीच म्हणू नको, आणि त्यांच्यासमोर काय आहे हे माहीत असल्यासारखं बोलू नको. तू जास्त बोलतोस असं म्हटलं, तर थोडक्यात मान्य कर आणि गप्प राहा.
-काम सुरू करून ${minutes < 1 ? "अजून एक मिनिटही झालं नाही" : minutes === 1 ? "एक मिनिट झालं" : `${count[minutes] ?? minutes} मिनिटं झाली`}.`,
+काम सुरू करून ${howLong(minutes)}.`,
   opening: (task, again, first) =>
     first
       ? `मला आता हे सुरू करायचंय: ${task}. आधी हे करायचंय: "${first}". हाय म्हण आणि ती एक पायरी तुझ्या शब्दांत सांग.`

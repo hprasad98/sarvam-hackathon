@@ -74,8 +74,8 @@ export interface Language {
   stopHere: string;
   /** Added to every brief, so he never says he can't call back. */
   canCall: string;
-  /** Numbers in words, for a language where he misreads the digits. */
-  count?: string[];
+  /** "Seven minutes have passed", ready to say, for a language where he gets the number wrong on his own. */
+  howLong?: (minutes: number) => string;
   askWhen: string;
   cantCall: string;
   /** `time` is like "4" or "4:30". `reaches` is false when only the open page can ring. */
@@ -271,14 +271,15 @@ export type Code = keyof typeof languages;
  */
 export function instructions(language: Language, facts: Parameters<Language["brief"]>[0]): string {
   const { minutes } = facts;
-  const howLong = minutes < 1 ? "not even one minute yet" : `${language.count?.[minutes] ?? minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  const howLong = minutes < 1 ? "not even one minute yet" : `${minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  const tell = language.howLong ? `you do know. Say "${language.howLong(minutes)}".` : `you do know, it is ${howLong}. Say that, in the language you are speaking.`;
   return [
     language.brief(facts),
     language.noGuess,
     language.privacy,
     language.noWorkouts,
     language.canCall,
-    `Only if they ask how long it has been or how much time has passed: you do know, it is ${howLong}. Say that, in the language you are speaking.`,
+    `Only if they ask how long it has been or how much time has passed: ${tell}`,
   ].join("\n");
 }
 

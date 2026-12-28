@@ -141,7 +141,8 @@ getting you unstuck.
 - **A call that was never picked up isn't over (27 December).** When all lines are busy, a booked call rings again later, up to its usual 3 rings.
 - **He knows how long you've been at it (27 December).** Asked in Kannada, he once said "Tell me what time to call", and in Hindi and Odia
   that he has no clock. His instructions had the time, but easily lost among later rules. Now the last line says he knows it, in every
-  language. After a switch he counts from when that task began.
+  language. After a switch he counts from when that task began. In Marathi he is given the whole sentence to say, because wording
+  it himself he sometimes said six for seven.
 - **A task stays until it's done (28 December).** A message put off with **Not now** can be written again from **What I remember**. An unfinished task
   keeps its due date after a call, a task whose rings all went unanswered is saved, and a full list drops finished tasks first.
 - **Written in the person's language first, then translated and translated back.** They can't check a language they don't read, and Prism

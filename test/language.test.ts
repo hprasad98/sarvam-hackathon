@@ -109,13 +109,23 @@ test("follows the person to a new task", async () => {
   assert.deepEqual(noted, ["make breakfast"]);
 });
 
+test("in Marathi he is given the whole sentence, because he said six for seven when he made his own", () => {
+  const told = (minutes: number) => instructions(languages.mr, { task: "x", minutes }).split("\n");
+  for (const [minutes, sentence] of [[0, "अजून एक मिनिटही झालं नाही"], [1, "एक मिनिट झालं"], [7, "सात मिनिटं झाली"], [37, "37 मिनिटं झाली"]] as const) {
+    assert.ok(told(minutes).at(-1)?.endsWith(`Say "${sentence}".`), told(minutes).at(-1));
+    assert.ok(told(minutes).slice(0, -1).join().includes(sentence));
+  }
+});
+
 test("he is told last that he knows how long it has been, in every language", () => {
   for (const [code, language] of Object.entries(languages)) {
     const told = (minutes: number) => instructions(language, { task: "x", minutes }).split("\n");
-    assert.match(told(37).at(-1) ?? "", /37 minutes/, code);
-    assert.match(told(1).at(-1) ?? "", /\S minute\./, code);
-    assert.match(told(0).at(-1) ?? "", /not even one minute/, code);
-    if ("count" in language) assert.doesNotMatch(told(7).join(), /7/, code);
+    if ("howLong" in language) assert.doesNotMatch(told(7).join(), /7/, code);
+    else {
+      assert.match(told(37).at(-1) ?? "", /37 minutes/, code);
+      assert.match(told(1).at(-1) ?? "", /\S minute\./, code);
+      assert.match(told(0).at(-1) ?? "", /not even one minute/, code);
+    }
     for (const rule of [language.noGuess, language.privacy, language.noWorkouts, language.canCall]) assert.ok(told(0).includes(rule), code);
   }
 });
