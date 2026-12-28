@@ -32,6 +32,20 @@ function setUp(send?: () => Promise<unknown>) {
   return { bookings, clock, sent, book, pass, kept: () => kept };
 }
 
+test("the page can name its own booking and take it back, even before it arrives", () => {
+  const { bookings, book, pass, sent } = setUp();
+  const [id, late] = ["a".repeat(32), "b".repeat(32)];
+  assert.equal(book({ id }), id);
+  assert.equal(book({ id }), "wrong", "a name is used once");
+  assert.equal(book({ id: "short" }), "wrong");
+  assert.equal(book({ id: 7 }), "wrong");
+  bookings.remove(id);
+  bookings.remove(late);
+  assert.equal(book({ id: late }), "wrong");
+  pass(5);
+  assert.equal(sent.length, 0);
+});
+
 test("rings at the chosen time, once", () => {
   const { bookings, book, pass, sent } = setUp();
   const id = book();

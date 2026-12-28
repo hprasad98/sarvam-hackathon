@@ -200,4 +200,12 @@ export default {
   "Sent. That's one thing off your list.": "അയച്ചു. ലിസ്റ്റിൽ നിന്ന് ഒരു കാര്യം കുറഞ്ഞു.",
   "A message he writes:": "അവൻ എഴുതുന്ന മെസേജ്:",
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.": "പണിയും അതിനെക്കുറിച്ച് നിങ്ങൾ പറഞ്ഞതും Sarvam AI-ലേക്ക് പോകും. ഞങ്ങൾ മെസേജ് സൂക്ഷിക്കില്ല, ഒരിക്കലും അയക്കുകയുമില്ല. നിങ്ങളുടെ WhatsApp-ൽ നിന്നോ ഇമെയിലിൽ നിന്നോ നിങ്ങളാണ് അയക്കുന്നത്.",
+  "For example": "ഉദാഹരണത്തിന്",
+  "You say": "നീ പറയുന്നത്",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.": "വെള്ളിയാഴ്ച ആശയുടെ ഫെയർവെലിന് ഞാൻ വരുന്നുണ്ടെന്ന് അവളോട് പറയണം. അവൾക്കായി വായിക്കാനുള്ള കവിത ഞാൻ നീട്ടിവെച്ചുകൊണ്ടിരിക്കുകയാണ്.",
+  "I write it, you send it": "ഞാൻ എഴുതാം, നീ അയച്ചാൽ മതി",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.": "ഹായ് ആശ, വെള്ളിയാഴ്ച നിന്റെ ഫെയർവെലിന് ഞാൻ വരുന്നുണ്ടെന്ന് പറയാനാണ്.",
+  "I stay on the line while you do the rest": "ബാക്കി നീ ചെയ്യൂ, ഞാൻ ലൈനിൽ ഉണ്ടാകും",
+  "The poem: open your notes app and type one line.": "കവിത: നോട്ട്സ് ആപ്പ് തുറന്ന് ഒരു വരി എഴുതൂ.",
+  "Nothing to install. No account.": "ഒന്നും ഇൻസ്റ്റാൾ ചെയ്യേണ്ട. അക്കൗണ്ടും വേണ്ട.",
 };

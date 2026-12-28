@@ -200,4 +200,12 @@ export default {
   "Sent. That's one thing off your list.": "ಕಳಿಸಿದ್ದಾಯ್ತು. ಲಿಸ್ಟಿಂದ ಒಂದ್ ಕೆಲ್ಸ ಕಮ್ಮಿ ಆಯ್ತು.",
   "A message he writes:": "ಅವನು ಬರೆಯೋ ಮೆಸೇಜ್:",
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.": "ಕೆಲ್ಸ, ಮತ್ತೆ ಅದರ ಬಗ್ಗೆ ನೀವು ಹೇಳಿದ್ದು Sarvam AIಗೆ ಹೋಗುತ್ತೆ. ನಾವು ಮೆಸೇಜ್ ಇಟ್ಟುಕೊಳ್ಳಲ್ಲ, ಯಾವತ್ತೂ ಕಳಿಸಲ್ಲ. ನೀವೇ ನಿಮ್ಮ WhatsApp ಅಥವಾ ಇಮೇಲ್‌ನಿಂದ ಕಳಿಸ್ತೀರಿ.",
+  "For example": "ಉದಾಹರಣೆಗೆ",
+  "You say": "ನೀನು ಹೇಳೋದು",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.": "ಶುಕ್ರವಾರ ಆಶಾ ಫೇರ್‌ವೆಲ್‌ಗೆ ಬರ್ತೀನಿ ಅಂತ ಅವಳಿಗೆ ಹೇಳ್ಬೇಕು. ಅವಳಿಗೋಸ್ಕರ ಓದ್ಬೇಕು ಅಂದ್ಕೊಂಡಿರೋ ಕವನ ಬರಿಯೋದನ್ನ ಮುಂದೂಡ್ತಾನೇ ಇದ್ದೀನಿ.",
+  "I write it, you send it": "ನಾನ್ ಬರೀತೀನಿ, ನೀನ್ ಕಳಿಸು",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.": "ಹಾಯ್ ಆಶಾ, ಶುಕ್ರವಾರ ನಿನ್ ಫೇರ್‌ವೆಲ್‌ಗೆ ಬರ್ತಿದ್ದೀನಿ ಅಂತ ಹೇಳೋಣ ಅಂದ್ಕೊಂಡೆ.",
+  "I stay on the line while you do the rest": "ಉಳಿದಿದ್ದು ನೀನ್ ಮಾಡು, ನಾನ್ ಲೈನಲ್ಲಿ ಇರ್ತೀನಿ",
+  "The poem: open your notes app and type one line.": "ಕವನ: ನೋಟ್ಸ್ ಆ್ಯಪ್ ತೆಗೆದು ಒಂದು ಸಾಲು ಬರಿ.",
+  "Nothing to install. No account.": "ಏನೂ ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡ್ಬೇಕಿಲ್ಲ. ಅಕೌಂಟೂ ಬೇಡ.",
 };

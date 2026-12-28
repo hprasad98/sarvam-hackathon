@@ -9,7 +9,7 @@ let page; // what app.js lends us: { start, show, problem, busy, showNotes }
 const READY = { message: t("I've started a draft for you."), outline: t("I've started an outline for you."), hands: t("I've made a short plan for you.") };
 let booking; // { id, task, at, language, reaches, prepared, step }
 let tone;
-let sending = false; // one booking goes out at a time, or the last answer would hide the others
+let sending; // { task, stop, dropped }: one booking goes out at a time, or the last answer would hide the others
 let bookedAt = -Infinity;
 export const justBooked = () => performance.now() - bookedAt < 1000;
 
@@ -67,7 +67,24 @@ function keep(next) {
   $("booked-how").textContent = next.reaches ? "" : t("Keep this page open or I can't ring you. Notifications are off.");
 }
 
-const post = (action, body) => fetch(`/bookings/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+const SECONDS = 15; // then a request counts as lost
+/** Reads the whole answer before the time is up, so half of one counts as lost too. */
+async function post(action, body, stop = new AbortController()) {
+  setTimeout(() => stop.abort(), SECONDS * 1000); // once the answer is in, this does nothing
+  const answer = await fetch(`/bookings/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: stop.signal, keepalive: action === "remove" });
+  return { ok: answer.ok, status: answer.status, body: answer.ok && action !== "remove" ? await answer.json() : {} };
+}
+
+/** Makes sure he doesn't ring for this one, even when the network is bad. */
+async function takeBack(id) {
+  for (let n = 0; n < 3; n++) {
+    if (n) await new Promise((resolve) => setTimeout(resolve, 5000));
+    if ((await post("remove", { id }).catch(() => undefined))?.ok) return;
+  }
+}
+
+/** The page picks the secret name, so it can take back a booking whose answer never came. */
+const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(24)))).replaceAll("+", "-").replaceAll("/", "_");
 
 /** The next time the clock shows this, today or tomorrow. */
 export function next(clock) {
@@ -94,16 +111,20 @@ export async function bookByVoice(when, task) {
   const old = booking;
   if (old && old.task !== task) return {}; // one call is kept at a time
   const at = toTime(when);
-  if (!(await bookCall({ task, at, language: pageLanguage, ask: false }))) return {};
-  if (old) void post("remove", { id: old.id }).catch(() => {});
+  if (!(await bookCall({ task, at, language: pageLanguage, ask: false, seconds: 5 }))) return {}; // after 6 he says he couldn't, in server.ts
+  if (old) void takeBack(old.id);
   const time = new Date(at);
   return { time: `${time.getHours() % 12 || 12}:${String(time.getMinutes()).padStart(2, "0")}`, reaches: booking.reaches };
 }
 
 /** The task is finished, so its call isn't needed any more. */
 export function dropCallFor(task) {
+  if (sending && same(sending.task) === same(task)) {
+    sending.dropped = true;
+    sending.stop.abort();
+  }
   if (!booking || same(booking.task) !== same(task)) return;
-  void post("remove", { id: booking.id }).catch(() => {});
+  void takeBack(booking.id);
   keep(undefined);
 }
 
@@ -113,31 +134,39 @@ async function waitUntilReady(id) {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     if (booking?.id !== id || booking.prepared) return;
     const answer = await post("see", { id }).catch(() => undefined);
-    const now = answer?.ok ? await answer.json() : undefined;
+    const now = answer?.ok ? answer.body : undefined;
     if (now?.prepared && booking?.id === id) return keep({ ...booking, prepared: now.prepared });
   }
 }
 
-/** `left` is what the person still has to do, when this is a call-back. */
-export async function bookCall({ task, at, language, left, ask = true }) {
+/** `left` is what the person still has to do, when this is a call-back. `seconds` is the longest all of it may take. */
+export async function bookCall({ task, at, language, left, ask = true, seconds }) {
   const buttons = [$("yes-tomorrow"), ...$("callback").querySelectorAll("button")];
   if (sending) return;
-  sending = true;
+  const id = newId();
+  const mine = (sending = { task, stop: new AbortController(), dropped: false });
+  const { signal } = mine.stop;
+  if (seconds) setTimeout(() => mine.stop.abort(), seconds * 1000);
   page.problem("");
   for (const button of buttons) button.disabled = true;
   try {
-    const address = await askToRing(ask).catch(() => undefined);
-    const answer = await post("add", { task, at, language, address, left });
+    const stopped = new Promise((resolve) => signal.addEventListener("abort", () => resolve(undefined)));
+    const address = await Promise.race([askToRing(ask).catch(() => undefined), stopped]);
+    signal.throwIfAborted();
+    const answer = await post("add", { id, task, at, language, address, left }, mine.stop);
     if (answer.status === 429) return page.problem(t("That's as many rings as I can keep for now. Cancel one, or try again later."));
     if (!answer.ok) throw new Error();
-    keep({ id: (await answer.json()).id, task, at, language, reaches: Boolean(address) });
+    signal.throwIfAborted();
+    // Right after an update the page can be newer than the server, which then picks the name itself.
+    keep({ id: answer.body.id ?? id, task, at, language, reaches: Boolean(address) });
     bookedAt = performance.now();
     void waitUntilReady(booking.id);
     return true;
   } catch {
-    page.problem(t("I couldn't set that up. Please try again."));
+    void takeBack(id);
+    if (!mine.dropped) page.problem(t("I couldn't set that up. Please try again."));
   } finally {
-    sending = false;
+    sending = undefined;
     for (const button of buttons) button.disabled = false;
   }
 }
@@ -208,7 +237,7 @@ async function look(tapped = false) {
   if (!answer || booking !== asked || page.busy()) return;
   if (answer.status === 404) return tapped ? ringing() : givenUp();
   if (!answer.ok) return;
-  const now = await answer.json();
+  const now = answer.body;
   if (booking !== asked || page.busy()) return;
   keep({ ...booking, at: now.at, prepared: now.prepared, step: now.step });
   if (now.ringing || tapped) ringing(now.step);
@@ -219,7 +248,7 @@ async function look(tapped = false) {
 async function tryLater(id) {
   keep({ ...booking, at: Date.now() + 60_000 });
   const answer = await post("later", { id }).catch(() => undefined);
-  const at = answer?.ok ? (await answer.json()).at : undefined;
+  const at = answer?.ok ? answer.body.at : undefined;
   if (booking?.id !== id) return; // cancelled meanwhile
   if (at) keep({ ...booking, at });
   else if (answer?.status === 404) letGo();
@@ -255,15 +284,15 @@ export function setUpBooking(lent) {
       if (booking?.id !== id) return;
       if (!pickedUp) return void tryLater(id);
       keep(undefined);
-      void post("remove", { id }).catch(() => {});
+      void takeBack(id);
     };
   });
   $("snooze").addEventListener("click", async () => {
     hush();
     const answer = await post("later", { id: booking.id }).catch(() => undefined);
-    if (!answer) return page.problem(t("I couldn't reach the server. Please try again."));
-    if (answer.status === 404) return givenUp();
-    keep({ ...booking, at: (await answer.json()).at });
+    if (answer?.status === 404) return givenUp();
+    if (!answer?.ok) return page.problem(t("I couldn't reach the server. Please try again."));
+    keep({ ...booking, at: answer.body.at });
     page.show("start");
   });
   $("cancel").addEventListener("click", async () => {

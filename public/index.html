@@ -89,6 +89,17 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 .fine { font-size: 15px; margin-top: 24px; }
 .fine summary { font-weight: 400; }
 #limits { margin: 16px 0 0; font-weight: 600; }
+/* A voice note, the message he writes, and the stone that is left to step on. */
+#example { display: grid; gap: 6px; margin-top: 40px; }
+#example h2 { margin: 0 0 4px; font-size: 24px; }
+#example p { margin: 0; }
+#example .who { font-size: 15px; font-weight: 700; }
+#example .who:not(:first-of-type) { margin-top: 12px; }
+#example .said, #example .left { width: fit-content; max-width: min(100%, 46ch); padding: 12px 16px; border: 3px solid var(--black); border-radius: 18px 18px 18px 4px; background: #fff; }
+#example .his { background: var(--black); color: #fff; }
+#example .left { background: #ffb089; border-style: dashed; border-radius: 26px 34px 22px 30px / 30px 26px 32px 24px; }
+#example .free { margin-top: 16px; font-weight: 600; }
+#start:has(#form:is(.listening, [hidden])) #example { display: none; }
 main:has(#call:not([hidden])) { background: var(--black); color: #fff; }
 /* Jambavan is the screen: the text sits on his chest. He is black on red when he talks, and on black you see only what is awake. */
 #call { width: 100%; min-width: 0; margin: 0; padding: 0; }
@@ -360,6 +371,16 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       <button id="not-now" class="plain" type="button" aria-label="Cancel" title="Cancel"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
     </div>
     <p id="limits" hidden></p>
+    <div id="example" hidden>
+      <h2>For example</h2>
+      <p class="who">You say</p>
+      <p class="said">I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.</p>
+      <p class="who">I write it, you send it</p>
+      <p class="said his">Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.</p>
+      <p class="who">I stay on the line while you do the rest</p>
+      <p class="left">The poem: open your notes app and type one line.</p>
+      <p class="free">Nothing to install. No account.</p>
+    </div>
     <details class="fine">
       <summary>What you say goes to Sarvam AI. No recordings are saved.</summary>
       <p><strong>On a call:</strong> speech near your microphone is sent to Sarvam AI to be understood.</p>

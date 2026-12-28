@@ -200,4 +200,12 @@ export default {
   "Sent. That's one thing off your list.": "ਭੇਜ ਦਿੱਤਾ। ਲਿਸਟ ਵਿੱਚੋਂ ਇੱਕ ਕੰਮ ਘਟ ਗਿਆ।",
   "A message he writes:": "ਜੋ ਮੈਸੇਜ ਉਹ ਲਿਖਦਾ ਹੈ:",
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.": "ਕੰਮ, ਅਤੇ ਉਸ ਬਾਰੇ ਤੁਸੀਂ ਜੋ ਕਿਹਾ, Sarvam AI ਨੂੰ ਜਾਂਦਾ ਹੈ। ਅਸੀਂ ਮੈਸੇਜ ਨਹੀਂ ਰੱਖਦੇ, ਅਤੇ ਕਦੇ ਨਹੀਂ ਭੇਜਦੇ। ਤੁਸੀਂ ਆਪਣੇ WhatsApp ਜਾਂ ਈਮੇਲ ਤੋਂ ਭੇਜਦੇ ਹੋ।",
+  "For example": "ਜਿਵੇਂ",
+  "You say": "ਤੁਸੀਂ ਕਹਿੰਦੇ ਹੋ",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.": "ਆਸ਼ਾ ਨੂੰ ਦੱਸਣਾ ਹੈ ਕਿ ਸ਼ੁੱਕਰਵਾਰ ਨੂੰ ਮੈਂ ਉਸਦੀ ਫੇਅਰਵੈੱਲ 'ਤੇ ਆ ਰਿਹਾ ਹਾਂ। ਤੇ ਉਸ ਲਈ ਜਿਹੜੀ ਕਵਿਤਾ ਪੜ੍ਹਨੀ ਹੈ, ਉਹ ਮੈਂ ਟਾਲਦਾ ਜਾ ਰਿਹਾ ਹਾਂ।",
+  "I write it, you send it": "ਮੈਂ ਲਿਖਦਾ ਹਾਂ, ਤੁਸੀਂ ਭੇਜਦੇ ਹੋ",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.": "ਹਾਏ ਆਸ਼ਾ, ਦੱਸਣਾ ਸੀ ਕਿ ਸ਼ੁੱਕਰਵਾਰ ਨੂੰ ਮੈਂ ਤੇਰੀ ਫੇਅਰਵੈੱਲ 'ਤੇ ਆ ਰਿਹਾ ਹਾਂ।",
+  "I stay on the line while you do the rest": "ਬਾਕੀ ਤੁਸੀਂ ਕਰੋ, ਮੈਂ ਲਾਈਨ 'ਤੇ ਰਹਾਂਗਾ",
+  "The poem: open your notes app and type one line.": "ਕਵਿਤਾ: ਨੋਟਸ ਐਪ ਖੋਲ੍ਹੋ ਤੇ ਇੱਕ ਲਾਈਨ ਲਿਖੋ।",
+  "Nothing to install. No account.": "ਕੁਝ ਇੰਸਟਾਲ ਨਹੀਂ ਕਰਨਾ। ਅਕਾਊਂਟ ਵੀ ਨਹੀਂ ਚਾਹੀਦਾ।",
 };

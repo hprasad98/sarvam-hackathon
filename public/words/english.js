@@ -200,4 +200,12 @@ export default [
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.",
   "A photo of a page:",
   "it goes to Sarvam AI to be read, and they may keep it for up to 45 days. We don't keep it, and the list stays in this browser.",
+  "For example",
+  "You say",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.",
+  "I write it, you send it",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.",
+  "I stay on the line while you do the rest",
+  "The poem: open your notes app and type one line.",
+  "Nothing to install. No account.",
 ];

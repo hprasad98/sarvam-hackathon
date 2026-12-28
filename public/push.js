@@ -3,9 +3,16 @@ export const canRing = "serviceWorker" in navigator && "PushManager" in window &
 
 const text = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "");
 
+const within = (seconds, promise) => Promise.race([promise, new Promise((_, fail) => setTimeout(fail, seconds * 1000, new Error("too slow")))]);
+
 /** Call this straight from a click, or some phones won't ask. In a call, `ask` is false so nothing pops up. */
 export async function askToRing(ask = true) {
-  if (!canRing || (ask ? await Notification.requestPermission() : Notification.permission) !== "granted") return undefined;
+  // Some browsers hide the question, and then nobody ever answers it.
+  if (!canRing || (ask ? await within(60, Notification.requestPermission()) : Notification.permission) !== "granted") return undefined;
+  return within(10, getAddress());
+}
+
+async function getAddress() {
   await navigator.serviceWorker.register("/sw.js");
   const { pushManager } = await navigator.serviceWorker.ready;
   const { publicKey } = await (await fetch("/ring/key")).json();

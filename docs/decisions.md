@@ -155,6 +155,11 @@ getting you unstuck.
   silence. Saying you're stuck, asking or using his name still gets an answer. Just after he spoke he has to be surer, because "there's
   still too much" is an answer to him.
 - **App icon (26 December):** Jambavan's face, black on orange, the same bear as on the call. The owner chose it from three.
+- **A real example on the first screen (28 December).** Somebody new sees one voice note, the message he writes from it and the small step
+  left. The message and the step came from the app itself, on made-up words. It goes away once there is something to remember.
+- **A booking that gets stuck is taken back (28 December).** After 15 seconds without an answer from the server (5 for everything during a call) the page gives up and tells the server
+  to forget that booking. The page picks the booking's secret name, so this works even when the answer never came. Finishing a task
+  does the same for a call still being booked, so he doesn't ring for something already done.
 - **Left out:** accounts, phone numbers, group calls and controlling other apps.
 
 ## What we borrowed

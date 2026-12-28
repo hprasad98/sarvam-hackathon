@@ -42,9 +42,13 @@ const TOO_LATE = 60 * MINUTE;
 const FURTHEST = 49 * 60 * MINUTE;
 const EACH_PERSON = 3;
 const EVERYBODY = 200;
+/** The page's own secret name for a booking: 24 random bytes. */
+const NAME = /^[\w-]{32}$/;
 
 export class Bookings {
   #all = new Map<string, Booking>();
+  /** Taken back lately. On a bad network that can arrive before the booking itself. */
+  #gone = new Set<string>();
   #send: Send;
   #save: (all: Booking[]) => void;
   #now: () => number;
@@ -59,14 +63,14 @@ export class Bookings {
   /** Returns the secret the person's page uses for this booking, or why there isn't one. */
   add(person: string, asked: Record<string, unknown>): string | "wrong" | "full" {
     const task = typeof asked.task === "string" ? asked.task.trim().slice(0, 200) : "";
-    const { at } = asked;
+    const { at, id = randomBytes(24).toString("base64url") } = asked;
     const now = this.#now();
     if (!task || typeof at !== "number" || !(at > now - MINUTE && at <= now + FURTHEST)) return "wrong";
+    if (typeof id !== "string" || !NAME.test(id) || this.#all.has(id) || this.#gone.has(id)) return "wrong";
     const address = asked.address === undefined ? undefined : toAddress(asked.address);
     if (asked.address !== undefined && !address) return "wrong";
     const mine = [...this.#all.values()].filter((booking) => booking.person === person);
     if (mine.length >= EACH_PERSON || this.#all.size >= EVERYBODY) return "full";
-    const id = randomBytes(24).toString("base64url");
     this.#all.set(id, { id, person, task, language: toCode(asked.language), at, rings: 0, ringing: false, address });
     this.#changed();
     return id;
@@ -100,7 +104,10 @@ export class Bookings {
 
   /** The person answered or cancelled. Either way there is nothing left to keep. */
   remove(id: unknown): void {
-    if (typeof id === "string" && this.#all.delete(id)) this.#changed();
+    if (typeof id !== "string" || !NAME.test(id)) return;
+    this.#gone.add(id);
+    for (const old of this.#gone) if (this.#gone.size > 1000) this.#gone.delete(old);
+    if (this.#all.delete(id)) this.#changed();
   }
 
   /** Rings everybody whose time has come. */

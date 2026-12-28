@@ -200,4 +200,12 @@ export default {
   "Sent. That's one thing off your list.": "அனுப்பியாச்சு. லிஸ்ட்ல ஒரு வேலை குறைஞ்சது.",
   "A message he writes:": "அவர் எழுதுற மெசேஜ்:",
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.": "வேலையும், அதைப் பத்தி நீங்க சொன்னதும் Sarvam AI-க்குப் போகும். நாங்க மெசேஜை வச்சிருக்க மாட்டோம், எப்பவும் அனுப்பவும் மாட்டோம். உங்க WhatsApp இல்லனா இமெயில்ல இருந்து நீங்களே அனுப்புவீங்க.",
+  "For example": "உதாரணமா",
+  "You say": "நீ சொல்றது",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.": "வெள்ளிக்கிழமை ஆஷாவோட ஃபேர்வெல்லுக்கு வரேன்னு அவகிட்ட சொல்லணும். அவளுக்காக படிக்கப் போற கவிதையை எழுதாம தள்ளிப்போட்டுட்டே இருக்கேன்.",
+  "I write it, you send it": "நான் எழுதுறேன், நீ அனுப்பு",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.": "ஹாய் ஆஷா, வெள்ளிக்கிழமை உன் ஃபேர்வெல்லுக்கு நான் வரேன்னு சொல்லணும்னு நினைச்சேன்.",
+  "I stay on the line while you do the rest": "மீதியை நீ செய், நான் லைன்ல இருப்பேன்",
+  "The poem: open your notes app and type one line.": "கவிதை: நோட்ஸ் ஆப்பை திறந்து ஒரு வரி எழுது.",
+  "Nothing to install. No account.": "எதுவும் இன்ஸ்டால் பண்ண வேண்டாம். அக்கவுண்டும் வேண்டாம்.",
 };

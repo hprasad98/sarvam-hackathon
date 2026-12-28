@@ -200,4 +200,12 @@ export default {
   "Sent. That's one thing off your list.": "পাঠানো হয়েছে। লিস্ট থেকে একটা কাজ কমল।",
   "A message he writes:": "ও যে মেসেজ লেখে:",
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.": "কাজটা, আর সেটা নিয়ে আপনি যা বলেছেন, Sarvam AI-এর কাছে যায়। আমরা মেসেজ রাখি না, আর কখনও পাঠাই না। আপনি নিজের WhatsApp বা ইমেল থেকে পাঠান।",
+  "For example": "যেমন",
+  "You say": "তুমি বলো",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.": "আশাকে জানাতে হবে যে শুক্রবার ওর ফেয়ারওয়েলে আমি আসছি। আর ওর জন্য যে কবিতাটা পড়ব, সেটা লেখা শুধু পিছিয়ে দিচ্ছি।",
+  "I write it, you send it": "আমি লিখি, তুমি পাঠাও",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.": "হাই আশা, জানাতে চাইছিলাম যে শুক্রবার তোমার ফেয়ারওয়েলে আমি আসছি।",
+  "I stay on the line while you do the rest": "বাকিটা তুমি করো, আমি লাইনে থাকব",
+  "The poem: open your notes app and type one line.": "কবিতা: নোটস অ্যাপ খুলে একটা লাইন লেখো।",
+  "Nothing to install. No account.": "কিছু ইনস্টল করতে হবে না। অ্যাকাউন্টও লাগবে না।",
 };

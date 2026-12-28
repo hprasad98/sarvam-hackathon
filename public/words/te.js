@@ -200,4 +200,12 @@ export default {
   "Sent. That's one thing off your list.": "పంపేశారు. లిస్ట్‌లో ఒక పని తగ్గింది.",
   "A message he writes:": "అతను రాసే మెసేజ్:",
   "the task, and what you said about it, go to Sarvam AI. We don't keep the message, and we never send it. You send it from your own WhatsApp or email.": "పని, దాని గురించి మీరు చెప్పింది Sarvam AIకి వెళ్తాయి. మేము మెసేజ్ ఉంచుకోము, ఎప్పుడూ పంపము. మీ WhatsApp లేదా ఈమెయిల్ నుంచి మీరే పంపుతారు.",
+  "For example": "ఉదాహరణకు",
+  "You say": "నువ్వు చెప్పేది",
+  "I want to tell Asha I'm coming to her farewell on Friday. And I keep putting off the poem I want to read for her.": "శుక్రవారం ఆశ ఫేర్‌వెల్‌కి వస్తున్నానని తనకి చెప్పాలి. తన కోసం చదవాలనుకున్న కవిత రాయడం వాయిదా వేస్తూనే ఉన్నాను.",
+  "I write it, you send it": "నేను రాస్తాను, నువ్వు పంపు",
+  "Hi Asha, I wanted to let you know that I am coming to your farewell on Friday.": "హాయ్ ఆశ, శుక్రవారం నీ ఫేర్‌వెల్‌కి వస్తున్నానని చెప్దామనుకున్నాను.",
+  "I stay on the line while you do the rest": "మిగతాది నువ్వు చేయి, నేను లైన్‌లో ఉంటాను",
+  "The poem: open your notes app and type one line.": "కవిత: నోట్స్ యాప్ తెరిచి ఒక లైను రాయి.",
+  "Nothing to install. No account.": "ఏదీ ఇన్‌స్టాల్ చేయక్కర్లేదు. అకౌంట్ కూడా వద్దు.",
 };

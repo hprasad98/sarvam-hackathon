@@ -115,6 +115,9 @@ Jambavan owns the task you give him until it's done. He gets it ready, rings you
 you're stuck. If you stop before it's done, he asks when to call you back: in 10 minutes, in an hour, tomorrow or at a
 time you pick. Then he gets a first step ready from what's left, and rings. If you say it's done, he remembers the win.
 
+If the server doesn't answer a booking within 15 seconds, the page says so, takes it back and lets you try again. Finish a task and its
+waiting call is cancelled, even one still being booked. With no network at all he may still ring.
+
 Finish something you do regularly, like practising guitar, and he asks “Same time tomorrow?” if no call is booked.
 Tap “Yes, call me” to book one call for the same task, 24 hours after this call started.
 Nothing repeats on its own. He skips the question for one-off jobs or if Prism is unsure or late.
