@@ -40,6 +40,9 @@ async function voiceOf(line: string): Promise<Buffer> {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const LEFT = kannada ? "ದೊಡ್ಡ ಕೇಬಲ್ ಎಲ್ಲಾ ಜೋಡಿಸಿದೆ. ಇನ್ನು ಬುಕ್ಸ್ ಮಾತ್ರ ಉಳಿದಿದೆ." : "The big cables are sorted. Only the books are left.";
 const CABLE = /cable|ಕೇಬಲ್/i;
+const HOW_LONG = /how long|ಎಷ್ಟು ಹೊತ್ತಾ/;
+const MINUTE = /minute|ನಿಮಿಷ/i;
+const PHONING = /\bcall|\bphone|ಕಾಲ್|ಫೋನ್/i;
 const BOOK = /book|ಬುಕ್|ಪುಸ್ತಕ/i;
 const [again, ...voices] = await Promise.all([LEFT, ...script.map(([line]) => line)].map(voiceOf));
 
@@ -188,8 +191,11 @@ try {
     const got = heard?.type === "heard" ? heard.action : "nothing";
     const reply = got === "quiet" ? undefined : await waitFor("audio", from);
     const say = seen.slice(from).find(({ message }) => message.type === "say")?.message;
-    if (got !== want) failures++;
-    console.log(`${got === want ? "ok  " : "MISS"} said "${line}" | heard "${heard?.type === "heard" ? heard.text : ""}" | ${got}${reply ? ` | "${say?.type === "say" ? say.text : ""}" ${Math.round(reply.at - stopped)} ms after speech` : ""}`);
+    // Asked how long it has been, he once asked what time to call, and this still passed.
+    const toldTime = !HOW_LONG.test(line) || (say?.type === "say" && MINUTE.test(say.text) && !PHONING.test(say.text));
+    const good = got === want && toldTime;
+    if (!good) failures++;
+    console.log(`${good ? "ok  " : "MISS"} said "${line}" | heard "${heard?.type === "heard" ? heard.text : ""}" | ${got}${reply ? ` | "${say?.type === "say" ? say.text : ""}" ${Math.round(reply.at - stopped)} ms after speech` : ""}`);
     if (reply) {
       await sleep(300);
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "played" }));

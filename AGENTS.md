@@ -18,6 +18,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run test:notice`, `npm run test:notice:kannada` | What he notices in mutters, uses credits |
 | `npm run test:stopping`, `npm run test:stopping:kannada` | Whether a call ends done or only stopped, uses credits |
 | `npm run test:done` | Whether "I'm done" ends the call and "the plates are done" doesn't, in English, Kannada and Hindi, uses credits. Run it after changing `src/habits.ts` |
+| `npm run test:howlong` | Whether he says how long it has been when asked, in all 11 languages, and keeps it to himself when not asked, in 5 of them, uses credits. Add a language code for just one. Run it after changing `brief` or `instructions` in `src/language.ts` |
 | `npm run test:prepare`, `npm run test:prepare:kannada` | What gets prepared, uses credits. Read the output, passing is not enough |
 | `npm run test:plan`, `npm run test:plan:kannada` | What a voice note turns into, uses credits. Read the output too |
 | `npm run test:grumble` | Whether he asks before giving advice when someone only grumbles, in English and Kannada, uses credits |

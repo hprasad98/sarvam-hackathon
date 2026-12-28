@@ -20,6 +20,7 @@
     "test:jambavan": "node --env-file=.env quiet-test/jambavan.ts real",
     "test:jambavan:kannada": "node --env-file=.env quiet-test/jambavan.ts realKannada",
     "test:strangers": "node --env-file=.env quiet-test/strangers.ts",
+    "test:howlong": "node --env-file=.env quiet-test/howlong.ts",
     "test:done": "node --env-file=.env quiet-test/done.ts",
     "test:stopping": "node --env-file=.env quiet-test/stopping.ts en",
     "test:stopping:kannada": "node --env-file=.env quiet-test/stopping.ts kn",

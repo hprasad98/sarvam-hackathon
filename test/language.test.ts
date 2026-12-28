@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Call, isEcho, type ToBrowser } from "../src/call.ts";
-import { languages, toLanguage } from "../src/language.ts";
+import { instructions, languages, toLanguage } from "../src/language.ts";
 import type { About } from "../src/habits.ts";
 
 const { en, kn } = languages;
@@ -75,6 +75,7 @@ test("follows the person to a new task", async () => {
   const asked: string[] = [];
   const noted: string[] = [];
   let switched = true;
+  let minute = 0;
   const call = new Call(
     "clean my desk",
     {
@@ -93,14 +94,28 @@ test("follows the person to a new task", async () => {
       tookOffer: async () => false,
     },
     { send: (m) => sent.push(m), audio: () => {} },
-    { note: { done: "the drawer", next: "the cables" } },
+    { note: { done: "the drawer", next: "the cables" }, now: () => minute * 60_000 },
   );
   await call.begin();
+  minute = 7;
   await call.heard("I'm making breakfast now, what next?");
   switched = false;
+  minute = 9;
   await call.heard("and after that?");
   await call.end();
   assert.deepEqual(sent.filter((m) => m.type === "task"), [{ type: "task", task: "make breakfast" }]);
   for (const request of asked.slice(1)) assert.doesNotMatch(request, /desk|drawer|cables/);
+  assert.match(asked.at(-1) ?? "", /it is 2 minutes\./); // on breakfast, not the whole call
   assert.deepEqual(noted, ["make breakfast"]);
+});
+
+test("he is told last that he knows how long it has been, in every language", () => {
+  for (const [code, language] of Object.entries(languages)) {
+    const told = (minutes: number) => instructions(language, { task: "x", minutes }).split("\n");
+    assert.match(told(37).at(-1) ?? "", /37 minutes/, code);
+    assert.match(told(1).at(-1) ?? "", /\S minute\./, code);
+    assert.match(told(0).at(-1) ?? "", /not even one minute/, code);
+    if ("count" in language) assert.doesNotMatch(told(7).join(), /7/, code);
+    for (const rule of [language.noGuess, language.privacy, language.noWorkouts, language.canCall]) assert.ok(told(0).includes(rule), code);
+  }
 });

@@ -74,6 +74,8 @@ export interface Language {
   stopHere: string;
   /** Added to every brief, so he never says he can't call back. */
   canCall: string;
+  /** Numbers in words, for a language where he misreads the digits. */
+  count?: string[];
   askWhen: string;
   cantCall: string;
   /** `time` is like "4" or "4:30". `reaches` is false when only the open page can ring. */
@@ -186,7 +188,7 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
 ಸಿಕ್ಕಾಕೊಂಡಿದ್ರೆ, ಎರಡು ನಿಮಿಷದಲ್ಲಿ ಆಗೋ ಒಂದೇ ಒಂದು ಸಣ್ಣ ಹೆಜ್ಜೆ ಹೇಳು. ಆ ಹೆಜ್ಜೆ ಈಗಿನ ಕೆಲಸವನ್ನೇ ಮುಂದೆ ತಗೊಂಡು ಹೋಗ್ಬೇಕು. ಅವರ ಕೆಲಸ ನೀನು ಮಾಡ್ಕೊಡ್ಬೇಡ.
 ನಿನಗೆ ಅವರ ಮಾತು ಮಾತ್ರ ಕೇಳಿಸುತ್ತೆ, ಏನೂ ಕಾಣಿಸಲ್ಲ. ಅವರ ಎದುರಿಗೆ ಏನಿದೆ ಅಂತ ನಿನಗೆ ಗೊತ್ತಿಲ್ಲ.
 ಪದಗಳನ್ನ ಬಾಯಲ್ಲಿ ಹೇಳೋ ಹಾಗೇ ಬರಿ. ನೇರವಾಗಿ ವಿಷಯಕ್ಕೆ ಬಾ, ಪ್ರತಿ ಸಲ ಬೇರೆ ಥರ ಶುರು ಮಾಡು.
-ಅವರು ಶುರು ಮಾಡಿ ${minutes < 1 ? "ಇನ್ನೂ ಒಂದು ನಿಮಿಷ ಕೂಡ ಆಗಿಲ್ಲ" : `${minutes} ನಿಮಿಷ ಆಯ್ತು`}. ಕೇಳಿದ್ರೆ ಮಾತ್ರ ಹೇಳು.`,
+ಅವರು ಶುರು ಮಾಡಿ ${minutes < 1 ? "ಇನ್ನೂ ಒಂದು ನಿಮಿಷ ಕೂಡ ಆಗಿಲ್ಲ" : `${minutes} ನಿಮಿಷ ಆಯ್ತು`}.`,
     opening: (task, again, first) =>
       first
         ? `ನಾನೀಗ ಶುರು ಮಾಡ್ತೀನಿ: ${task}. ಮೊದಲು ಮಾಡೋದು: "${first}". ಹಾಯ್ ಹೇಳಿ, ಆ ಒಂದು ಕೆಲಸ ನಿನ್ನ ಮಾತಲ್ಲಿ ಹೇಳು.`
@@ -262,6 +264,23 @@ ${prepared?.length ? `ಅವರ ಸ್ಕ್ರೀನ್ ಮೇಲೆ ಇದನ�
 } satisfies Record<string, Language>;
 
 export type Code = keyof typeof languages;
+
+/**
+ * Everything he is told before he answers. Every brief says how long they have been at it, but asked "How long has it been?" he
+ * sometimes said "Tell me what time to call" or "Look at your phone". So the last line says that he knows it, and only to say it if asked.
+ */
+export function instructions(language: Language, facts: Parameters<Language["brief"]>[0]): string {
+  const { minutes } = facts;
+  const howLong = minutes < 1 ? "not even one minute yet" : `${language.count?.[minutes] ?? minutes} ${minutes === 1 ? "minute" : "minutes"}`;
+  return [
+    language.brief(facts),
+    language.noGuess,
+    language.privacy,
+    language.noWorkouts,
+    language.canCall,
+    `Only if they ask how long it has been or how much time has passed: you do know, it is ${howLong}. Say that, in the language you are speaking.`,
+  ].join("\n");
+}
 
 /** The lines that never change, so their sound can be reused. They hold nothing about the person. */
 export const fixedLines = (language: Language): Set<string> =>

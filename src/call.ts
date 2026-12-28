@@ -2,7 +2,7 @@
 import { onlyGrumbles, withCutoff, type Action, type Decision, type Moment } from "./decide.ts";
 import { shift, type About, type Feedback, type Habits, type Heard } from "./habits.ts";
 import type { Booked, When } from "./later.ts";
-import { languages, type Language } from "./language.ts";
+import { instructions, languages, type Language } from "./language.ts";
 import type { Note } from "./memory.ts";
 import type { Prepared } from "./prepare.ts";
 import type { Line } from "./sarvam.ts";
@@ -93,6 +93,8 @@ export class Call {
   #paused = false;
   #timer: NodeJS.Timeout | undefined;
   #started: number;
+  /** When they moved to the task they are on now. */
+  #taskSince: number;
   #task: string;
   #services: Services;
   #browser: Browser;
@@ -148,7 +150,7 @@ export class Call {
     this.#note = note;
     this.#prepared = prepared;
     this.#wins = [...wins];
-    this.#started = now();
+    this.#started = this.#taskSince = now();
   }
 
   get minutes(): number {
@@ -317,6 +319,7 @@ export class Call {
     const task = await this.#services.nameTask(text).catch(() => "");
     if (!task || this.#ending) return;
     this.#task = task;
+    this.#taskSince = this.#now();
     this.#note = undefined;
     this.#prepared = undefined;
     this.#lines = [];
@@ -489,7 +492,7 @@ export class Call {
 
   async #answer(win?: string, stepDone = false): Promise<void> {
     const turn = ++this.#turn;
-    const system = (this.#language.brief({ task: this.#task, minutes: this.minutes, note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines }) + `\n${this.#language.noGuess}\n${this.#language.privacy}\n${this.#language.noWorkouts}\n${this.#language.canCall}`).replace(BLANK, "…");
+    const system = instructions(this.#language, { task: this.#task, minutes: Math.floor((this.#now() - this.#taskSince) / 60_000), note: this.#note, helps: this.#habits.helps, prepared: this.#prepared?.lines }).replace(BLANK, "…");
     const lines: Line[] = [{ role: "user", content: this.#opening.replace(BLANK, "…") || `I'm doing this: ${this.#task}.` }, ...this.#lines.slice(-12)];
     const last = lines.pop();
     if (last) lines.push({ ...last, content: last.content + (win ? this.#language.remind(win) : stepDone ? this.#language.stepDone : "") });

@@ -2,7 +2,7 @@
 // What people trying the app for the first time tripped on, with new made-up cases beside each. Expected answers were written before the first run.
 import { Meter } from "../src/cost.ts";
 import { whatAbout } from "../src/habits.ts";
-import { toLanguage } from "../src/language.ts";
+import { instructions, toLanguage } from "../src/language.ts";
 import { namesWork, saidDone, writeNote } from "../src/memory.ts";
 import { split, writeMessage } from "../src/message.ts";
 import { rules, toTasks } from "../src/plan.ts";
@@ -16,10 +16,10 @@ const account = { key, meter };
 const yes = async (about: string, instructions: string): Promise<boolean> =>
   (await patient(() => ask<{ it: { noul: number } }>(about, { it: { type: "noul", instructions } }, account))).it.noul >= 0.5;
 
-/** The reply he would give, built the way src/call.ts builds it. */
+/** The reply he would give, with the same instructions as a real call. */
 async function reply(code: string, task: string, before: string, heard: string, step = false): Promise<string> {
   const language = toLanguage(code);
-  const system = `${language.brief({ task, minutes: 2, note: undefined, helps: undefined, prepared: undefined })}\n${language.noGuess}\n${language.privacy}\n${language.noWorkouts}\n${language.canCall}`;
+  const system = instructions(language, { task, minutes: 2 });
   const lines: Line[] = [
     { role: "user", content: language.opening(task, false) },
     { role: "assistant", content: before },
