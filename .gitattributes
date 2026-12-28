@@ -1,0 +1,2 @@
+# Hooks need plain line endings, on Windows too.
+.githooks/* text eol=lf

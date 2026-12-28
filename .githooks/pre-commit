@@ -1,0 +1,20 @@
+#!/bin/sh
+# npm install turns this on.
+# Stops a commit that adds a private file or a key, or that breaks the free checks. The checks read the files as they are on
+# disk, so GitHub runs them again on what was really committed.
+added=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR)
+private=$(printf '%s\n' "$added" | grep -E '(^|/)\.env(\.[^/]*)?$|(^|/)\.data/|\.(pem|key)$' | grep -vE '(^|/)\.env\.example$')
+if [ -n "$private" ]; then
+  echo "Private files can't be committed: $private"
+  exit 1
+fi
+# Names the file only, so a key never shows up on the screen.
+key="(^|[^A-Za-z0-9_])(sk_[A-Za-z0-9_]{16,}|gh[pousr]_[A-Za-z0-9]{30,})|PRIVATE KEY-{5}|SARVAM_API_KEY[\"']?[[:space:]]*[:=][[:space:]]*[\"']?[A-Za-z0-9_-]{20,}"
+keys=$(printf '%s\n' "$added" | while IFS= read -r file; do
+  if git diff --cached --no-ext-diff --no-color -U0 -- ":(top,literal)$file" | grep '^+' | sed 's/^+//' | grep -qE -e "$key"; then printf '%s\n' "$file"; fi
+done)
+if [ -n "$keys" ]; then
+  echo "This looks like a key. Take it out first: $keys"
+  exit 1
+fi
+npm run --silent check && npm test --silent

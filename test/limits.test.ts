@@ -78,6 +78,12 @@ test("the server tells visitors the limits, and turns them away without calling 
     const shown = async (init?: RequestInit): Promise<unknown> => (await fetch(`http://localhost:${PORT}/limits`, init)).json();
     assert.deepEqual(await shown({ headers }), { callMinutes: 10, callsPerPerson: 3 });
     assert.deepEqual(await shown(), {});
+    for (const path of ["/", "/limits", "/nothing-here"]) {
+      const { headers: sent } = await fetch(`http://localhost:${PORT}${path}`);
+      assert.equal(sent.get("x-content-type-options"), "nosniff");
+      assert.match(sent.get("content-security-policy") ?? "", /frame-ancestors 'none'/);
+      assert.match(sent.get("permissions-policy") ?? "", /microphone=\(self\)/);
+    }
     const socket = new WebSocket(`ws://localhost:${PORT}/call`, { origin: `http://localhost:${PORT}`, headers });
     const answer = new Promise<string>((resolve, reject) => socket.once("message", (data) => resolve(data.toString())).once("error", reject));
     socket.once("open", () => socket.send(JSON.stringify({ type: "start", task: "clean my desk" })));

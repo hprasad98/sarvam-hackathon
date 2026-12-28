@@ -70,6 +70,7 @@ export class RingTest {
     clearInterval(this.#running.get(person));
     let ring = 0;
     const timer = setInterval(() => {
+      if (ring === TEST_RINGS) return; // Node 22's test clock runs a stopped timer again
       ring += 1;
       if (ring === TEST_RINGS) this.#stop(person, timer);
       this.#send(address, JSON.stringify({ ring, of: TEST_RINGS, sentAt: Date.now() })).catch((error: unknown) => {

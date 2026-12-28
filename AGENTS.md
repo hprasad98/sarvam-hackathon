@@ -11,6 +11,7 @@ A voice companion that stays on a call while someone works, and mostly keeps qui
 | `npm run dev` | The same, and restarts or refreshes by itself when you change a file |
 | `npm run check` | Check types |
 | `npm test` | Check the call rules, free |
+| `npm install` | Install the packages and turn on the check before each commit |
 | `npm run test:quiet`, `npm run test:replies` | Test decisions against Sarvam, uses credits |
 | `npm run test:kannada` | The same decisions in Kannada, uses credits |
 | `npm run test:live:kannada` | The four calls in Kannada, uses credits |
@@ -62,12 +63,14 @@ After changing `brief`, `opening` or `remind` in `src/language.ts`, also run `te
   opens WhatsApp or email. Nothing is sent or saved.
 - `src/ring.ts`, `public/push.js`, `public/sw.js`: rings a phone. `/ring` is the ringing test page. `.data/` holds the ring keys and
   bookings: never read, print or commit them.
+- `.github/`: the free checks on every push to `main` and every pull request, and weekly package updates. `.githooks/pre-commit`: the check before a commit. `SECURITY.md`: how
+  to report a problem.
 - `Dockerfile`, `.dockerignore`: how it is packed. Only listed files go in, so a new folder the app needs must be added to both.
 - `railway.json`: how it runs online. Keep one replica, because limits are counted in memory.
 - `src/sarvam.ts`: every request to Sarvam.
 - `src/dev.ts`: refreshes the page during `npm run dev`. Off everywhere else.
 - `src/server.ts`: serves the page and connects each browser to one call.
-- `public/`: the page, the microphone code, saved notes and habits. Plain JavaScript, no build step.
+- `public/`: the page and its code (`app.js`), the microphone (`mic.js`), the page's language (`words.js`), saved notes (`notes.js`) and habits. Plain JavaScript, no build step.
 - `quiet-test/moments.mjs`: made-up test moments. `quiet-test/prepare.ts`: made-up tasks to prepare.
 - `public/bear.png`: Jambavan on the ringing screen, in notifications and on the home screen. `public/icon.svg`: his face, for the tab and the start screen.
 - `docs/architecture.drawio`: diagrams of what runs where, when it speaks, memory and learning.

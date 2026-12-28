@@ -29,8 +29,8 @@ Use headphones and allow the microphone.
 3. **Take the call.** Press **Call me now**. Then say something to somebody else, like "Your tea is on the table." He should stay
    quiet. **Why I spoke or stayed quiet** shows his reason. Press **All done** to finish.
 
-He only prepares a draft or an outline for a later call. To see one, press **Something new**, type "write a report", choose **Another time**, pick a time a
-minute or two away, press the big button, and answer when he rings.
+He only prepares a draft or an outline for a later call. To see one, press **Something new**, type "write a report", choose
+**In 5 minutes**, press the big button, and answer when he rings.
 
 ## The problem
 
@@ -89,7 +89,7 @@ work best.
 4. Run `npm start` and open http://localhost:3000.
 5. Type a task, choose a language, press **Call me now** and allow the microphone.
 
-`npm test` checks the rules for free. While changing the code, use `npm run dev`. You can also
+`npm test` checks the rules for free. `npm install` also turns on a check that runs before each commit. While changing the code, use `npm run dev`. You can also
 [run it with Docker](docs/details.md#run-it-with-docker) or [put it online](docs/details.md#put-it-online-with-railway).
 
 ## Privacy
@@ -105,4 +105,4 @@ work best.
 - The tests use made-up examples and computer-made voices. Noisy rooms and real handwriting will be harder.
 - The live app has daily limits, because it runs on our own Sarvam credits.
 
-[How each part works, and how well](docs/details.md) · [Decisions and plan](docs/decisions.md)
+[How each part works, and how well](docs/details.md) · [Decisions and plan](docs/decisions.md) · [Security](SECURITY.md)

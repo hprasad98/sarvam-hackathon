@@ -1,4 +1,6 @@
 .env
+.env.*
+!.env.example
 signs/
 results.json
 node_modules/

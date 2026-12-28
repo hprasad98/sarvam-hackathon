@@ -10,6 +10,7 @@
     "start": "node --env-file-if-exists=.env src/server.ts",
     "dev": "node --watch --env-file-if-exists=.env src/server.ts --dev",
     "check": "tsc",
+    "prepare": "git config core.hooksPath .githooks || exit 0",
     "test": "node --test test/*.test.ts",
     "test:live": "node --env-file=.env test/live-call.ts",
     "test:live:kannada": "node --env-file=.env test/live-call.ts kn",

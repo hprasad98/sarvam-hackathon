@@ -132,7 +132,16 @@ async function message(path: string, request: IncomingMessage, language: Languag
   }
 }
 
+/** Sent with every answer: no guessing file types, no showing the app inside another site, no telling other sites where people came from. */
+const safety = new Map([
+  ["X-Content-Type-Options", "nosniff"],
+  ["Content-Security-Policy", "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"],
+  ["Referrer-Policy", "same-origin"],
+  ["Permissions-Policy", "camera=(self), microphone=(self), geolocation=()"],
+]);
+
 const server = createServer(async (request, response) => {
+  response.setHeaders(safety);
   const { pathname, searchParams } = new URL(request.url ?? "/", "http://localhost");
   if (pathname === "/limits") {
     const shown = caller(request, onRailway) === undefined ? {} : { callMinutes, callsPerPerson };
