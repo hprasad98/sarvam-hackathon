@@ -1,11 +1,11 @@
 // The call you asked for: booking it, the ringing screen, and putting it off.
-import { same } from "./notes.js";
+import { addWaiting, forTask, same } from "./notes.js";
 import { askToRing } from "./push.js";
 import { language as pageLanguage, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const KEY = "stay-on-the-line.booking";
-let page; // what app.js lends us: { start, show, problem, busy }
+let page; // what app.js lends us: { start, show, problem, busy, showNotes }
 const READY = { message: t("I've started a draft for you."), outline: t("I've started an outline for you."), hands: t("I've made a short plan for you.") };
 let booking; // { id, task, at, language, reaches, prepared, step }
 let tone;
@@ -144,8 +144,18 @@ function stopRinging() {
   if (!$("ringing").hidden) page.show("start");
 }
 
-const givenUp = () => {
+/** The rings are over, but the task isn't. It stays under "What I remember", and in the box if that is empty. */
+function letGo() {
+  if (!booking) return; // a second tap
+  const { task, prepared } = booking;
+  if (!forTask(task)) addWaiting([{ task, steps: prepared ? [...new Set([prepared.first, prepared.smaller])] : [] }]);
+  if (!$("task").value.trim()) $("task").value = task;
+  page.showNotes();
   keep(undefined);
+}
+
+const givenUp = () => {
+  letGo();
   stopRinging();
   page.problem(t("I'll stop ringing for today. That's okay. Press Call me now whenever you're ready."));
 };
@@ -172,7 +182,7 @@ async function tryLater(id) {
   const at = answer?.ok ? (await answer.json()).at : undefined;
   if (booking?.id !== id) return; // cancelled meanwhile
   if (at) keep({ ...booking, at });
-  else if (answer?.status === 404) keep(undefined);
+  else if (answer?.status === 404) letGo();
 }
 
 export function setUpBooking(lent) {

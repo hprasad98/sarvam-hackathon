@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { beforeEach, test } from "node:test";
 
-interface Saved { id: string; task: string; done: string; next: string; finished: boolean; steps?: string[] }
+interface Saved { id: string; task: string; done: string; next: string; finished: boolean; steps?: string[]; due?: string; his?: boolean }
 interface Notes {
   notes(): Saved[];
   remember(note: Omit<Saved, "id">): void;
   forTask(task: string): Saved | undefined;
   update(id: string, change: Partial<Saved>): void;
   forget(id: string): void;
-  addWaiting(tasks: { task: string; steps: string[] }[]): void;
+  addWaiting(tasks: { task: string; steps: string[]; due?: string; his?: boolean }[]): void;
   wins(task: string, picked?: Saved): string[];
 }
 
@@ -78,4 +78,40 @@ test("keeps tasks from a voice note waiting, first on top, without losing where 
 test("tells tasks apart by their vowel signs", () => {
   memory.remember({ ...note, task: "कल का काम" });
   assert.equal(memory.forTask("काल की काम"), undefined);
+});
+
+test("a message he can write stays marked, so it can be written later", () => {
+  memory.addWaiting([{ task: "tell the plumber", steps: ["say the tap leaks"], his: true }, { task: "wash the car", steps: [], his: false }]);
+  assert.equal(memory.forTask("tell the plumber")?.his, true);
+  assert.equal(memory.forTask("wash the car")?.his, undefined);
+});
+
+test("an unfinished task keeps its due date and its message after a call", () => {
+  memory.addWaiting([{ task: "post the claim", steps: ["find the receipt"], due: "Due: 29 December", his: true }]);
+  memory.remember({ task: "Post the claim", done: "found the receipt", next: "the envelope", finished: false });
+  const saved = memory.forTask("post the claim");
+  assert.deepEqual([saved?.due, saved?.his, saved?.steps, saved?.next], ["Due: 29 December", true, ["find the receipt"], "the envelope"]);
+  memory.addWaiting([{ task: "post the claim", steps: [] }]);
+  assert.equal(memory.forTask("post the claim")?.due, undefined, "the newest list they approved had no date");
+});
+
+test("a finished task passes nothing on to the next time", () => {
+  memory.addWaiting([{ task: "pay the bill", steps: [], due: "Due: 29 December", his: true }]);
+  memory.remember({ task: "pay the bill", done: "", next: "", finished: true });
+  assert.equal(memory.notes()[0]?.due, undefined);
+  memory.remember({ task: "pay the bill", done: "", next: "the card", finished: false });
+  assert.deepEqual([memory.notes()[0]?.due, memory.notes()[0]?.his], [undefined, undefined]);
+});
+
+test("a full list drops finished tasks first, oldest first", () => {
+  memory.remember({ task: "open 0", done: "", next: "x", finished: false });
+  memory.remember({ task: "finished 1", done: "", next: "", finished: true });
+  memory.remember({ task: "finished 2", done: "", next: "", finished: true });
+  for (let n = 1; n <= 18; n++) memory.remember({ task: `open ${n}`, done: "", next: "x", finished: false });
+  const tasks = memory.notes().map((one) => one.task);
+  assert.equal(tasks.length, 20);
+  assert.ok(tasks.includes("open 0") && tasks.includes("finished 2") && !tasks.includes("finished 1"));
+  for (let n = 19; n <= 21; n++) memory.remember({ task: `open ${n}`, done: "", next: "x", finished: false });
+  assert.equal(memory.notes().length, 20);
+  assert.equal(memory.notes()[0]?.task, "open 21", "with nothing finished left, the oldest goes");
 });

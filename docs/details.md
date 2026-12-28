@@ -7,7 +7,8 @@ The short version is in the [README](../README.md). Unless it says otherwise, th
 Tap the mic beside the task box and say what is on your mind, for up to a minute. Your words show as you speak. Sarvam Dictate turns it into a short
 list: up to 6 tasks, each with a small first step, or one task split into a few steps. You can untick, edit or remove
 anything. Nothing is saved or started until you press **Looks good**, and then you pick which one he calls about first.
-The others wait under **What I remember**.
+The others wait under **What I remember**. A message you left to him keeps a **Write a message for me** button there until it's done.
+He writes a new draft each time, because the message itself is never saved.
 
 The recording goes to Sarvam AI. This app does not save or log the recording, the words or the list, and the approved list
 stays in your browser.
@@ -124,7 +125,7 @@ On 16 made-up endings, 10 in English and 6 in Kannada, he told "done" from "stop
 
 Type a task, press **Call me later**, pick a time and press **Set**. At that time it sends a notification, and the page shows a
 ringing screen. You can answer, or ask for 10 more minutes. Each time you put it off, the first step gets easier.
-After 3 rings it stops for the day.
+After 3 rings it stops for the day, and the task stays under **What I remember**.
 
 While you wait, he gets the task ready:
 

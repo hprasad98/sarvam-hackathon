@@ -25,7 +25,7 @@ Use headphones and allow the microphone.
 1. **Give him two jobs.** Tap the microphone, say "I have to tell the owner the kitchen tap is leaking, and I have to wash the
    dishes", then tap stop. He takes the message and leaves you the dishes. Press **Looks good**.
 2. **Check his message.** Choose another language under **Send it in**. He translates it, and shows you what it says. Press
-   **Not now** to move on without sending it.
+   **Not now** to move on without sending it. The task waits under **What I remember**, where he can write it again.
 3. **Take the call.** Press **Call me now**. Then say something to somebody else, like "Your tea is on the table." He should stay
    quiet. **Why I spoke or stayed quiet** shows his reason. Press **All done** to finish.
 

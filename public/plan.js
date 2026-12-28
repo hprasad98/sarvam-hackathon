@@ -266,6 +266,17 @@ async function write([note, ...rest], all, yours) {
   });
 }
 
+/** Back to a message they left for later. A list still being made or checked comes first, and so does this message if it's open. */
+export function writeAgain(note) {
+  if (page.busy()) return;
+  if (!$("counting").hidden) return $("counting").scrollIntoView({ block: "center" });
+  if (!$("approve").hidden) return $("looks-good").focus();
+  if (!$("message").hidden && $("message-title").textContent === note.task) return $("message-title").focus();
+  restart();
+  words = "";
+  void write([note], [], []);
+}
+
 function choose(added) {
   words = "";
   if (!added.length) {

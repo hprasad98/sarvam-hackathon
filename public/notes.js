@@ -15,28 +15,35 @@ export function notes() {
   }
 }
 
+/** A full list drops finished tasks first, oldest first. */
 function save(list) {
+  const kept = [...list];
+  while (kept.length > MAX_NOTES) {
+    const last = kept.findLastIndex((note) => note.finished);
+    kept.splice(last < 0 ? -1 : last, 1);
+  }
   try {
-    localStorage.setItem(KEY, JSON.stringify(list.slice(0, MAX_NOTES)));
+    localStorage.setItem(KEY, JSON.stringify(kept));
   } catch {
     // Storage is full or turned off. The call still works, it just won't be remembered.
   }
 }
 
-/** Keeps the newest note for each task, at the top. */
+/** Keeps the newest note for each task, at the top. An unfinished one keeps its due date, steps and message. */
 export function remember(note) {
+  const { due, his, steps } = (!note.finished && forTask(note.task)) || {};
   const others = notes().filter((old) => same(old.task) !== same(note.task));
-  save([{ id: `${Date.now()}`, ...note }, ...others]);
+  save([{ id: `${Date.now()}`, ...note, ...(steps && { steps }), ...(due && { due }), ...(his && { his }) }, ...others]);
 }
 
-/** Tasks from a voice note or a photo, waiting to be started. The first one goes on top. */
+/** Tasks from a voice note or a photo, waiting to be started. The first one goes on top. `his` means he can write the message. */
 export function addWaiting(tasks) {
   const saved = notes();
   const added = [];
-  for (const { task, steps, due } of tasks) {
+  for (const { task, steps, due, his } of tasks) {
     if (added.some((note) => same(note.task) === same(task))) continue;
     const old = saved.find((note) => !note.finished && same(note.task) === same(task));
-    added.push({ id: `${Date.now()}-${added.length}`, task, done: old?.done ?? "", next: old?.next ?? "", finished: false, steps, ...(due && { due }) });
+    added.push({ id: `${Date.now()}-${added.length}`, task, done: old?.done ?? "", next: old?.next ?? "", finished: false, steps, ...(due && { due }), ...(his && { his }) });
   }
   save([...added, ...saved.filter((old) => !added.some((note) => same(note.task) === same(old.task)))]);
   return added;

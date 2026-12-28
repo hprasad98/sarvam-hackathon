@@ -1,7 +1,7 @@
 import { bear, clearBridge, drawBridge, land, lay, listen, praise, quiet, stepFor, unname } from "./bridge.js";
 import { dropCallFor, bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
 import { setUpPaper } from "./paper.js";
-import { cancelRecording, setUpPlan } from "./plan.js";
+import { cancelRecording, setUpPlan, writeAgain } from "./plan.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
 import { LANGUAGES, choose, language, t, translatePage } from "./words.js";
 import { forTask, forget, forgetAll, notes, remember, update, wins } from "./notes.js";
@@ -211,7 +211,9 @@ function showNotes() {
       });
       const buttons = document.createElement("div");
       buttons.className = "buttons";
-      if (!note.finished) buttons.append(button(isWaiting(note) ? t("Call me now") : t("Pick up here"), () => start(note.task, note), ""));
+      const his = !note.finished && note.his; // a message may be all it takes, so that comes first
+      if (his) buttons.append(button(t("Write a message for me"), () => writeAgain(note), "write"));
+      if (!note.finished) buttons.append(button(isWaiting(note) ? t("Call me now") : t("Pick up here"), () => start(note.task, note), his ? "plain" : ""));
       buttons.append(
         icon(button("", () => editNote(row, note), "quiet"), "edit", t("Edit")),
         icon(button("", () => {
@@ -516,7 +518,7 @@ $("language").addEventListener("change", (event) => {
   sessionStorage.setItem("task", $("task").value);
   choose(event.target.value);
 });
-setUpBooking({ start, show, problem, busy: () => Boolean(call) });
+setUpBooking({ start, show, problem, showNotes, busy: () => Boolean(call) });
 /** They sent a message he wrote. That finishes the task, so it gets its stone. */
 function sent(note) {
   update(note.id, { finished: true });
