@@ -174,6 +174,8 @@ getting you unstuck.
    deep focus, repetitive, against the clock) are an idea, not decided.
 4. Put it online with spending limits and test on a phone (28 December).
 5. Fix, record the demo and submit (29 December).
+- The start screen asks what, then when, and one big button says what it will do. **Now** is already chosen, so calling right away
+  stays one tap. The old **Call me later** opened an empty time box and a tick, which the first tester found confusing.
 
 ## Open questions
 

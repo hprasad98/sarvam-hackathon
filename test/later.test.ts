@@ -96,3 +96,18 @@ test("rings at the next time the clock shows", async () => {
   assert.equal(at({ clock: "4:00", tomorrow: true, either: true }), "16:00 tomorrow");
   assert.equal(at({ clock: "9:00", tomorrow: true, either: true }), "09:00 tomorrow");
 });
+
+test("tomorrow is the same time tomorrow, even on the night the clocks change", async () => {
+  // @ts-expect-error The page's code is plain JavaScript.
+  const { after } = (await import("../public/booking.js")) as { after(minutes: number, now?: number): number };
+  const was = process.env.TZ;
+  process.env.TZ = "America/New_York";
+  try {
+    const now = new Date(2026, 10, 1, 0, 30).getTime(); // that day has 25 hours
+    assert.deepEqual([new Date(after(1440, now)).getDate(), new Date(after(1440, now)).getHours()], [2, 0]);
+    assert.equal(after(10, now), now + 600_000);
+  } finally {
+    if (was === undefined) delete process.env.TZ;
+    else process.env.TZ = was;
+  }
+});

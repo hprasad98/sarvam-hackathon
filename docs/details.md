@@ -123,7 +123,7 @@ On 16 made-up endings, 10 in English and 6 in Kannada, he told "done" from "stop
 
 ## Asking him to ring you
 
-Type a task, press **Call me later**, pick a time and press **Set**. At that time it sends a notification, and the page shows a
+Type a task, choose when (now, 10 minutes, an hour, tomorrow or another time), and press the big button, which says what it will do. At that time it sends a notification, and the page shows a
 ringing screen. You can answer, or ask for 10 more minutes. Each time you put it off, the first step gets easier.
 After 3 rings it stops for the day, and the task stays under **What I remember**.
 

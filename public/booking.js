@@ -9,6 +9,41 @@ let page; // what app.js lends us: { start, show, problem, busy, showNotes }
 const READY = { message: t("I've started a draft for you."), outline: t("I've started an outline for you."), hands: t("I've made a short plan for you.") };
 let booking; // { id, task, at, language, reaches, prepared, step }
 let tone;
+let sending = false; // one booking goes out at a time, or the last answer would hide the others
+let bookedAt = -Infinity;
+export const justBooked = () => performance.now() - bookedAt < 1000;
+
+const shown = (at) => at.toLocaleTimeString(pageLanguage === "od" ? "or" : pageLanguage === "en" ? [] : pageLanguage, { hour: "numeric", minute: "2-digit" });
+const choice = () => $("book").querySelector(":checked").value;
+const LABELS = { 0: t("Call me now"), 10: t("Call me in 10 minutes"), 60: t("Call me in an hour"), 1440: t("Call me tomorrow") };
+
+/** The big button always says what it will do. */
+function showChoice() {
+  const other = choice() === "other";
+  $("when").hidden = !other;
+  $("go").querySelector("span").textContent = other ? t("Call me at {time}", { time: $("when").value ? shown(new Date(next($("when").value))) : "…" }) : LABELS[choice()];
+  $("go").querySelector("use").setAttribute("href", choice() === "0" ? "#i-phone" : "#i-clock");
+}
+
+/** Each task starts from "Now", so a time chosen for the last one isn't used by mistake. */
+export function chooseNow() {
+  $("now").checked = true;
+  showChoice();
+}
+
+/** When the big button should call: 0 for now, or nothing while the time box is empty. */
+export function chosenTime() {
+  if (choice() !== "other") return Number(choice()) && after(Number(choice()));
+  return $("when").reportValidity() ? next($("when").value) : undefined;
+}
+
+/** A day is the same time tomorrow, even when the clocks change. */
+export function after(minutes, now = Date.now()) {
+  if (minutes !== 1440) return now + minutes * 60_000;
+  const at = new Date(now);
+  at.setDate(at.getDate() + 1);
+  return at.getTime();
+}
 
 function keep(next) {
   booking = next;
@@ -19,12 +54,13 @@ function keep(next) {
     // It still works until the page is closed.
   }
   $("book").hidden = Boolean(next);
+  chooseNow();
   $("booked").hidden = !next;
   if (!next) return;
   $("callback").hidden = true;
   $("again-tomorrow").hidden = true;
   const at = new Date(next.at);
-  const time = at.toLocaleTimeString(pageLanguage === "od" ? "or" : pageLanguage === "en" ? [] : pageLanguage, { hour: "numeric", minute: "2-digit" });
+  const time = shown(at);
   const today = at.getDate() === new Date().getDate();
   $("booked-text").textContent = `${today ? t("I'll call you at {time}", { time }) : t("I'll call you tomorrow at {time}", { time })}: ${next.task}`;
   $("booked-ready").textContent = READY[next.prepared?.kind] ?? "";
@@ -84,7 +120,9 @@ async function waitUntilReady(id) {
 
 /** `left` is what the person still has to do, when this is a call-back. */
 export async function bookCall({ task, at, language, left, ask = true }) {
-  const buttons = [$("later"), $("yes-tomorrow"), ...$("callback").querySelectorAll("button")];
+  const buttons = [$("yes-tomorrow"), ...$("callback").querySelectorAll("button")];
+  if (sending) return;
+  sending = true;
   page.problem("");
   for (const button of buttons) button.disabled = true;
   try {
@@ -93,11 +131,13 @@ export async function bookCall({ task, at, language, left, ask = true }) {
     if (answer.status === 429) return page.problem(t("That's as many rings as I can keep for now. Cancel one, or try again later."));
     if (!answer.ok) throw new Error();
     keep({ id: (await answer.json()).id, task, at, language, reaches: Boolean(address) });
+    bookedAt = performance.now();
     void waitUntilReady(booking.id);
     return true;
   } catch {
     page.problem(t("I couldn't set that up. Please try again."));
   } finally {
+    sending = false;
     for (const button of buttons) button.disabled = false;
   }
 }
@@ -194,6 +234,15 @@ export function setUpBooking(lent) {
     // Nothing saved, or storage is off.
   }
   keep(saved ?? undefined);
+  $("book").addEventListener("change", (event) => {
+    if (event.target.value === "other" && !$("when").value) {
+      // An empty box says "--:--", so it starts about an hour from now, on the next five minutes.
+      const soon = new Date(Math.ceil((Date.now() + 60 * 60_000) / 300_000) * 300_000);
+      $("when").value = `${String(soon.getHours()).padStart(2, "0")}:${String(soon.getMinutes()).padStart(2, "0")}`;
+    }
+    showChoice();
+  });
+  $("when").addEventListener("input", showChoice);
   $("answer").addEventListener("click", async () => {
     hush();
     const { id, task, language, prepared, step } = booking;

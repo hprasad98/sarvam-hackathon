@@ -130,9 +130,13 @@ button[aria-pressed=true] { background: var(--black); color: #fff; }
 #learned select { font-size: 17px; padding: 10px; }
 #learned label { margin: 12px 0 4px; }
 #learned button { margin-top: 16px; }
-#book .buttons { margin-top: 12px; }
-#book .buttons, #ringing .buttons { flex-wrap: nowrap; }
-#book input { flex: 1; min-width: 0; }
+#ringing .buttons { flex-wrap: nowrap; }
+#book { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+#book label { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; min-height: 48px; margin: 0; padding: 8px 12px; border: 3px solid var(--black); border-radius: 12px; font-size: 16px; text-align: center; cursor: pointer; }
+#book label:has(:checked) { background: var(--black); color: #fff; }
+#book label:has(:focus-visible) { outline: 3px solid var(--black); outline-offset: 3px; }
+#book [type=radio] { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+#when { flex: 1 1 100%; min-width: 0; }
 #booked { padding: 16px; border: 3px solid var(--black); border-radius: 12px; overflow-wrap: anywhere; }
 #booked p { margin: 0; }
 #booked-ready, #booked-how { display: block; }
@@ -299,11 +303,15 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
       </div>
       <p id="live" lang=""></p>
       <p id="said" role="status"></p>
-      <button id="go"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg>Call me now</button>
-      <details id="book">
-        <summary class="button"><svg class="icon" aria-hidden="true"><use href="#i-clock"/></svg>Call me later</summary>
-        <div class="buttons"><input id="when" aria-label="Time to call" type="time" required form="none"><button id="later" type="button" aria-label="Set the call" title="Set the call"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></button></div>
-      </details>
+      <fieldset id="book" aria-label="Time to call">
+        <label><input type="radio" name="time" value="0" id="now" checked>Now</label>
+        <label><input type="radio" name="time" value="10">In 10 minutes</label>
+        <label><input type="radio" name="time" value="60">In an hour</label>
+        <label><input type="radio" name="time" value="1440">Tomorrow</label>
+        <label><input type="radio" name="time" value="other">Another time</label>
+        <input id="when" aria-label="Time to call" type="time" required hidden>
+      </fieldset>
+      <button id="go"><svg class="icon" aria-hidden="true"><use href="#i-phone"/></svg><span>Call me now</span></button>
       <div id="booked" role="status" hidden>
         <p><strong id="booked-text"></strong> <span id="booked-ready"></span> <span id="booked-how"></span></p>
         <button id="cancel" class="plain" type="button" aria-label="Cancel this call" title="Cancel this call"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>

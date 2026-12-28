@@ -5,7 +5,7 @@ import { language, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
 const SECONDS = 60;
-let page; // what app.js lends us: { start, showNotes, busy }
+let page; // what app.js lends us: { begin, showNotes, sent, busy }
 let turn = 0; // goes up to drop whatever is still on its way
 let again; // what "Say it again" does: another voice note, or another photo
 let words = ""; // what they said in the voice note, only until their messages are written
@@ -293,7 +293,7 @@ function choose(added) {
       button.addEventListener("click", () => {
         view("form");
         $("task").value = note.task;
-        void page.start(note.task);
+        page.begin(note.task);
       });
       return button;
     }),

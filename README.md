@@ -29,8 +29,8 @@ Use headphones and allow the microphone.
 3. **Take the call.** Press **Call me now**. Then say something to somebody else, like "Your tea is on the table." He should stay
    quiet. **Why I spoke or stayed quiet** shows his reason. Press **All done** to finish.
 
-He only prepares a draft or an outline for a later call. To see one, press **Something new**, type "write a report", press **Call me later**, pick a time a
-minute or two away, tap the tick, and answer when he rings.
+He only prepares a draft or an outline for a later call. To see one, press **Something new**, type "write a report", choose **Another time**, pick a time a
+minute or two away, press the big button, and answer when he rings.
 
 ## The problem
 

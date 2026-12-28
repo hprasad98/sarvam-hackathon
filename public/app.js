@@ -1,5 +1,5 @@
 import { bear, clearBridge, drawBridge, land, lay, listen, praise, quiet, stepFor, unname } from "./bridge.js";
-import { dropCallFor, bookByVoice, bookCall, next, setUpBooking } from "./booking.js";
+import { after, dropCallFor, bookByVoice, bookCall, chooseNow, chosenTime, justBooked, next, setUpBooking } from "./booking.js";
 import { setUpPaper } from "./paper.js";
 import { cancelRecording, setUpPlan, writeAgain } from "./plan.js";
 import { CHECK_IN_MINUTES, HELPS, habits, isFresh, learn, pattern, resetHabits, saveHabits } from "./habits.js";
@@ -46,8 +46,11 @@ const status = (word, detail = "") => {
   $("call").dataset.state = word.toLowerCase();
 };
 const show = (id) => {
-  if (id === "call") for (const part of ["saved", "see-notes", "lesson", "ask"]) $(part).hidden = true;
-  if (id === "start") $("book").after($("booked"));
+  if (id === "call") {
+    for (const part of ["saved", "see-notes", "lesson", "ask"]) $(part).hidden = true;
+    chooseNow();
+  }
+  if (id === "start") $("go").after($("booked"));
   if (id !== "start") cancelRecording();
   for (const view of ["start", "ringing", "call", "end"]) $(view).hidden = view !== id;
 };
@@ -464,11 +467,20 @@ function named() {
   }
   return task;
 }
+/** Calls now or books it, whichever time is chosen. */
+function begin(task) {
+  const at = task && chosenTime();
+  if (at === 0) return void start(task);
+  if (!at) return;
+  void bookCall({ task, at, language: $("language").value });
+}
 $("form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const task = named();
-  if (task) start(task);
+  // "Now" is chosen again once a call is booked, so a quick second tap does nothing or it would start a call too.
+  if (!justBooked()) begin(named());
 });
+// Holding Enter down counts once.
+$("form").addEventListener("keydown", (event) => event.key === "Enter" && event.repeat && event.preventDefault());
 $("pause").addEventListener("click", () => {
   call.paused = !call.paused;
   silence();
@@ -527,14 +539,10 @@ function sent(note) {
   showNotes();
   $("said").textContent = t("Sent. That's one thing off your list.");
 }
-setUpPlan({ start, showNotes, sent, busy: () => Boolean(call) || $("go").disabled });
+setUpPlan({ begin, showNotes, sent, busy: () => Boolean(call) || $("go").disabled });
 setUpPaper(() => Boolean(call) || $("go").disabled);
-$("later").addEventListener("click", () => {
-  const task = named();
-  if (task && $("when").reportValidity()) void bookCall({ task, at: next($("when").value), language: $("language").value });
-});
 const callBack = (at) => void bookCall({ ...unfinished, at, language: $("language").value });
-for (const choice of $("callback").querySelectorAll("[data-minutes]")) choice.addEventListener("click", () => callBack(Date.now() + choice.dataset.minutes * 60_000));
+for (const choice of $("callback").querySelectorAll("[data-minutes]")) choice.addEventListener("click", () => callBack(after(Number(choice.dataset.minutes))));
 $("back-set").addEventListener("click", () => ($("back-at").value ? callBack(next($("back-at").value)) : $("back-at").focus()));
 showNotes();
 showHabits();
