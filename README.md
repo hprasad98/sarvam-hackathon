@@ -4,7 +4,7 @@
 
 ![A letter becomes a list with due dates, Jambavan calls and gives one small step, and the finished task becomes a stone in your bridge](docs/screens.png)
 
-**[Try it live](https://stay-on-the-line-production.up.railway.app)** · **[Watch the demo](https://x.com/hprasad98/status/2137234428556628327)**
+**[Try it live](https://stay-on-the-line-production.up.railway.app)** · **[Watch the demo](https://x.com/hprasad98/status/2137853111175909523)**
 
 ## Works in 11 languages
 

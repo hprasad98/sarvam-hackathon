@@ -304,6 +304,10 @@ lines not used for tuning, in English and Kannada:
 
 Still wrong: a question written to somebody else, such as "can you send me a photo of the box?", can get an answer. It did before too.
 
+Also wrong: some questions to somebody in the room. While filming the demo on 29 December we tried ten made-up lines, such as
+"How much pepper, Ajji?". In English he stayed quiet for all six. In Kannada he would have answered two of the four, at 72% against
+the 70% cutoff. In a separate English call he said "I'm here" after "Tomatoes first, then the tamarind", which was meant for somebody else.
+
 ### Grumbling
 
 On 24 made-up lines he had not seen, 16 in English and 8 in Kannada, he was right on 23 and never gave advice nobody asked for.
