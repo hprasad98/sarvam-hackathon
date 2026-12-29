@@ -40,6 +40,10 @@ page takes 1 to 3 seconds and costs about ₹0.50. Each person gets 5 a day.
 After a voice note or a photo, the list has two halves. **My part** is what a written message can finish, such as telling the owner about
 a leaking tap. **Your part** is everything else, and he stays on the line for that. You can move a task to the other half.
 
+For a task you type, press **Write a message for me** under the box. It shows for anything you type, because checking whether a message
+fits would send your words to Sarvam before you pressed anything. So it also shows for "wash the dishes", where a message makes no sense.
+In Hindi and Kannada, "thank my grandmother" can come out talking about her instead of to her. Check it before you send it.
+
 1. Sarvam 105B writes the message in your language, from the task and what you said about it.
 2. You check it and change anything. A blank, ___, marks what you never told him, and nothing can be sent while one is left.
 3. Pick another language and Sarvam Translate converts it. Below it, **What it says** is that text translated back into yours.

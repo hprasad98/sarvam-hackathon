@@ -1,6 +1,6 @@
 // The voice note: say what's on your mind, check the list, then pick one. Nothing is kept before "Looks good".
 import { dropMessage, setUpMessage, showMessage } from "./message.js";
-import { addWaiting } from "./notes.js";
+import { addWaiting, forTask, notes, update } from "./notes.js";
 import { language, t } from "./words.js";
 
 const $ = (id) => document.getElementById(id);
@@ -277,6 +277,23 @@ export function writeAgain(note) {
   void write([note], [], []);
 }
 
+/** A task they typed. It is kept like one from a voice note, so "Not now" doesn't lose it. */
+function writeTyped() {
+  const task = $("task").value.trim();
+  if (!task) return $("task").focus();
+  if (page.busy()) return;
+  const old = forTask(task);
+  // Notes count "pay $50" and "pay £50" as one task. With a number in it, other words may mean another amount, so the old step and date go.
+  const other = old && old.task !== task && /[\p{N}\p{Sc}]/u.test(old.task + task);
+  const change = { task, his: true, ...(other && { steps: [], due: undefined }) };
+  if (old) update(old.id, change);
+  const note = old ? { ...old, ...change } : addWaiting([{ steps: [], ...change }])[0];
+  const saved = notes().find(({ id }) => id === note.id);
+  if (saved?.his && saved.task === task) $("task").value = ""; // it stays in the box when it can't be saved
+  page.showNotes();
+  writeAgain(note);
+}
+
 function choose(added) {
   words = "";
   if (!added.length) {
@@ -305,6 +322,7 @@ function choose(added) {
 export function setUpPlan(lent) {
   page = lent;
   setUpMessage();
+  $("write").addEventListener("click", writeTyped);
   if (!window.AudioWorkletNode || !navigator.mediaDevices?.getUserMedia) return;
   $("mic").hidden = false;
   $("mic").addEventListener("click", () => (recording ? recording.stop?.() : void record()));

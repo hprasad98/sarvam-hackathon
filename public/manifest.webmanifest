@@ -1,1 +1,1 @@
-{ "name": "Stay on the line", "short_name": "Stay on the line", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#f2b84b", "theme_color": "#f2b84b", "icons": [{ "src": "/bear.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }
+{ "name": "Stay on the line", "short_name": "Jambavan", "start_url": "/", "scope": "/", "display": "standalone", "background_color": "#f2b84b", "theme_color": "#f2b84b", "icons": [{ "src": "/bear.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }] }

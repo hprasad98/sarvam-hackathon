@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stay on the line</title>
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/bear.png">
 <script>try { const hue = parseInt(localStorage.getItem("stay-on-the-line.hue")); if (hue >= 0) document.documentElement.style.setProperty("--hue", hue); } catch {} // before anything shows</script>
 <style>
@@ -56,6 +57,8 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #said { margin: 0; font-weight: 600; }
 #said:empty { display: none; }
 #task::placeholder { font-size: 17px; }
+#write { justify-self: start; text-align: start; }
+#say:has(#task:placeholder-shown) ~ #write { display: none; } /* nothing typed yet */
 /* While listening there is only the recording. */
 #form.listening > :not(#say, #said, #live) { display: none; }
 #live { margin: 4px 0 0; font-size: 24px; font-weight: 700; line-height: 1.35; max-height: 45vh; overflow-y: auto; overflow-wrap: anywhere; }
@@ -73,7 +76,7 @@ form { display: grid; gap: 12px; margin-top: 28px; }
 #heard ul ul li { display: flex; justify-content: space-between; align-items: center; gap: 8px; overflow-wrap: anywhere; }
 #heard button { border: 0; padding: 0; width: 48px; flex: none; background: transparent; color: inherit; }
 #heard ul ul .icon { width: 18px; height: 18px; }
-#see-notes { width: auto; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; font-weight: 600; text-decoration: underline; }
+#see-notes, #write { width: auto; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-size: 16px; font-weight: 600; text-decoration: underline; }
 #heard .swap { width: auto; min-height: 44px; margin-left: 40px; font-size: 15px; font-weight: 600; text-decoration: underline; }
 #message textarea { width: 100%; font: inherit; padding: 12px 14px; border: 3px solid var(--black); border-radius: 12px; background: #fff; color: var(--black); resize: vertical; }
 #message-theirs { margin-top: 12px; }
@@ -315,6 +318,7 @@ h2 { font-size: 17px; margin: 40px 0 8px; }
         </div>
       </div>
       <p id="live" lang=""></p>
+      <button id="write" type="button">Write a message for me</button>
       <p id="said" role="status"></p>
       <fieldset id="book" aria-label="Time to call">
         <label><input type="radio" name="time" value="0" id="now" checked>Now</label>

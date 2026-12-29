@@ -29,6 +29,8 @@ Use headphones and allow the microphone.
 3. **Take the call.** Press **Call me now**. Then say something to somebody else, like "Your tea is on the table." He should stay
    quiet. **Why I spoke or stayed quiet** shows his reason. Press **All done** to finish.
 
+On an Android phone, you can add it to your home screen from Chrome's menu. It then opens like an app.
+
 He only prepares a draft or an outline for a later call. To see one, press **Something new**, type "write a report", choose
 **In 5 minutes**, press the big button, and answer when he rings.
 

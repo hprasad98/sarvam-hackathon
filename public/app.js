@@ -533,7 +533,7 @@ $("language").addEventListener("change", (event) => {
 setUpBooking({ start, show, problem, showNotes, busy: () => Boolean(call) });
 /** They sent a message he wrote. That finishes the task, so it gets its stone. */
 function sent(note) {
-  update(note.id, { finished: true });
+  update(note.id, { task: note.task, finished: true });
   dropCallFor(note.task);
   lay("s", note.task);
   showNotes();

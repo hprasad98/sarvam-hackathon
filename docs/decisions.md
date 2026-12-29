@@ -183,8 +183,9 @@ getting you unstuck.
 - The start screen asks what, then when, and one big button says what it will do. **Now** is already chosen, so calling right away
   stays one tap. The old **Call me later** opened an empty time box and a tick, which the first tester found confusing.
 
+- **He writes messages for typed tasks too (29 December).** Only a voice note or a photo led to his message, so somebody who typed never found it.
+  A quiet link now shows under the box once something is typed. It shows for every task, because checking first would send unfinished words to Sarvam.
 ## Open questions
 
 - What is hardest for the first tester: starting, staying, finishing or coming back?
-- What does the final submission form ask for?
 - Are the Kannada lines natural?
