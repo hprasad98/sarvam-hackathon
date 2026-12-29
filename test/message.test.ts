@@ -1,10 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { Meter } from "../src/cost.ts";
 import { Limits } from "../src/limits.ts";
 import { toAsked, toEnglishName } from "../src/message.ts";
+import { startServer } from "./start-server.ts";
 
 test("keeps only what a message needs from the browser", () => {
   assert.deepEqual(toAsked({ task: " tell the owner ", said: "The tap is leaking", others: ["dishes", 4, " "], extra: 1 }), { task: "tell the owner", said: "The tap is leaking", others: ["dishes"] });
@@ -31,12 +30,8 @@ test("counts messages for each person, and what translating costs", () => {
 
 test("the server refuses other sites, odd requests and unknown languages, without calling Sarvam", async () => {
   const PORT = "3197";
-  const server = spawn(process.execPath, [fileURLToPath(new URL("../src/server.ts", import.meta.url))], {
-    env: { ...process.env, PORT, SARVAM_API_KEY: "not-a-real-key", RUPEES_PER_DAY: "0" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const stop = await startServer(PORT);
   try {
-    await new Promise((resolve) => server.stdout.once("data", resolve));
     const post = async (path: string, body: string, headers: Record<string, string> = { origin: `http://localhost:${PORT}` }): Promise<number> =>
       (await fetch(`http://localhost:${PORT}/message/${path}`, { method: "POST", body, headers })).status;
     assert.equal(await post("write", '{"task":"x"}', {}), 403);
@@ -46,6 +41,6 @@ test("the server refuses other sites, odd requests and unknown languages, withou
     assert.equal(await post("other", '{"task":"x"}'), 400);
     assert.equal(await post("write", '{"task":"x"}', { origin: `http://localhost:${PORT}`, "x-forwarded-for": "203.0.113.5" }), 429);
   } finally {
-    server.kill();
+    await stop();
   }
 });

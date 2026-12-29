@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { test } from "node:test";
 import WebSocket from "ws";
 import { Meter } from "../src/cost.ts";
 import { caller, Limits, readRules } from "../src/limits.ts";
+import { startServer } from "./start-server.ts";
 
 const rules = { callMinutes: 10, callsPerPerson: 3, rupeesPerDay: 20, callsAtOnce: 3 };
 const from = (remoteAddress: string, headers: Record<string, string> = {}, onRailway = false) =>
@@ -68,12 +68,8 @@ test("knows the owner from a visitor, and doesn't trust a made-up address", () =
 
 test("the server tells visitors the limits, and turns them away without calling Sarvam", async () => {
   const PORT = "3997";
-  const server = spawn(process.execPath, ["src/server.ts"], {
-    env: { ...process.env, PORT, SARVAM_API_KEY: "not-a-real-key", RUPEES_PER_DAY: "0" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const stop = await startServer(PORT);
   try {
-    await new Promise((resolve) => server.stdout.once("data", resolve));
     const headers = { "x-forwarded-for": "203.0.113.5" };
     const shown = async (init?: RequestInit): Promise<unknown> => (await fetch(`http://localhost:${PORT}/limits`, init)).json();
     assert.deepEqual(await shown({ headers }), { callMinutes: 10, callsPerPerson: 3 });
@@ -89,7 +85,7 @@ test("the server tells visitors the limits, and turns them away without calling 
     socket.once("open", () => socket.send(JSON.stringify({ type: "start", task: "clean my desk" })));
     assert.deepEqual(JSON.parse(await answer), { type: "refused", message: "Today's free calls are used up. Please come back tomorrow." });
   } finally {
-    server.kill();
+    await stop();
   }
 });
 

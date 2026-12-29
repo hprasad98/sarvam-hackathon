@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
 import { test } from "node:test";
 import WebSocket from "ws";
 import { rules, toTasks } from "../src/plan.ts";
+import { startServer } from "./start-server.ts";
 
 test("reads the model's list, also inside code fences", () => {
   const list = { tasks: [{ task: " clean the kitchen ", steps: ["Clear one corner of the counter"] }, { task: "call the bank" }] };
@@ -50,12 +50,8 @@ test("keeps every part the person named, even with several tasks", () => {
 
 test("takes a voice note only from this site, within the day's limits", async () => {
   const PORT = "3996";
-  const server = spawn(process.execPath, ["src/server.ts"], {
-    env: { ...process.env, PORT, SARVAM_API_KEY: "not-a-real-key", RUPEES_PER_DAY: "0" },
-    stdio: ["ignore", "pipe", "inherit"],
-  });
+  const stop = await startServer(PORT);
   try {
-    await new Promise((resolve) => server.stdout.once("data", resolve));
     const first = (path: string, origin: string): Promise<string> =>
       new Promise((resolve) => {
         const socket = new WebSocket(`ws://localhost:${PORT}${path}`, { origin, headers: { "x-forwarded-for": "203.0.113.5" } });
@@ -67,7 +63,7 @@ test("takes a voice note only from this site, within the day's limits", async ()
     assert.match(await first("/elsewhere", here), /403/);
     assert.equal(await first("/note?language=kn", here), '{"type":"refused"}');
   } finally {
-    server.kill();
+    await stop();
   }
 });
 

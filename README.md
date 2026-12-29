@@ -4,7 +4,7 @@
 
 ![A letter becomes a list with due dates, Jambavan calls and gives one small step, and the finished task becomes a stone in your bridge](docs/screens.png)
 
-**[Try it live](https://stay-on-the-line-production.up.railway.app)** · **[Watch it work, 15 seconds](https://x.com/hprasad98/status/2136844656357085443)**
+**[Try it live](https://stay-on-the-line-production.up.railway.app)** · **[Watch the demo](https://x.com/hprasad98/status/2137234428556628327)**
 
 ## Works in 11 languages
 
@@ -103,6 +103,7 @@ work best.
 - All 11 languages work, but English and Kannada have had the most testing. Native speakers still need to check the
   wording in the Indian languages.
 - The tests use made-up examples and computer-made voices. Noisy rooms and real handwriting will be harder.
-- The live app has daily limits, because it runs on our own Sarvam credits.
+- The live app runs on our own Sarvam credits, so each person gets up to 3 calls a day of 10 minutes each, and everybody shares a
+  small daily budget. If it says today's calls are used up, [run it yourself](#run-it-yourself).
 
 [How each part works, and how well](docs/details.md) · [Decisions and plan](docs/decisions.md) · [Security](SECURITY.md)
